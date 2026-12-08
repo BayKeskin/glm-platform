@@ -1,0 +1,43 @@
+<!doctype html>
+<html lang="tr">
+<head>
+<meta charset="utf-8">
+<title>O-14 Rozetlerim</title>
+<script src="./support.js"></script>
+</head>
+<body>
+<x-dc>
+<helmet>
+<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600&amp;family=Literata:ital,opsz,wght@0,7..72,400;0,7..72,600;1,7..72,400&amp;display=swap">
+<style>
+body{margin:0}
+a{color:#1C1B19}a:hover{color:#8A3B2A}
+button{font:inherit;cursor:pointer;color:inherit}
+input::placeholder,textarea::placeholder{color:#6B6760;opacity:1}
+input.fl::placeholder,textarea.fl::placeholder{color:#1C1B19}
+button:focus-visible,a:focus-visible,input:focus-visible,select:focus-visible,textarea:focus-visible{outline:2px solid #8A3B2A;outline-offset:3px}
+</style>
+</helmet>
+<div style="min-height: 100vh; background: #FAF8F3; color: #1C1B19; font-family: Inter, system-ui, sans-serif; font-size: 15px; line-height: 22px">
+<dc-import name="Header" big="{{ false }}" who="Serpil ÖZCAN" role="Üstad" hint-size="100%,84px"></dc-import>
+
+<main style="max-width: 880px; margin: 0 auto; padding: 48px 24px 96px; box-sizing: border-box; display: flex; flex-direction: column; gap: 20px">
+<div style="font-size: 12px; line-height: 16px; letter-spacing: 1.2px; text-transform: uppercase; color: #6B6760">Faz 2</div>
+<h1 style="margin: 0; font-family: Literata, Georgia, serif; font-size: 28px; line-height: 34px; font-weight: 600">Düzenli okur</h1>
+<p style="margin: 0; font-family: Literata, Georgia, serif; font-size: 18px; line-height: 28px; max-width: 34em">Bu sezon <b style="font-weight: 600">38 gün</b> okudunuz. <b style="font-weight: 600">Sadık Okur</b> rozetine 12 gün kaldı.</p>
+<div style="display: grid; grid-template-columns: repeat(auto-fit, minmax(200px, 1fr)); gap: 40px"><div style="display: flex; flex-direction: column; gap: 2px; padding: 12px 0; border-top: 1px solid #1C1B19"><span style="font-family: Literata, Georgia, serif; font-size: 30px; line-height: 36px; font-weight: 600; font-variant-numeric: tabular-nums">Meraklı Okur</span><span style="font-size: 13px; line-height: 18px; color: #6B6760">15 gün · kazanıldı 20 Şubat</span></div><div style="display: flex; flex-direction: column; gap: 2px; padding: 12px 0; border-top: 1px solid #1C1B19"><span style="font-family: Literata, Georgia, serif; font-size: 30px; line-height: 36px; font-weight: 600; font-variant-numeric: tabular-nums">Düzenli Okur</span><span style="font-size: 13px; line-height: 18px; color: #6B6760">30 gün · kazanıldı 4 Mart</span></div><div style="display: flex; flex-direction: column; gap: 2px; padding: 12px 0; border-top: 1px solid #1C1B19"><span style="font-family: Literata, Georgia, serif; font-size: 30px; line-height: 36px; font-weight: 600; font-variant-numeric: tabular-nums">Sadık Okur</span><span style="font-size: 13px; line-height: 18px; color: #6B6760">50 gün · 12 gün kaldı</span></div></div>
+<h2 style="margin: 16px 0 0; padding-bottom: 10px; border-bottom: 1px solid #1C1B19; font-size: 12px; line-height: 16px; letter-spacing: 1.2px; text-transform: uppercase; color: #1C1B19; font-weight: 600">Rozetler oyunuzu nasıl etkiler</h2>
+<p style="margin: 0; font-family: Literata, Georgia, serif; font-size: 18px; line-height: 28px; max-width: 34em">Düzenli okurların oyları listede biraz daha ağır sayılır: Düzenli Okur 1,1, Sadık Okur 1,2. Ağırlık hiçbir zaman 1,2’yi geçmez.</p>
+<p style="margin: 0; font-size: 13px; line-height: 22px; color: #6B6760; max-width: 40em">Çocuk hesabında seri ve “kaçırma” vurgusu yapılmaz; yalnızca toplam gün gösterilir. Gün toplamı kesintisiz seri değil, toplam gündür.</p>
+</main>
+</div>
+</x-dc>
+<script type="text/x-dc" data-dc-script data-props='{"$preview":{"width":1280,"height":900}}'>
+class Component extends DCLogic {
+  renderVals() {
+    return {};
+  }
+}
+</script>
+</body>
+</html>

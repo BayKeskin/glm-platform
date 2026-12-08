@@ -1,0 +1,44 @@
+<!doctype html>
+<html lang="tr">
+<head>
+<meta charset="utf-8">
+<title>O-03 Kategori sayfası</title>
+<script src="./support.js"></script>
+</head>
+<body>
+<x-dc>
+<helmet>
+<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600&amp;family=Literata:ital,opsz,wght@0,7..72,400;0,7..72,600;1,7..72,400&amp;display=swap">
+<style>
+body{margin:0}
+a{color:#1C1B19}a:hover{color:#8A3B2A}
+button{font:inherit;cursor:pointer;color:inherit}
+input::placeholder,textarea::placeholder{color:#6B6760;opacity:1}
+input.fl::placeholder,textarea.fl::placeholder{color:#1C1B19}
+button:focus-visible,a:focus-visible,input:focus-visible,select:focus-visible,textarea:focus-visible{outline:2px solid #8A3B2A;outline-offset:3px}
+</style>
+</helmet>
+<div style="min-height: 100vh; background: #FAF8F3; color: #1C1B19; font-family: Inter, system-ui, sans-serif; font-size: 15px; line-height: 22px">
+<dc-import name="Header" big="{{ false }}" who="Serpil ÖZCAN" role="Üstad" hint-size="100%,84px"></dc-import>
+
+<main style="max-width: 1120px; margin: 0 auto; padding: 48px 24px 96px; box-sizing: border-box; display: flex; flex-direction: column; gap: 20px">
+<div style="font-size: 12px; line-height: 16px; letter-spacing: 1.2px; text-transform: uppercase; color: #6B6760">Köşe</div>
+<h1 style="margin: 0; font-family: Literata, Georgia, serif; font-size: 40px; line-height: 44px; font-weight: 600">Tefrika · Lise düzeyi</h1>
+<p style="margin: 0; font-family: Literata, Georgia, serif; font-style: italic; font-size: 17px; line-height: 26px; max-width: 36em">14-17 yaş okurlar için yazılmış hikâye ve romanlar. Düzey yazanın değil, okurun yaşıdır.</p>
+<div style="display: flex; flex-wrap: wrap; align-items: baseline; gap: 8px 24px"><div role="group" style="display: flex; flex-direction: column; gap: 2px"><div style="display: flex; flex-wrap: wrap; gap: 0 24px"><button aria-pressed="true" style="background: none; border: 0; padding: 0; min-height: 44px; font: inherit; font-size: 16px; text-underline-offset: 6px; cursor: pointer; color: #1C1B19; font-weight: 600; text-decoration: underline; text-decoration-color: #8A3B2A; text-decoration-thickness: 2px">Herkesin Kalemi</button><button aria-pressed="false" style="background: none; border: 0; padding: 0; min-height: 44px; font: inherit; font-size: 16px; text-underline-offset: 6px; cursor: pointer; color: #1C1B19; color: #6B6760">Yazarlar Bölümü</button></div></div><div role="group" style="display: flex; flex-direction: column; gap: 2px"><div style="display: flex; flex-wrap: wrap; gap: 0 24px"><button aria-pressed="false" style="background: none; border: 0; padding: 0; min-height: 44px; font: inherit; font-size: 16px; text-underline-offset: 6px; cursor: pointer; color: #1C1B19; color: #6B6760">en yeni</button><button aria-pressed="true" style="background: none; border: 0; padding: 0; min-height: 44px; font: inherit; font-size: 16px; text-underline-offset: 6px; cursor: pointer; color: #1C1B19; font-weight: 600; text-decoration: underline; text-decoration-color: #8A3B2A; text-decoration-thickness: 2px">bugünün listesi</button><button aria-pressed="false" style="background: none; border: 0; padding: 0; min-height: 44px; font: inherit; font-size: 16px; text-underline-offset: 6px; cursor: pointer; color: #1C1B19; color: #6B6760">tamamlananlar</button></div></div><div style="display: flex; flex-direction: column; gap: 4px"><label for="f49" style="font-size: 13px; line-height: 18px; font-weight: 500">Dil</label><select id="f49" style="min-height: 44px; border: 0; border-bottom: 1px solid #1C1B19; background: transparent; font: inherit; font-size: 17px; color: #1C1B19; padding: 0"><option>Türkçe</option><option>English</option></select></div></div>
+<div style="display: grid; grid-template-columns: repeat(auto-fit, minmax(320px, 1fr)); gap: 40px"><article style="display: flex; flex-direction: column; gap: 8px; padding: 0 0 24px; border-bottom: 1px solid #E4E0D8"><div style="font-family: Literata, Georgia, serif; font-size: 22px; line-height: 28px; font-weight: 600"><a href="O05.dc.html" style="text-decoration: none; color: #1C1B19">Saatçinin Çırağı</a></div><p style="margin: 0; font-family: Literata, Georgia, serif; font-style: italic; font-size: 16px; line-height: 24px">Ustası üç gündür dükkâna gelmeyen bir çırak, otuz yıldır kurulmamış bir cep saati ve açılması yasak bir çekmece.</p><div style="font-size: 13px; line-height: 20px; color: #6B6760">kırlangıç · 7 bölüm · sürüyor · son bölüm bugün · Günün İlk 10’u</div></article><article style="display: flex; flex-direction: column; gap: 8px; padding: 0 0 24px; border-bottom: 1px solid #E4E0D8"><div style="font-family: Literata, Georgia, serif; font-size: 22px; line-height: 28px; font-weight: 600"><a href="O05.dc.html" style="text-decoration: none; color: #1C1B19">Tuz Kokusu</a></div><p style="margin: 0; font-family: Literata, Georgia, serif; font-style: italic; font-size: 16px; line-height: 24px">Balıkçı köyüne öğretmen olarak gelen genç kadının bıraktığı defter.</p><div style="font-size: 13px; line-height: 20px; color: #6B6760">poyraz · 12 bölüm · sürüyor · dün · Tefrika Yazarı</div></article><article style="display: flex; flex-direction: column; gap: 8px; padding: 0 0 24px; border-bottom: 1px solid #E4E0D8"><div style="font-family: Literata, Georgia, serif; font-size: 22px; line-height: 28px; font-weight: 600"><a href="O05.dc.html" style="text-decoration: none; color: #1C1B19">Dedemin Terazisi</a></div><p style="margin: 0; font-family: Literata, Georgia, serif; font-style: italic; font-size: 16px; line-height: 24px">Bir bakkal terazisinin kırk yıl boyunca tarttığı şeyler.</p><div style="font-size: 13px; line-height: 20px; color: #6B6760">ardıç · 15 bölüm · tamamlandı · 2 Mart</div></article><article style="display: flex; flex-direction: column; gap: 8px; padding: 0 0 24px; border-bottom: 1px solid #E4E0D8"><div style="font-family: Literata, Georgia, serif; font-size: 22px; line-height: 28px; font-weight: 600"><a href="O05.dc.html" style="text-decoration: none; color: #1C1B19">Fenerci</a></div><p style="margin: 0; font-family: Literata, Georgia, serif; font-style: italic; font-size: 16px; line-height: 24px">Adadaki son fenerin bekçisi, kendisine bırakılan ışığı kime devredeceğini bilmiyor.</p><div style="font-size: 13px; line-height: 20px; color: #6B6760">çınar · 2 bölüm · sürüyor · bugün</div></article></div>
+<h2 style="margin: 16px 0 0; padding-bottom: 10px; border-bottom: 1px solid #1C1B19; font-size: 12px; line-height: 16px; letter-spacing: 1.2px; text-transform: uppercase; color: #1C1B19; font-weight: 600">Boş durum</h2>
+<p style="margin: 0; font-family: Literata, Georgia, serif; font-style: italic; font-size: 22px; line-height: 32px">Henüz onaylanmış hikâye bulunmamaktadır.</p>
+<p style="margin: 0; font-size: 13px; line-height: 22px; color: #6B6760; max-width: 40em">İlkokul düzeyinde “çocuğunuzla birlikte okuyun” notu çıkar; çocuk kategorilerinde sıralama seçeneği yoktur.</p>
+</main>
+</div>
+</x-dc>
+<script type="text/x-dc" data-dc-script data-props='{"$preview":{"width":1280,"height":1080}}'>
+class Component extends DCLogic {
+  renderVals() {
+    return {};
+  }
+}
+</script>
+</body>
+</html>

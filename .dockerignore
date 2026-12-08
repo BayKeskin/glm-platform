@@ -1,0 +1,15 @@
+**/node_modules
+**/dist
+**/.next
+**/.turbo
+**/*.tsbuildinfo
+.git
+.env
+.env.*
+!.env.example
+deploy/.env*
+deploy/yedekler
+deploy/gizli
+**/.data
+apps/mobile
+docs

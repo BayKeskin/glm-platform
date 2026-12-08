@@ -1,0 +1,42 @@
+<!doctype html>
+<html lang="tr">
+<head>
+<meta charset="utf-8">
+<title>H-15 Askıya alınmış hesap</title>
+<script src="./support.js"></script>
+</head>
+<body>
+<x-dc>
+<helmet>
+<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600&amp;family=Literata:ital,opsz,wght@0,7..72,400;0,7..72,600;1,7..72,400&amp;display=swap">
+<style>
+body{margin:0}
+a{color:#1C1B19}a:hover{color:#8A3B2A}
+button{font:inherit;cursor:pointer;color:inherit}
+input::placeholder,textarea::placeholder{color:#6B6760;opacity:1}
+input.fl::placeholder,textarea.fl::placeholder{color:#1C1B19}
+button:focus-visible,a:focus-visible,input:focus-visible,select:focus-visible,textarea:focus-visible{outline:2px solid #8A3B2A;outline-offset:3px}
+</style>
+</helmet>
+<div style="min-height: 100vh; background: #FAF8F3; color: #1C1B19; font-family: Inter, system-ui, sans-serif; font-size: 15px; line-height: 22px">
+<dc-import name="Header" big="{{ false }}" who="Elif KARACA" role="Tefrika Yazarı" hint-size="100%,84px"></dc-import>
+
+<main style="max-width: 680px; margin: 0 auto; padding: 48px 24px 96px; box-sizing: border-box; display: flex; flex-direction: column; gap: 20px">
+<div style="font-size: 12px; line-height: 16px; letter-spacing: 1.2px; text-transform: uppercase; color: #A12A2A">Hesap</div>
+<h1 style="margin: 0; font-family: Literata, Georgia, serif; font-size: 28px; line-height: 34px; font-weight: 600">Hesabınız askıya alındı</h1>
+<dl style="margin: 0; display: grid; grid-template-columns: minmax(120px, max-content) minmax(0, 1fr); gap: 0 24px"><dt style="padding: 10px 0; border-bottom: 1px solid #E4E0D8; font-size: 13px; line-height: 20px; color: #6B6760">Yaptırım</dt><dd style="margin: 0; padding: 10px 0; border-bottom: 1px solid #E4E0D8; font-size: 15px; line-height: 20px">Gönderim yasağı</dd><dt style="padding: 10px 0; border-bottom: 1px solid #E4E0D8; font-size: 13px; line-height: 20px; color: #6B6760">Gerekçe</dt><dd style="margin: 0; padding: 10px 0; border-bottom: 1px solid #E4E0D8; font-size: 15px; line-height: 20px">İntihal: “Kapıdaki Ayakkabılar” eserinin 3. bölümünde başka bir yazara ait iki paragraf kaynak gösterilmeden kullanıldı. Yayın Rehberi madde 2.4.</dd><dt style="padding: 10px 0; border-bottom: 1px solid #E4E0D8; font-size: 13px; line-height: 20px; color: #6B6760">Başlangıç</dt><dd style="margin: 0; padding: 10px 0; border-bottom: 1px solid #E4E0D8; font-size: 15px; line-height: 20px">10 Mart 2027</dd><dt style="padding: 10px 0; border-bottom: 1px solid #E4E0D8; font-size: 13px; line-height: 20px; color: #6B6760">Bitiş</dt><dd style="margin: 0; padding: 10px 0; border-bottom: 1px solid #E4E0D8; font-size: 15px; line-height: 20px">24 Mart 2027</dd><dt style="padding: 10px 0; border-bottom: 1px solid #E4E0D8; font-size: 13px; line-height: 20px; color: #6B6760">İtiraz için kalan süre</dt><dd style="margin: 0; padding: 10px 0; border-bottom: 1px solid #E4E0D8; font-size: 15px; line-height: 20px">4 gün</dd></dl>
+<p style="margin: 0; font-family: Literata, Georgia, serif; font-size: 18px; line-height: 28px; max-width: 34em">Bu süre içinde okuyabilir, ama eser gönderemez, oy veremez ve yorum yazamazsınız.</p>
+<div style="display: flex; flex-wrap: wrap; align-items: center; gap: 8px 24px; padding-top: 8px"><a href="S11.dc.html" style="display: inline-flex; align-items: center; justify-content: center; min-height: 44px; padding: 0 24px; background: #8A3B2A; color: #FAF8F3; border: 0; border-radius: 4px; font: inherit; font-weight: 500; text-decoration: none; cursor: pointer">İtiraz et</a><a href="H10.dc.html" style="display: inline-flex; align-items: center; min-height: 44px; color: #1C1B19; text-decoration: underline; text-underline-offset: 4px; background: none; border: 0; padding: 0; font: inherit; cursor: pointer">Çıkış yap</a></div>
+<p style="margin: 0; font-size: 13px; line-height: 22px; color: #6B6760; max-width: 40em">İtiraz süresi dolduysa düğme kapalı görünür.</p>
+</main>
+</div>
+</x-dc>
+<script type="text/x-dc" data-dc-script data-props='{"$preview":{"width":1280,"height":920}}'>
+class Component extends DCLogic {
+  renderVals() {
+    return {};
+  }
+}
+</script>
+</body>
+</html>

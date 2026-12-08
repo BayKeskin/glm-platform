@@ -1,0 +1,47 @@
+<!doctype html>
+<html lang="tr">
+<head>
+<meta charset="utf-8">
+<title>H-01 Karşılama ve dil seçimi</title>
+<script src="./support.js"></script>
+</head>
+<body>
+<x-dc>
+<helmet>
+<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600&amp;family=Literata:ital,opsz,wght@0,7..72,400;0,7..72,600;1,7..72,400&amp;display=swap">
+<style>
+body{margin:0}
+a{color:#1C1B19}a:hover{color:#8A3B2A}
+button{font:inherit;cursor:pointer;color:inherit}
+input::placeholder,textarea::placeholder{color:#6B6760;opacity:1}
+input.fl::placeholder,textarea.fl::placeholder{color:#1C1B19}
+button:focus-visible,a:focus-visible,input:focus-visible,select:focus-visible,textarea:focus-visible{outline:2px solid #8A3B2A;outline-offset:3px}
+</style>
+</helmet>
+<div style="min-height: 100vh; background: #FAF8F3; color: #1C1B19; font-family: Inter, system-ui, sans-serif; font-size: 15px; line-height: 22px">
+<dc-import name="Header" big="{{ false }}" signed-in="{{ false }}" hint-size="100%,84px"></dc-import>
+
+<main style="max-width: 680px; margin: 0 auto; padding: 48px 24px 96px; box-sizing: border-box; display: flex; flex-direction: column; gap: 20px">
+<div style="font-size: 12px; line-height: 16px; letter-spacing: 1.2px; text-transform: uppercase; color: #6B6760">Ufka Yolculuk · 2027</div>
+<h1 style="margin: 0; font-family: Literata, Georgia, serif; font-size: 40px; line-height: 44px; font-weight: 600">Her gün bir sayfa yazın, her gün bir sayfa okuyun.</h1>
+<p style="margin: 0; font-family: Literata, Georgia, serif; font-style: italic; font-size: 17px; line-height: 26px; max-width: 36em">qLm, gençlerin ve yetişkinlerin eserlerini bölüm bölüm yayımladığı bir edebiyat dergisidir. Bu yılın teması: <i>Emanet</i>.</p>
+<div style="border-top: 1px solid #E4E0D8"></div>
+<div style="display: flex; flex-direction: column; gap: 4px"><label for="f1" style="font-size: 13px; line-height: 18px; font-weight: 500">Arayüz dili *</label><select id="f1" style="min-height: 44px; border: 0; border-bottom: 1px solid #1C1B19; background: transparent; font: inherit; font-size: 17px; color: #1C1B19; padding: 0"><option>Türkçe</option><option>English</option><option>العربية</option><option>Deutsch</option><option>Русский</option></select><div style="font-size: 13px; line-height: 20px; color: #6B6760">Cihazınızın dilinden önerildi.</div></div>
+<div style="display: flex; flex-direction: column; gap: 4px"><label for="f2" style="font-size: 13px; line-height: 18px; font-weight: 500">Ülke *</label><select id="f2" style="min-height: 44px; border: 0; border-bottom: 1px solid #1C1B19; background: transparent; font: inherit; font-size: 17px; color: #1C1B19; padding: 0"><option>Türkiye</option><option>Almanya</option><option>Azerbaycan</option><option>Bosna-Hersek</option><option>Hollanda</option></select><div style="font-size: 13px; line-height: 20px; color: #6B6760">Yaş ve onay kuralları ülkeye göre uygulanır.</div></div>
+<div style="display: flex; flex-wrap: wrap; align-items: center; gap: 8px 24px; padding-top: 8px"><a href="H02.dc.html" style="display: inline-flex; align-items: center; justify-content: center; min-height: 44px; padding: 0 24px; background: #8A3B2A; color: #FAF8F3; border: 0; border-radius: 4px; font: inherit; font-weight: 500; text-decoration: none; cursor: pointer">Hesap aç</a><a href="H10.dc.html" style="display: inline-flex; align-items: center; min-height: 44px; color: #1C1B19; text-decoration: underline; text-underline-offset: 4px; background: none; border: 0; padding: 0; font: inherit; cursor: pointer">Giriş yap</a><a href="Main.dc.html" style="display: inline-flex; align-items: center; min-height: 44px; color: #1C1B19; text-decoration: underline; text-underline-offset: 4px; background: none; border: 0; padding: 0; font: inherit; cursor: pointer">Hesap açmadan göz at</a></div>
+<h2 style="margin: 16px 0 0; padding-bottom: 10px; border-bottom: 1px solid #1C1B19; font-size: 12px; line-height: 16px; letter-spacing: 1.2px; text-transform: uppercase; color: #1C1B19; font-weight: 600">Ülkeniz henüz açık değilse</h2>
+<p style="margin: 0; font-size: 15px; line-height: 22px; color: #6B6760; max-width: 40em">qLm şimdilik Türkiye’de açık. Ülkeniz açıldığında haber vermemizi isterseniz adresinizi bırakın.</p>
+<div style="display: flex; flex-direction: column; gap: 4px; max-width: 100%"><label for="f3" style="font-size: 13px; line-height: 18px; font-weight: 500">E-posta</label><input id="f3" type="text" class="" placeholder="ornek@posta.com" style="width: 100%; box-sizing: border-box; min-height: 44px; border: 0; border-bottom: 1px solid #1C1B19; background: transparent; padding: 8px 0; font: inherit; font-size: 17px; color: #1C1B19"></div>
+<div style="display: flex; flex-wrap: wrap; align-items: center; gap: 8px 24px; padding-top: 8px"><button style="display: inline-flex; align-items: center; min-height: 44px; color: #1C1B19; text-decoration: underline; text-underline-offset: 4px; background: none; border: 0; padding: 0; font: inherit; cursor: pointer">Açılınca haber ver</button></div>
+</main>
+</div>
+</x-dc>
+<script type="text/x-dc" data-dc-script data-props='{"$preview":{"width":1280,"height":1040}}'>
+class Component extends DCLogic {
+  renderVals() {
+    return {};
+  }
+}
+</script>
+</body>
+</html>

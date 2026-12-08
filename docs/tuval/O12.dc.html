@@ -1,0 +1,44 @@
+<!doctype html>
+<html lang="tr">
+<head>
+<meta charset="utf-8">
+<title>O-12 Yazar profili</title>
+<script src="./support.js"></script>
+</head>
+<body>
+<x-dc>
+<helmet>
+<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600&amp;family=Literata:ital,opsz,wght@0,7..72,400;0,7..72,600;1,7..72,400&amp;display=swap">
+<style>
+body{margin:0}
+a{color:#1C1B19}a:hover{color:#8A3B2A}
+button{font:inherit;cursor:pointer;color:inherit}
+input::placeholder,textarea::placeholder{color:#6B6760;opacity:1}
+input.fl::placeholder,textarea.fl::placeholder{color:#1C1B19}
+button:focus-visible,a:focus-visible,input:focus-visible,select:focus-visible,textarea:focus-visible{outline:2px solid #8A3B2A;outline-offset:3px}
+</style>
+</helmet>
+<div style="min-height: 100vh; background: #FAF8F3; color: #1C1B19; font-family: Inter, system-ui, sans-serif; font-size: 15px; line-height: 22px">
+<dc-import name="Header" big="{{ false }}" who="Serpil ÖZCAN" role="Üstad" hint-size="100%,84px"></dc-import>
+
+<main style="max-width: 680px; margin: 0 auto; padding: 48px 24px 96px; box-sizing: border-box; display: flex; flex-direction: column; gap: 20px">
+<div style="padding: 32px 0 8px; display: flex; flex-direction: column; gap: 10px"><div aria-hidden="true" style="width: 72px; height: 72px; border: 1px solid #1C1B19; border-radius: 50%; display: flex; align-items: center; justify-content: center; font-family: Literata, Georgia, serif; font-size: 34px">k</div><h1 style="margin: 0; font-family: Literata, Georgia, serif; font-size: 40px; line-height: 44px; font-weight: 600">kırlangıç</h1><div style="display: flex; gap: 16px"><span style="font-size: 12px; line-height: 16px; letter-spacing: 1.2px; text-transform: uppercase; font-weight: 500; color: #1C1B19">Tefrika Yazarı</span><span style="font-size: 12px; line-height: 16px; letter-spacing: 1.2px; text-transform: uppercase; font-weight: 500; color: #6B6760">Şair Adayı</span></div></div>
+<p style="margin: 0; font-size: 15px; line-height: 22px; color: #6B6760; max-width: 40em">18 yaşından küçük yazarlarda yalnızca rumuz ve eserler görünür; özgeçmiş, şehir, okul ve fotoğraf gösterilmez. Mesaj gönderme hiçbir profilde yoktur.</p>
+<h2 style="margin: 16px 0 0; padding-bottom: 10px; border-bottom: 1px solid #1C1B19; font-size: 12px; line-height: 16px; letter-spacing: 1.2px; text-transform: uppercase; color: #1C1B19; font-weight: 600">Eserleri</h2>
+<article style="display: flex; flex-direction: column; gap: 8px; padding: 0 0 24px; border-bottom: 1px solid #E4E0D8"><div style="font-size: 12px; line-height: 16px; letter-spacing: 1.2px; text-transform: uppercase; color: #6B6760">Tefrika · Lise</div><div style="font-family: Literata, Georgia, serif; font-size: 22px; line-height: 28px; font-weight: 600"><a href="O05.dc.html" style="text-decoration: none; color: #1C1B19">Saatçinin Çırağı</a></div><p style="margin: 0; font-family: Literata, Georgia, serif; font-style: italic; font-size: 16px; line-height: 24px">Ustası üç gündür dükkâna gelmeyen bir çırak, otuz yıldır kurulmamış bir cep saati.</p><div style="font-size: 13px; line-height: 20px; color: #6B6760">7 bölüm · 4 kez Günün İlk 10’u</div></article>
+<article style="display: flex; flex-direction: column; gap: 8px; padding: 0 0 24px; border-bottom: 1px solid #E4E0D8"><div style="font-size: 12px; line-height: 16px; letter-spacing: 1.2px; text-transform: uppercase; color: #6B6760">Şiir · Lise</div><div style="font-family: Literata, Georgia, serif; font-size: 22px; line-height: 28px; font-weight: 600"><a href="O05.dc.html" style="text-decoration: none; color: #1C1B19">Kepenk Sesi</a></div><p style="margin: 0; font-family: Literata, Georgia, serif; font-style: italic; font-size: 16px; line-height: 24px">Sabahın ilk sesi üzerine üç kıta.</p><div style="font-size: 13px; line-height: 20px; color: #6B6760">tek parça</div></article>
+<h2 style="margin: 16px 0 0; padding-bottom: 10px; border-bottom: 1px solid #1C1B19; font-size: 12px; line-height: 16px; letter-spacing: 1.2px; text-transform: uppercase; color: #1C1B19; font-weight: 600">Ödülleri</h2>
+<p style="margin: 0; font-size: 15px; line-height: 22px; color: #6B6760; max-width: 40em">Henüz yok.</p>
+<div style="display: flex; flex-wrap: wrap; align-items: baseline; gap: 8px 24px"><a href="O09.dc.html" style="display: inline-flex; align-items: center; min-height: 44px; color: #1C1B19; text-decoration: underline; text-underline-offset: 4px; background: none; border: 0; padding: 0; font: inherit; cursor: pointer">Profili şikâyet et</a><button style="display: inline-flex; align-items: center; min-height: 44px; color: #1C1B19; text-decoration: underline; text-underline-offset: 4px; background: none; border: 0; padding: 0; font: inherit; cursor: pointer">Yorumlarını gizle</button></div>
+</main>
+</div>
+</x-dc>
+<script type="text/x-dc" data-dc-script data-props='{"$preview":{"width":1280,"height":940}}'>
+class Component extends DCLogic {
+  renderVals() {
+    return {};
+  }
+}
+</script>
+</body>
+</html>

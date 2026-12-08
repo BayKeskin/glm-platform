@@ -1,0 +1,46 @@
+<!doctype html>
+<html lang="tr">
+<head>
+<meta charset="utf-8">
+<title>O-09 Şikâyet formu</title>
+<script src="./support.js"></script>
+</head>
+<body>
+<x-dc>
+<helmet>
+<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600&amp;family=Literata:ital,opsz,wght@0,7..72,400;0,7..72,600;1,7..72,400&amp;display=swap">
+<style>
+body{margin:0}
+a{color:#1C1B19}a:hover{color:#8A3B2A}
+button{font:inherit;cursor:pointer;color:inherit}
+input::placeholder,textarea::placeholder{color:#6B6760;opacity:1}
+input.fl::placeholder,textarea.fl::placeholder{color:#1C1B19}
+button:focus-visible,a:focus-visible,input:focus-visible,select:focus-visible,textarea:focus-visible{outline:2px solid #8A3B2A;outline-offset:3px}
+</style>
+</helmet>
+<div style="min-height: 100vh; background: #FAF8F3; color: #1C1B19; font-family: Inter, system-ui, sans-serif; font-size: 15px; line-height: 22px">
+<dc-import name="Header" big="{{ false }}" who="Serpil ÖZCAN" role="Üstad" hint-size="100%,84px"></dc-import>
+
+<main style="max-width: 680px; margin: 0 auto; padding: 48px 24px 96px; box-sizing: border-box; display: flex; flex-direction: column; gap: 20px">
+<div style="font-size: 12px; line-height: 16px; letter-spacing: 1.2px; text-transform: uppercase; color: #6B6760">Şikâyet</div>
+<h1 style="margin: 0; font-family: Literata, Georgia, serif; font-size: 28px; line-height: 34px; font-weight: 600">Bu içerikte bir sorun mu var?</h1>
+<blockquote style="margin: 0; padding: 0 0 0 1em; border-left: 2px solid #E4E0D8; font-family: Literata, Georgia, serif; font-style: italic; font-size: 17px; line-height: 26px; color: #6B6760">“Kapıdaki Ayakkabılar”, 9. bölüm: “Annem kapıdaki ayakkabıları her akşam aynı sırayla dizerdi…”</blockquote>
+<p style="margin: 0; font-size: 15px; line-height: 22px; color: #6B6760; max-width: 40em">Şikâyetiniz bir editör tarafından incelenir. Sonucu bildirimlerinizde görürsünüz; kimin şikâyet ettiği yazara söylenmez.</p>
+<fieldset style="border: 0; margin: 0; padding: 0; display: flex; flex-direction: column; gap: 0"><legend style="padding: 0 0 6px; font-size: 13px; line-height: 18px; font-weight: 500">Neden *</legend><div style="display: flex; align-items: flex-start; gap: 12px; min-height: 44px"><input id="f71" type="radio" name="f70" style="width: 20px; height: 20px; margin: 2px 0 0; flex: 0 0 auto; accent-color: #8A3B2A"><label for="f71" style="font-size: 15px; line-height: 22px">Mahzurlu içerik</label></div><div style="display: flex; align-items: flex-start; gap: 12px; min-height: 44px"><input id="f72" type="radio" name="f70" checked style="width: 20px; height: 20px; margin: 2px 0 0; flex: 0 0 auto; accent-color: #8A3B2A"><label for="f72" style="font-size: 15px; line-height: 22px">İntihal</label></div><div style="display: flex; align-items: flex-start; gap: 12px; min-height: 44px"><input id="f73" type="radio" name="f70" style="width: 20px; height: 20px; margin: 2px 0 0; flex: 0 0 auto; accent-color: #8A3B2A"><label for="f73" style="font-size: 15px; line-height: 22px">Yanlış düzey</label></div><div style="display: flex; align-items: flex-start; gap: 12px; min-height: 44px"><input id="f74" type="radio" name="f70" style="width: 20px; height: 20px; margin: 2px 0 0; flex: 0 0 auto; accent-color: #8A3B2A"><label for="f74" style="font-size: 15px; line-height: 22px">Ayet ya da hadis hatası</label></div><div style="display: flex; align-items: flex-start; gap: 12px; min-height: 44px"><input id="f75" type="radio" name="f70" style="width: 20px; height: 20px; margin: 2px 0 0; flex: 0 0 auto; accent-color: #8A3B2A"><label for="f75" style="font-size: 15px; line-height: 22px">Kişisel bilgi</label></div><div style="display: flex; align-items: flex-start; gap: 12px; min-height: 44px"><input id="f76" type="radio" name="f70" style="width: 20px; height: 20px; margin: 2px 0 0; flex: 0 0 auto; accent-color: #8A3B2A"><label for="f76" style="font-size: 15px; line-height: 22px">Taciz</label></div><div style="display: flex; align-items: flex-start; gap: 12px; min-height: 44px"><input id="f77" type="radio" name="f70" style="width: 20px; height: 20px; margin: 2px 0 0; flex: 0 0 auto; accent-color: #8A3B2A"><label for="f77" style="font-size: 15px; line-height: 22px">Oy hilesi</label></div><div style="display: flex; align-items: flex-start; gap: 12px; min-height: 44px"><input id="f78" type="radio" name="f70" style="width: 20px; height: 20px; margin: 2px 0 0; flex: 0 0 auto; accent-color: #8A3B2A"><label for="f78" style="font-size: 15px; line-height: 22px">Çocuk güvenliği</label></div><div style="display: flex; align-items: flex-start; gap: 12px; min-height: 44px"><input id="f79" type="radio" name="f70" style="width: 20px; height: 20px; margin: 2px 0 0; flex: 0 0 auto; accent-color: #8A3B2A"><label for="f79" style="font-size: 15px; line-height: 22px">Diğer</label></div></fieldset>
+<div style="display: flex; flex-direction: column; gap: 4px; max-width: 100%"><label for="f80" style="font-size: 13px; line-height: 18px; font-weight: 500">Asıl kaynak *</label><input id="f80" type="text" class="fl" placeholder="Kitap adı, yazar, sayfa ya da bağlantı" style="width: 100%; box-sizing: border-box; min-height: 44px; border: 0; border-bottom: 1px solid #1C1B19; background: transparent; padding: 8px 0; font: inherit; font-size: 17px; color: #1C1B19"><div style="font-size: 13px; line-height: 20px; color: #6B6760">İntihal şikâyetinde zorunlu.</div></div>
+<div style="display: flex; flex-direction: column; gap: 4px; max-width: 100%"><label for="f81" style="font-size: 13px; line-height: 18px; font-weight: 500">Açıklama</label><textarea id="f81" class="fl" rows="4" placeholder="İsteğe bağlı" style="width: 100%; box-sizing: border-box; border: 0; border-bottom: 1px solid #1C1B19; background: transparent; padding: 8px 0; font: inherit; font-family: Literata, Georgia, serif; font-size: 17px; line-height: 26px; resize: vertical; color: #1C1B19"></textarea></div>
+<div style="display: flex; flex-wrap: wrap; align-items: center; gap: 8px 24px; padding-top: 8px"><button style="display: inline-flex; align-items: center; justify-content: center; min-height: 44px; padding: 0 24px; background: #8A3B2A; color: #FAF8F3; border: 0; border-radius: 4px; font: inherit; font-weight: 500; text-decoration: none; cursor: pointer">Gönder</button><a href="O05.dc.html" style="display: inline-flex; align-items: center; min-height: 44px; color: #1C1B19; text-decoration: underline; text-underline-offset: 4px; background: none; border: 0; padding: 0; font: inherit; cursor: pointer">Vazgeç</a></div>
+<div role="status" style="padding: 12px 0; border-top: 1px solid #E4E0D8; border-bottom: 1px solid #E4E0D8; font-size: 14px; line-height: 22px; color: #1C1B19"><span style="font-family: Literata, Georgia, serif; font-style: italic">Bu içerik daha önce şikâyet edildi; inceleme sürüyor.</span></div>
+<p style="margin: 0; font-size: 13px; line-height: 22px; color: #6B6760; max-width: 40em">Misafir kullanıcı yalnızca telif ve çocuk güvenliği nedeniyle, e-posta doğrulamasıyla şikâyet edebilir.</p>
+</main>
+</div>
+</x-dc>
+<script type="text/x-dc" data-dc-script data-props='{"$preview":{"width":1280,"height":1820}}'>
+class Component extends DCLogic {
+  renderVals() {
+    return {};
+  }
+}
+</script>
+</body>
+</html>

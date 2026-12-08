@@ -1,0 +1,47 @@
+<!doctype html>
+<html lang="tr">
+<head>
+<meta charset="utf-8">
+<title>O-08 Yorumlar ve yorum formu</title>
+<script src="./support.js"></script>
+</head>
+<body>
+<x-dc>
+<helmet>
+<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600&amp;family=Literata:ital,opsz,wght@0,7..72,400;0,7..72,600;1,7..72,400&amp;display=swap">
+<style>
+body{margin:0}
+a{color:#1C1B19}a:hover{color:#8A3B2A}
+button{font:inherit;cursor:pointer;color:inherit}
+input::placeholder,textarea::placeholder{color:#6B6760;opacity:1}
+input.fl::placeholder,textarea.fl::placeholder{color:#1C1B19}
+button:focus-visible,a:focus-visible,input:focus-visible,select:focus-visible,textarea:focus-visible{outline:2px solid #8A3B2A;outline-offset:3px}
+</style>
+</helmet>
+<div style="min-height: 100vh; background: #FAF8F3; color: #1C1B19; font-family: Inter, system-ui, sans-serif; font-size: 15px; line-height: 22px">
+<dc-import name="Header" big="{{ false }}" who="Serpil ÖZCAN" role="Üstad" hint-size="100%,84px"></dc-import>
+
+<main style="max-width: 680px; margin: 0 auto; padding: 48px 24px 96px; box-sizing: border-box; display: flex; flex-direction: column; gap: 20px">
+<div style="font-size: 12px; line-height: 16px; letter-spacing: 1.2px; text-transform: uppercase; color: #6B6760">Saatçinin Çırağı · 7. bölüm</div>
+<h1 style="margin: 0; font-family: Literata, Georgia, serif; font-size: 28px; line-height: 34px; font-weight: 600">Okur mektupları</h1>
+<p style="margin: 0; font-size: 15px; line-height: 22px; color: #6B6760; max-width: 40em">Yorumlar yayından önce denetlenir. Kişiye değil esere yazılır; her yorum bir beğendiğiniz, bir geliştirilebilecek yön içerir.</p>
+<article style="display: flex; flex-direction: column; gap: 8px; padding: 16px 0; border-bottom: 1px solid #E4E0D8"><div style="font-size: 12px; line-height: 16px; letter-spacing: 1.2px; text-transform: uppercase; color: #6B6760">Beğendiğim yön</div><p style="margin: 0; font-family: Literata, Georgia, serif; font-size: 18px; line-height: 28px; max-width: 34em">Saatin dördü on bir geçeye yürüdüğü an çok güzeldi; otuz yılı bir dakikaya sığdırmışsın.</p><div style="font-size: 12px; line-height: 16px; letter-spacing: 1.2px; text-transform: uppercase; color: #6B6760">Geliştirilebilecek yön</div><p style="margin: 0; font-family: Literata, Georgia, serif; font-size: 18px; line-height: 28px; max-width: 34em">Kadının konuşmaları biraz uzun, bir iki cümle kısalabilir.</p><div style="font-size: 13px; color: #6B6760">poyraz · bugün 10.12 · <button style="background: none; border: 0; padding: 0; color: #6B6760; text-decoration: underline; min-height: 44px">şikâyet et</button></div><div style="margin-left: 32px; padding-left: 16px; border-left: 1px solid #E4E0D8"><div style="font-size: 12px; line-height: 16px; letter-spacing: 1.2px; text-transform: uppercase; color: #6B6760">Yazarın yanıtı</div><p style="margin: 0; font-family: Literata, Georgia, serif; font-size: 18px; line-height: 28px; max-width: 34em">Teşekkür ederim, bir sonraki bölümde daha kısa tutmaya çalışacağım.</p></div></article>
+<article style="display: flex; flex-direction: column; gap: 8px; padding: 16px 0; border-bottom: 1px solid #E4E0D8"><div style="font-size: 12px; line-height: 16px; letter-spacing: 1.2px; text-transform: uppercase; color: #6B6760">Beğendiğim yön</div><p style="margin: 0; font-family: Literata, Georgia, serif; font-size: 18px; line-height: 28px; max-width: 34em">Defterdeki son satır beni şaşırttı.</p><div style="font-size: 12px; line-height: 16px; letter-spacing: 1.2px; text-transform: uppercase; color: #6B6760">Geliştirilebilecek yön</div><p style="margin: 0; font-family: Literata, Georgia, serif; font-size: 18px; line-height: 28px; max-width: 34em">Ayet bölümü biraz ani geldi, öncesine bir cümle eklenebilir.</p><div style="font-size: 13px; color: #6B6760">ıhlamur · bugün 09.40 · <button style="background: none; border: 0; padding: 0; color: #6B6760; text-decoration: underline; min-height: 44px">şikâyet et</button></div></article>
+<h2 style="margin: 16px 0 0; padding-bottom: 10px; border-bottom: 1px solid #1C1B19; font-size: 12px; line-height: 16px; letter-spacing: 1.2px; text-transform: uppercase; color: #1C1B19; font-weight: 600">Yorum yaz</h2>
+<div style="display: flex; flex-direction: column; gap: 4px; max-width: 100%"><label for="f68" style="font-size: 13px; line-height: 18px; font-weight: 500">Beğendiğim yön</label><textarea id="f68" class="fl" rows="4" placeholder="Ne iyi gitti?" style="width: 100%; box-sizing: border-box; border: 0; border-bottom: 1px solid #1C1B19; background: transparent; padding: 8px 0; font: inherit; font-family: Literata, Georgia, serif; font-size: 17px; line-height: 26px; resize: vertical; color: #1C1B19"></textarea><div style="font-size: 13px; line-height: 20px; color: #6B6760">En fazla 500 karakter.</div></div>
+<div style="display: flex; flex-direction: column; gap: 4px; max-width: 100%"><label for="f69" style="font-size: 13px; line-height: 18px; font-weight: 500">Geliştirilebilecek yön</label><textarea id="f69" class="fl" rows="4" placeholder="Ne daha iyi olabilirdi?" style="width: 100%; box-sizing: border-box; border: 0; border-bottom: 1px solid #1C1B19; background: transparent; padding: 8px 0; font: inherit; font-family: Literata, Georgia, serif; font-size: 17px; line-height: 26px; resize: vertical; color: #1C1B19"></textarea><div style="font-size: 13px; line-height: 20px; color: #6B6760">İkisinden en az biri doldurulmalı.</div></div>
+<div style="display: flex; flex-wrap: wrap; align-items: center; gap: 8px 24px; padding-top: 8px"><button style="display: inline-flex; align-items: center; justify-content: center; min-height: 44px; padding: 0 24px; background: #8A3B2A; color: #FAF8F3; border: 0; border-radius: 4px; font: inherit; font-weight: 500; text-decoration: none; cursor: pointer">Gönder</button></div>
+<div role="status" style="padding: 12px 0; border-top: 1px solid #E4E0D8; border-bottom: 1px solid #E4E0D8; font-size: 14px; line-height: 22px; color: #1C1B19"><span style="font-family: Literata, Georgia, serif; font-style: italic">Yorumunuz onay bekliyor. Yalnızca siz görüyorsunuz.</span></div>
+<p style="margin: 0; font-size: 13px; line-height: 22px; color: #6B6760; max-width: 40em">Bölüm okunmadıysa form kapalı; reddedilen yorumda gerekçe; yorum hakkı kaldırılmışsa süre bilgisi; çocuğun eserinde yaşa uygun dil hatırlatması; yorum yoksa “İlk yorumu siz yazın.”</p>
+</main>
+</div>
+</x-dc>
+<script type="text/x-dc" data-dc-script data-props='{"$preview":{"width":1280,"height":1460}}'>
+class Component extends DCLogic {
+  renderVals() {
+    return {};
+  }
+}
+</script>
+</body>
+</html>

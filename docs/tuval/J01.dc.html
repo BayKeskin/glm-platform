@@ -1,0 +1,46 @@
+<!doctype html>
+<html lang="tr">
+<head>
+<meta charset="utf-8">
+<title>J-01 Çıkar çatışması beyanı</title>
+<script src="./support.js"></script>
+</head>
+<body>
+<x-dc>
+<helmet>
+<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600&amp;family=Literata:ital,opsz,wght@0,7..72,400;0,7..72,600;1,7..72,400&amp;display=swap">
+<style>
+body{margin:0}
+a{color:#1C1B19}a:hover{color:#8A3B2A}
+button{font:inherit;cursor:pointer;color:inherit}
+input::placeholder,textarea::placeholder{color:#6B6760;opacity:1}
+input.fl::placeholder,textarea.fl::placeholder{color:#1C1B19}
+button:focus-visible,a:focus-visible,input:focus-visible,select:focus-visible,textarea:focus-visible{outline:2px solid #8A3B2A;outline-offset:3px}
+</style>
+</helmet>
+<div style="min-height: 100vh; background: #FAF8F3; color: #1C1B19; font-family: Inter, system-ui, sans-serif; font-size: 15px; line-height: 22px">
+<dc-import name="Header" big="{{ false }}" who="Zeynep ARSLAN" role="Hakem" hint-size="100%,84px"></dc-import>
+<div style="border-top: 1px solid #E4E0D8; border-bottom: 1px solid #E4E0D8"><div style="display: flex; flex-wrap: wrap; align-items: center; justify-content: space-between; gap: 8px 24px; max-width: 1120px; margin: 0 auto; padding: 4px 24px; box-sizing: border-box; min-height: 52px"><div style="display: flex; flex-wrap: wrap; align-items: baseline; gap: 4px 16px"><span style="font-size: 12px; line-height: 16px; letter-spacing: 1.2px; text-transform: uppercase; color: #6B6760">Hakem paneli</span><span style="font-family: Literata, Georgia, serif; font-style: italic; font-size: 16px">Beyan</span></div><div style="display: flex; flex-wrap: wrap; align-items: center; gap: 8px 24px; font-size: 14px"></div></div></div>
+<main style="max-width: 680px; margin: 0 auto; padding: 48px 24px 96px; box-sizing: border-box; display: flex; flex-direction: column; gap: 20px">
+<h1 style="margin: 0; font-family: Literata, Georgia, serif; font-size: 28px; line-height: 34px; font-weight: 600">Hakemlik beyanı</h1>
+<p style="margin: 0; font-family: Literata, Georgia, serif; font-size: 18px; line-height: 28px; max-width: 34em">Hakem olarak eserleri kimliksiz, kodla okursunuz. Tanıdığınız bir katılımcının eserini değerlendiremezsiniz; değerlendirmeler gizlidir.</p>
+<dl style="margin: 0; display: grid; grid-template-columns: minmax(120px, max-content) minmax(0, 1fr); gap: 0 24px"><dt style="padding: 10px 0; border-bottom: 1px solid #E4E0D8; font-size: 13px; line-height: 20px; color: #6B6760">Ölçütler</dt><dd style="margin: 0; padding: 10px 0; border-bottom: 1px solid #E4E0D8; font-size: 15px; line-height: 20px">Tema ile bağ %20 · İçerik doğruluğu %20 · Edebî değer %25 · Özgünlük %20 · Okura etkisi %15</dd></dl>
+<h2 style="margin: 16px 0 0; padding-bottom: 10px; border-bottom: 1px solid #1C1B19; font-size: 12px; line-height: 16px; letter-spacing: 1.2px; text-transform: uppercase; color: #1C1B19; font-weight: 600">Tanıdığınız katılımcılar</h2>
+<div style="display: flex; flex-direction: column; gap: 4px; max-width: 100%"><label for="f211" style="font-size: 13px; line-height: 18px; font-weight: 500">Rumuz ya da ad ile arayın</label><input id="f211" type="text" class="fl" placeholder="poyraz" style="width: 100%; box-sizing: border-box; min-height: 44px; border: 0; border-bottom: 1px solid #1C1B19; background: transparent; padding: 8px 0; font: inherit; font-size: 17px; color: #1C1B19"></div>
+<div style="display: flex; flex-direction: column; gap: 4px"><label for="f212" style="font-size: 13px; line-height: 18px; font-weight: 500">Neden *</label><select id="f212" style="min-height: 44px; border: 0; border-bottom: 1px solid #1C1B19; background: transparent; font: inherit; font-size: 17px; color: #1C1B19; padding: 0"><option>Öğrencilik</option><option>Akrabalık</option><option>İş ilişkisi</option><option>Yakın arkadaşlık</option></select></div>
+<div style="display: flex; align-items: flex-start; gap: 12px; min-height: 44px"><input id="f213" type="checkbox" style="width: 20px; height: 20px; margin: 2px 0 0; flex: 0 0 auto; accent-color: #8A3B2A"><label for="f213" style="font-size: 15px; line-height: 22px">Başka çıkar çatışmam yoktur. *</label></div>
+<div style="display: flex; align-items: flex-start; gap: 12px; min-height: 44px"><input id="f214" type="checkbox" style="width: 20px; height: 20px; margin: 2px 0 0; flex: 0 0 auto; accent-color: #8A3B2A"><label for="f214" style="font-size: 15px; line-height: 22px">Değerlendirmeleri gizli tutacağımı taahhüt ederim. *</label></div>
+<div style="display: flex; flex-wrap: wrap; align-items: center; gap: 8px 24px; padding-top: 8px"><a href="J02.dc.html" style="display: inline-flex; align-items: center; justify-content: center; min-height: 44px; padding: 0 24px; background: #8A3B2A; color: #FAF8F3; border: 0; border-radius: 4px; font: inherit; font-weight: 500; text-decoration: none; cursor: pointer">İmzala</a></div>
+<p style="margin: 0; font-size: 13px; line-height: 22px; color: #6B6760; max-width: 40em">İmzalanmadan atama görünmez.</p>
+</main>
+</div>
+</x-dc>
+<script type="text/x-dc" data-dc-script data-props='{"$preview":{"width":1280,"height":1220}}'>
+class Component extends DCLogic {
+  renderVals() {
+    return {};
+  }
+}
+</script>
+</body>
+</html>

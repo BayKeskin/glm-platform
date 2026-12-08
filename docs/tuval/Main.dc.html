@@ -1,0 +1,146 @@
+<!doctype html>
+<html lang="tr">
+<head>
+<meta charset="utf-8">
+<title>qLm ana sayfa: günün sayısı</title>
+<script src="./support.js"></script>
+</head>
+<body>
+<x-dc>
+<helmet>
+<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600&family=Literata:ital,opsz,wght@0,7..72,400;0,7..72,600;1,7..72,400&display=swap">
+<style>
+body{margin:0}
+a{color:#1C1B19}a:hover{color:#8A3B2A}
+button{font:inherit;cursor:pointer}
+button:focus-visible,a:focus-visible{outline:2px solid #8A3B2A;outline-offset:3px}
+</style>
+</helmet>
+<div style="min-height: 100vh; background: #FAF8F3; color: #1C1B19; font-family: Inter, system-ui, sans-serif; font-size: 15px; line-height: 22px">
+<dc-import name="Header" big="{{ true }}" dep="{{ dep }}" on-dep="{{ pickDep }}" hint-size="100%,84px"></dc-import>
+<div style="max-width: 1120px; margin: 0 auto; padding: 0 24px 72px; box-sizing: border-box">
+
+<div style="display: flex; flex-direction: column; align-items: center; gap: 4px; text-align: center; padding: 0 0 16px; border-bottom: 1px solid #1C1B19">
+<div style="font-size: 12px; line-height: 16px; letter-spacing: 1.2px; text-transform: uppercase; color: #6B6760">12 Mart 2027 Cuma · Yazım döneminin 40. günü</div>
+<div style="font-family: Literata, Georgia, serif; font-style: italic; font-size: 17px; line-height: 26px">Yılın teması: Emanet</div>
+<div style="font-size: 12px; line-height: 16px; letter-spacing: 1.2px; text-transform: uppercase; color: #6B6760">Tefrika · Ufka Yolculuk</div>
+</div>
+
+<sc-if value="{{showSerial}}" hint-placeholder-val="{{true}}">
+<main style="display: flex; flex-wrap: wrap; gap: 56px; padding: 40px 0 48px">
+
+<article style="flex: 999 1 520px; min-width: 0; display: flex; flex-direction: column; gap: 16px">
+<div style="font-size: 12px; line-height: 16px; letter-spacing: 1.2px; text-transform: uppercase; color: #6B6760">Tefrika · Lise düzeyi · Günün birincisi</div>
+<h1 style="margin: 0; font-family: Literata, Georgia, serif; font-size: 56px; line-height: 60px; font-weight: 600; letter-spacing: -0.5px"><a href="Bolum.dc.html" style="text-decoration: none">Saatçinin Çırağı</a></h1>
+<p style="margin: 0; font-family: Literata, Georgia, serif; font-style: italic; font-size: 20px; line-height: 30px; max-width: 34em">Ustası üç gündür dükkâna gelmeyen bir çırak, otuz yıldır kurulmamış bir cep saati ve açılması yasak bir çekmece.</p>
+<div style="font-size: 13px; color: #6B6760">kırlangıç · 7. bölüm: Emanet Saat · 2 dakikalık okuma</div>
+<p style="margin: 8px 0 0; font-family: Literata, Georgia, serif; font-size: 19px; line-height: 30px; max-width: 34em"><span style="float: left; font-size: 78px; line-height: 64px; padding: 6px 10px 0 0; font-weight: 600">D</span>ükkânın kepengini o sabah Yusuf açtı. Ustası üç gündür gelmiyordu; anahtarı bırakırken tek bir şey söylemişti: “Tezgâhın altındaki çekmeceye dokunma.” İnsan, dokunmaması söylenen şeyi düşünmeden edemiyor. Yusuf camları sildi, saatleri kurdu, kapının önünü süpürdü; aklı hep o çekmecedeydi.</p>
+<div style="display: flex; flex-wrap: wrap; align-items: center; gap: 24px; padding-top: 8px">
+<a href="Bolum.dc.html" style="display: inline-flex; align-items: center; min-height: 44px; padding: 0 24px; background: #8A3B2A; color: #FAF8F3; text-decoration: none; border-radius: 4px; font-weight: 500">Okumaya devam et</a>
+</div>
+<nav aria-label="Köşeler" style="margin-top: auto; padding: 20px 24px 12px; border: 1px solid #E4E0D8; border-radius: 4px; display: flex; flex-direction: column; gap: 6px">
+<div style="font-size: 12px; line-height: 16px; letter-spacing: 1.2px; text-transform: uppercase; color: #6B6760">Köşeler</div>
+<p style="margin: 0; font-family: Literata, Georgia, serif; font-style: italic; font-size: 16px; line-height: 24px; color: #6B6760">Bugün başka bir köşeden okumak isterseniz:</p>
+<div style="display: flex; flex-wrap: wrap; gap: 0 28px">
+<sc-for list="{{deps}}" as="d" hint-placeholder-count="5">
+<button onClick="{{d.pick}}" style="background: none; border: 0; padding: 0; min-height: 44px; font-family: Literata, Georgia, serif; font-size: 18px; color: #1C1B19; text-decoration: underline; text-underline-offset: 6px; {{d.css}}">{{d.label}}</button>
+</sc-for>
+</div>
+</nav>
+</article>
+
+<aside style="flex: 1 1 300px; min-width: 0; display: flex; flex-direction: column; gap: 4px">
+<h2 style="margin: 0 0 8px; padding-bottom: 12px; border-bottom: 1px solid #1C1B19; font-size: 12px; line-height: 16px; letter-spacing: 1.2px; text-transform: uppercase; font-weight: 600">Günün İlk 10’u</h2>
+<ol style="list-style: none; margin: 0; padding: 0; display: flex; flex-direction: column">
+<sc-for list="{{top}}" as="t" hint-placeholder-count="10">
+<li style="display: flex; gap: 16px; align-items: baseline; padding: 10px 0; border-bottom: 1px solid #E4E0D8">
+<span style="flex: 0 0 34px; font-family: Literata, Georgia, serif; font-size: 28px; line-height: 30px; font-weight: 600; font-variant-numeric: tabular-nums">{{t.no}}</span>
+<span style="display: flex; flex-direction: column; min-width: 0">
+<span style="font-family: Literata, Georgia, serif; font-size: 18px; line-height: 24px; font-weight: 600">{{t.title}}</span>
+<span style="font-size: 13px; line-height: 18px; color: #6B6760">{{t.by}}</span>
+</span>
+</li>
+</sc-for>
+</ol>
+<button onClick="{{toggleHow}}" style="align-self: flex-start; background: none; border: 0; padding: 0; min-height: 44px; font-size: 13px; color: #6B6760; text-decoration: underline; text-underline-offset: 4px">Bu liste nasıl hesaplanır?</button>
+<sc-if value="{{showHow}}" hint-placeholder-val="{{false}}">
+<p style="margin: 0; font-size: 13px; line-height: 20px; color: #6B6760">Liste, bir önceki günün verileriyle her sabah yenilenir: bölümü sonuna kadar okuyan okur sayısı %35, okurların üç soruya verdiği oyların ortalaması %35, önceki bölümden devam edenlerin oranı %20, düzenli yayın %10. Hesapta son 7 gün de dikkate alınır; liste elle değiştirilmez.</p>
+</sc-if>
+</aside>
+</main>
+
+<section style="display: grid; grid-template-columns: repeat(auto-fit, minmax(240px, 1fr)); gap: 40px; padding-top: 24px; border-top: 1px solid #1C1B19">
+<div style="display: flex; flex-direction: column; gap: 8px">
+<h2 style="margin: 0; font-size: 12px; line-height: 16px; letter-spacing: 1.2px; text-transform: uppercase; font-weight: 600">Yeni Eserler</h2>
+<div style="font-family: Literata, Georgia, serif; font-size: 22px; line-height: 28px; font-weight: 600">Fenerci</div>
+<p style="margin: 0; font-family: Literata, Georgia, serif; font-style: italic; font-size: 16px; line-height: 24px">Adadaki son fenerin bekçisi, kendisine bırakılan ışığı kime devredeceğini bilmiyor.</p>
+<div style="font-size: 13px; color: #6B6760">çınar · 2. bölüm · ilk haftasında</div>
+</div>
+<div style="display: flex; flex-direction: column; gap: 8px">
+<h2 style="margin: 0; font-size: 12px; line-height: 16px; letter-spacing: 1.2px; text-transform: uppercase; font-weight: 600">Okurların Keşfi</h2>
+<div style="font-family: Literata, Georgia, serif; font-size: 22px; line-height: 28px; font-weight: 600">Bakkal Defteri</div>
+<p style="margin: 0; font-family: Literata, Georgia, serif; font-style: italic; font-size: 16px; line-height: 24px">Babasından kalan veresiye defterinde, borcunu hiç ödememiş tek bir isim var.</p>
+<div style="font-size: 13px; color: #6B6760">pusula · 11. bölüm · az okunan, çok beğenilen</div>
+</div>
+<div style="display: flex; flex-direction: column; gap: 8px">
+<h2 style="margin: 0; font-size: 12px; line-height: 16px; letter-spacing: 1.2px; text-transform: uppercase; font-weight: 600">Size bugün rastgele</h2>
+<div style="font-family: Literata, Georgia, serif; font-size: 22px; line-height: 28px; font-weight: 600">Ödünç Şemsiye</div>
+<p style="margin: 0; font-family: Literata, Georgia, serif; font-style: italic; font-size: 16px; line-height: 24px">Yağmurlu bir günde tanımadığı birinden aldığı şemsiyeyi geri vermek için şehri dolaşan bir öğrenci.</p>
+<div style="font-size: 13px; color: #6B6760">kuzeyrüzgârı · 5. bölüm · her okura farklı</div>
+</div>
+</section>
+</sc-if>
+
+<sc-if value="{{showEmpty}}" hint-placeholder-val="{{false}}">
+<main style="display: flex; flex-direction: column; gap: 16px; padding: 72px 0 96px; max-width: 34em">
+<div style="font-size: 12px; line-height: 16px; letter-spacing: 1.2px; text-transform: uppercase; color: #6B6760">{{emptyKicker}}</div>
+<p style="margin: 0; font-family: Literata, Georgia, serif; font-style: italic; font-size: 28px; line-height: 38px">{{emptyText}}</p>
+<p style="margin: 0; color: #6B6760">Yazım dönemi 30 Nisan’a kadar sürüyor. Gönderilen her eser, yayın denetiminden geçtikten sonra burada yer alır.</p>
+<a href="Editor.dc.html" style="align-self: flex-start; display: inline-flex; align-items: center; min-height: 44px">İlk yazan siz olun</a>
+<nav aria-label="Köşeler" style="margin-top: 24px; padding: 20px 24px 12px; border: 1px solid #E4E0D8; border-radius: 4px; display: flex; flex-direction: column; gap: 6px">
+<div style="font-size: 12px; line-height: 16px; letter-spacing: 1.2px; text-transform: uppercase; color: #6B6760">Köşeler</div>
+<p style="margin: 0; font-family: Literata, Georgia, serif; font-style: italic; font-size: 16px; line-height: 24px; color: #6B6760">Başka bir köşeden okumak isterseniz:</p>
+<div style="display: flex; flex-wrap: wrap; gap: 0 28px">
+<sc-for list="{{deps}}" as="d" hint-placeholder-count="5">
+<button onClick="{{d.pick}}" style="background: none; border: 0; padding: 0; min-height: 44px; font-family: Literata, Georgia, serif; font-size: 18px; color: #1C1B19; text-decoration: underline; text-underline-offset: 6px; {{d.css}}">{{d.label}}</button>
+</sc-for>
+</div>
+</nav>
+</main>
+</sc-if>
+
+<footer style="margin-top: 56px; padding-top: 16px; border-top: 1px solid #E4E0D8; font-size: 13px; line-height: 20px; color: #6B6760; max-width: 46em">Bu sayfa nasıl düzenlenir: kapaktaki eser, seçtiğiniz kategoride günün listesinin birincisidir; hiçbir eser elle öne çıkarılmaz. Yeni Eserler ilk yedi gününü yaşayan eserlerden, Okurların Keşfi az okunduğu hâlde yüksek beğeni alanlardan, rastgele öneri ise her okur için ayrı seçilir.</footer>
+
+</div>
+</div>
+</x-dc>
+<script type="text/x-dc" data-dc-script data-props='{"$preview":{"width":1280,"height":1500}}'>
+class Component extends DCLogic {
+  renderVals() {
+    const sel = (this.state && this.state.dep) || 'Tefrika';
+    const nouns = { Deneme: 'deneme', 'Şiir': 'şiir', Mektup: 'mektup', Soru: 'soru yazısı' };
+    const top = [
+      ['Saatçinin Çırağı', 'kırlangıç · 7. bölüm'], ['Tuz Kokusu', 'poyraz · 12. bölüm'],
+      ['Kapıdaki Ayakkabılar', 'mürekkep · 9. bölüm'], ['Dedemin Terazisi', 'ardıç · 15. bölüm'],
+      ['Üç Anahtar', 'sessizharf · 6. bölüm'], ['Köprünün Öbür Yakası', 'tebeşir · 20. bölüm'],
+      ['Annemin Defteri', 'nisan · 8. bölüm'], ['Borçlu', 'karatahta · 14. bölüm'],
+      ['Son Otobüs', 'ıhlamur · 10. bölüm'], ['Yarım Kalan Mektup', 'serçe · 4. bölüm']
+    ].map((r, i) => ({ no: String(i + 1), title: r[0], by: r[1] }));
+    const deps = ['Tefrika', 'Deneme', 'Şiir', 'Mektup', 'Soru'].map((label) => ({
+      label,
+      css: label === sel ? 'text-decoration-color:#8A3B2A;text-decoration-thickness:2px;font-weight:600' : 'text-decoration-color:#D6D1C7;text-decoration-thickness:1px',
+      pick: () => this.setState({ dep: label })
+    }));
+    return {
+      deps, top, dep: sel, pickDep: (label) => this.setState({ dep: label }),
+      showSerial: sel === 'Tefrika', showEmpty: sel !== 'Tefrika',
+      emptyKicker: sel + ' · Lise düzeyi',
+      emptyText: 'Henüz onaylanmış ' + (nouns[sel] || 'eser') + ' bulunmamaktadır.',
+      showHow: !!(this.state && this.state.how),
+      toggleHow: () => this.setState({ how: !(this.state && this.state.how) })
+    };
+  }
+}
+</script>
+</body>
+</html>

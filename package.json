@@ -1,0 +1,26 @@
+{
+  "name": "qlm-platform",
+  "private": true,
+  "packageManager": "pnpm@10.28.0",
+  "engines": {
+    "node": ">=22"
+  },
+  "scripts": {
+    "dev": "turbo run dev",
+    "build": "turbo run build",
+    "typecheck": "turbo run typecheck",
+    "test": "turbo run test",
+    "lint": "biome check .",
+    "format": "biome format --write .",
+    "db:up": "docker compose up -d postgres redis",
+    "db:migrate": "pnpm --filter @qlm/db migrate",
+    "db:seed": "pnpm --filter @qlm/db seed",
+    "db:bootstrap": "pnpm --filter @qlm/db bootstrap",
+    "db:types": "pnpm --filter @qlm/db types"
+  },
+  "devDependencies": {
+    "@biomejs/biome": "^2.6.10",
+    "turbo": "^2.11.13",
+    "typescript": "~5.9.3"
+  }
+}

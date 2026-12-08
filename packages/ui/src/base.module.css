@@ -1,0 +1,76 @@
+/* Ortak bileşen stilleri. Yalnızca belirteç değişkenleri (--c-*, --t-*, --s-*, --l-*) kullanılır. */
+.kicker {
+  font-family: var(--font-sans);
+  font-size: var(--t-label-size);
+  line-height: var(--t-label-line);
+  letter-spacing: 1.2px;
+  text-transform: uppercase;
+  font-weight: 500;
+  color: var(--c-secondary);
+}
+.kickerStrong {
+  composes: kicker;
+  color: var(--c-ink);
+  font-weight: 600;
+}
+.primary {
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  min-height: var(--l-touch);
+  padding: 0 var(--s-3);
+  background: var(--c-accent);
+  color: var(--c-on-accent);
+  border: 0;
+  border-radius: var(--l-radius);
+  font: inherit;
+  font-family: var(--font-sans);
+  font-weight: 500;
+  text-decoration: none;
+  cursor: pointer;
+}
+.primary:hover {
+  color: var(--c-on-accent);
+  filter: brightness(1.08);
+}
+.textLink {
+  display: inline-flex;
+  align-items: center;
+  min-height: var(--l-touch);
+  padding: 0;
+  background: none;
+  border: 0;
+  color: var(--c-ink);
+  font: inherit;
+  text-decoration: underline;
+  text-underline-offset: 4px;
+  cursor: pointer;
+}
+.danger {
+  composes: textLink;
+  color: var(--c-red);
+}
+.status {
+  composes: kicker;
+}
+.status[data-kind="green"] {
+  color: var(--c-green);
+}
+.status[data-kind="yellow"] {
+  color: var(--c-yellow);
+}
+.status[data-kind="red"] {
+  color: var(--c-red);
+}
+.status[data-kind="accent"] {
+  color: var(--c-accent);
+}
+.rule {
+  border: 0;
+  border-top: var(--l-rule) solid var(--c-line);
+  margin: 0;
+}
+.ruleStrong {
+  composes: rule;
+  border-top-color: var(--c-ink);
+}

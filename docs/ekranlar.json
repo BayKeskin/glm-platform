@@ -1,0 +1,893 @@
+[
+ {
+  "code": "H-01",
+  "title": "Karşılama ve dil seçimi",
+  "phase": 1,
+  "group": "hesap",
+  "route": "/hos-geldiniz",
+  "canvas": "H01.dc.html",
+  "slice": 2
+ },
+ {
+  "code": "H-02",
+  "title": "Kayıt: temel bilgiler",
+  "phase": 1,
+  "group": "hesap",
+  "route": "/kayit",
+  "canvas": "H02.dc.html",
+  "slice": 2
+ },
+ {
+  "code": "H-03",
+  "title": "Doğrulama kodu",
+  "phase": 1,
+  "group": "hesap",
+  "route": "/kayit/dogrulama",
+  "canvas": "H03.dc.html",
+  "slice": 2
+ },
+ {
+  "code": "H-04",
+  "title": "Yaş engeli",
+  "phase": 1,
+  "group": "hesap",
+  "route": "/kayit/yas",
+  "canvas": "H04.dc.html",
+  "slice": 6
+ },
+ {
+  "code": "H-05",
+  "title": "Veli bilgisi",
+  "phase": 1,
+  "group": "hesap",
+  "route": "/kayit/veli",
+  "canvas": "H05.dc.html",
+  "slice": 6
+ },
+ {
+  "code": "H-06",
+  "title": "Veli onayı bekleniyor",
+  "phase": 1,
+  "group": "hesap",
+  "route": "/kayit/veli-bekleniyor",
+  "canvas": "H06.dc.html",
+  "slice": 6
+ },
+ {
+  "code": "H-07",
+  "title": "Veli onay sayfası",
+  "phase": 1,
+  "group": "hesap",
+  "route": "/veli-onayi/[token]",
+  "canvas": "H07.dc.html",
+  "slice": 6
+ },
+ {
+  "code": "H-08",
+  "title": "Profil kurulumu",
+  "phase": 1,
+  "group": "hesap",
+  "route": "/kayit/profil",
+  "canvas": "H08.dc.html",
+  "slice": 2
+ },
+ {
+  "code": "H-09",
+  "title": "Sözleşme onayı",
+  "phase": 1,
+  "group": "hesap",
+  "route": "/kayit/sozlesme",
+  "canvas": "H09.dc.html",
+  "slice": 2
+ },
+ {
+  "code": "H-10",
+  "title": "Giriş",
+  "phase": 1,
+  "group": "hesap",
+  "route": "/giris",
+  "canvas": "H10.dc.html",
+  "slice": 2
+ },
+ {
+  "code": "H-11",
+  "title": "Şifre sıfırlama",
+  "phase": 1,
+  "group": "hesap",
+  "route": "/sifre",
+  "canvas": "H11.dc.html",
+  "slice": 2
+ },
+ {
+  "code": "H-12",
+  "title": "Hesap ayarları",
+  "phase": 1,
+  "group": "hesap",
+  "route": "/hesap",
+  "canvas": "H12.dc.html",
+  "slice": 2
+ },
+ {
+  "code": "H-13",
+  "title": "Bildirim ayarları",
+  "phase": 1,
+  "group": "hesap",
+  "route": "/hesap/bildirimler",
+  "canvas": "H13.dc.html",
+  "slice": 2
+ },
+ {
+  "code": "H-14",
+  "title": "Verilerim ve hesap silme",
+  "phase": 1,
+  "group": "hesap",
+  "route": "/hesap/verilerim",
+  "canvas": "H14.dc.html",
+  "slice": 6
+ },
+ {
+  "code": "H-15",
+  "title": "Askıya alınmış hesap",
+  "phase": 1,
+  "group": "hesap",
+  "route": "/hesap/askida",
+  "canvas": "H15.dc.html",
+  "slice": 6
+ },
+ {
+  "code": "H-16",
+  "title": "Uygulamayla giriş ve izin",
+  "phase": 3,
+  "group": "hesap",
+  "route": "/oidc/etkilesim/[uid]",
+  "canvas": "H16.dc.html",
+  "slice": 13
+ },
+ {
+  "code": "H-17",
+  "title": "Bağlı uygulamalar",
+  "phase": 3,
+  "group": "hesap",
+  "route": "/hesap/bagli-uygulamalar",
+  "canvas": "H17.dc.html",
+  "slice": 13
+ },
+ {
+  "code": "O-01",
+  "title": "Ana sayfa",
+  "phase": 1,
+  "group": "okuyucu",
+  "route": "/",
+  "canvas": "Main.dc.html",
+  "slice": 0
+ },
+ {
+  "code": "O-02",
+  "title": "Tema sayfası",
+  "phase": 1,
+  "group": "okuyucu",
+  "route": "/tema",
+  "canvas": "O02.dc.html",
+  "slice": 1
+ },
+ {
+  "code": "O-03",
+  "title": "Kategori sayfası",
+  "phase": 1,
+  "group": "okuyucu",
+  "route": "/kose/[corner]",
+  "canvas": "O03.dc.html",
+  "slice": 1
+ },
+ {
+  "code": "O-04",
+  "title": "Liste sayfası",
+  "phase": 1,
+  "group": "okuyucu",
+  "route": "/liste/[date]",
+  "canvas": "O04.dc.html",
+  "slice": 1
+ },
+ {
+  "code": "O-05",
+  "title": "Eser sayfası",
+  "phase": 1,
+  "group": "okuyucu",
+  "route": "/eser/[workId]",
+  "canvas": "O05.dc.html",
+  "slice": 1
+ },
+ {
+  "code": "O-06",
+  "title": "Bölüm okuma",
+  "phase": 1,
+  "group": "okuyucu",
+  "route": "/eser/[workId]/[partNo]",
+  "canvas": "Bolum.dc.html",
+  "slice": 1
+ },
+ {
+  "code": "O-07",
+  "title": "Oy formu",
+  "phase": 1,
+  "group": "okuyucu",
+  "route": "/eser/[workId]/[partNo]#oy",
+  "canvas": "O07.dc.html",
+  "slice": 3
+ },
+ {
+  "code": "O-08",
+  "title": "Yorumlar ve yorum formu",
+  "phase": 1,
+  "group": "okuyucu",
+  "route": "/eser/[workId]/[partNo]#yorumlar",
+  "canvas": "O08.dc.html",
+  "slice": 3
+ },
+ {
+  "code": "O-09",
+  "title": "Şikâyet formu",
+  "phase": 1,
+  "group": "okuyucu",
+  "route": "/sikayet",
+  "canvas": "O09.dc.html",
+  "slice": 3
+ },
+ {
+  "code": "O-10",
+  "title": "Arama",
+  "phase": 1,
+  "group": "okuyucu",
+  "route": "/arama",
+  "canvas": "O10.dc.html",
+  "slice": 3
+ },
+ {
+  "code": "O-11",
+  "title": "Kitaplığım",
+  "phase": 1,
+  "group": "okuyucu",
+  "route": "/kitapligim",
+  "canvas": "O11.dc.html",
+  "slice": 3
+ },
+ {
+  "code": "O-12",
+  "title": "Yazar profili",
+  "phase": 1,
+  "group": "okuyucu",
+  "route": "/yazar/[penName]",
+  "canvas": "O12.dc.html",
+  "slice": 3
+ },
+ {
+  "code": "O-13",
+  "title": "Bildirimler",
+  "phase": 1,
+  "group": "okuyucu",
+  "route": "/bildirimler",
+  "canvas": "O13.dc.html",
+  "slice": 3
+ },
+ {
+  "code": "O-14",
+  "title": "Rozetlerim",
+  "phase": 2,
+  "group": "okuyucu",
+  "route": "/rozetlerim",
+  "canvas": "O14.dc.html",
+  "slice": 11
+ },
+ {
+  "code": "O-15",
+  "title": "Sonuçlar ve ödüller",
+  "phase": 1,
+  "group": "okuyucu",
+  "route": "/sonuclar",
+  "canvas": "O15.dc.html",
+  "slice": 10
+ },
+ {
+  "code": "O-16",
+  "title": "Arşiv",
+  "phase": 2,
+  "group": "okuyucu",
+  "route": "/arsiv",
+  "canvas": "O16.dc.html",
+  "slice": 11
+ },
+ {
+  "code": "O-17",
+  "title": "Atölyeler",
+  "phase": 2,
+  "group": "okuyucu",
+  "route": "/atolyeler",
+  "canvas": "O17.dc.html",
+  "slice": 11
+ },
+ {
+  "code": "O-18",
+  "title": "Küçük Kalemler",
+  "phase": 2,
+  "group": "okuyucu",
+  "route": "/kucuk-kalemler",
+  "canvas": "O18.dc.html",
+  "slice": 11
+ },
+ {
+  "code": "S-01",
+  "title": "Stüdyo ana sayfası",
+  "phase": 1,
+  "group": "studyo",
+  "route": "/studyo",
+  "canvas": "S01.dc.html",
+  "slice": 4
+ },
+ {
+  "code": "S-02",
+  "title": "Eser başlatma sihirbazı",
+  "phase": 1,
+  "group": "studyo",
+  "route": "/studyo/yeni",
+  "canvas": "S02.dc.html",
+  "slice": 4
+ },
+ {
+  "code": "S-03",
+  "title": "Eser yönetimi",
+  "phase": 1,
+  "group": "studyo",
+  "route": "/studyo/eser/[workId]",
+  "canvas": "S03.dc.html",
+  "slice": 4
+ },
+ {
+  "code": "S-04",
+  "title": "Bölüm editörü",
+  "phase": 1,
+  "group": "studyo",
+  "route": "/studyo/eser/[workId]/[partNo]",
+  "canvas": "Editor.dc.html",
+  "slice": 4
+ },
+ {
+  "code": "S-05",
+  "title": "Gönderim onayı",
+  "phase": 1,
+  "group": "studyo",
+  "route": "/studyo/eser/[workId]/[partNo]/gonder",
+  "canvas": "S05.dc.html",
+  "slice": 4
+ },
+ {
+  "code": "S-06",
+  "title": "Denetim durumu ve editör notu",
+  "phase": 1,
+  "group": "studyo",
+  "route": "/studyo/eser/[workId]/[partNo]/denetim",
+  "canvas": "S06.dc.html",
+  "slice": 5
+ },
+ {
+  "code": "S-07",
+  "title": "Yazım düzeltmesi",
+  "phase": 1,
+  "group": "studyo",
+  "route": "/studyo/eser/[workId]/[partNo]/duzeltme",
+  "canvas": "S07.dc.html",
+  "slice": 5
+ },
+ {
+  "code": "S-08",
+  "title": "Bölüm takvimi",
+  "phase": 1,
+  "group": "studyo",
+  "route": "/studyo/eser/[workId]/takvim",
+  "canvas": "S08.dc.html",
+  "slice": 4
+ },
+ {
+  "code": "S-09",
+  "title": "İstatistikler",
+  "phase": 1,
+  "group": "studyo",
+  "route": "/studyo/eser/[workId]/istatistik",
+  "canvas": "S09.dc.html",
+  "slice": 7
+ },
+ {
+  "code": "S-10",
+  "title": "Yorumlar ve yanıt",
+  "phase": 1,
+  "group": "studyo",
+  "route": "/studyo/yorumlar",
+  "canvas": "S10.dc.html",
+  "slice": 7
+ },
+ {
+  "code": "S-11",
+  "title": "İtiraz formu",
+  "phase": 1,
+  "group": "studyo",
+  "route": "/studyo/itiraz/[decisionId]",
+  "canvas": "S11.dc.html",
+  "slice": 7
+ },
+ {
+  "code": "S-12",
+  "title": "Yazarlar Bölümü ve terfi başvurusu",
+  "phase": 2,
+  "group": "studyo",
+  "route": "/studyo/basvuru",
+  "canvas": "S12.dc.html",
+  "slice": 11
+ },
+ {
+  "code": "S-13",
+  "title": "Sonuç ve puan dökümü",
+  "phase": 1,
+  "group": "studyo",
+  "route": "/studyo/eser/[workId]/sonuc",
+  "canvas": "S13.dc.html",
+  "slice": 10
+ },
+ {
+  "code": "S-14",
+  "title": "Antoloji izni",
+  "phase": 2,
+  "group": "studyo",
+  "route": "/studyo/antoloji/[invitationId]",
+  "canvas": "S14.dc.html",
+  "slice": 11
+ },
+ {
+  "code": "S-15",
+  "title": "Eseri geri çekme",
+  "phase": 1,
+  "group": "studyo",
+  "route": "/studyo/eser/[workId]/geri-cek",
+  "canvas": "S15.dc.html",
+  "slice": 7
+ },
+ {
+  "code": "S-16",
+  "title": "Çeviri yönetimi",
+  "phase": 3,
+  "group": "studyo",
+  "route": "/studyo/eser/[workId]/ceviri",
+  "canvas": "S16.dc.html",
+  "slice": 12
+ },
+ {
+  "code": "S-17",
+  "title": "Medya yükleme",
+  "phase": 3,
+  "group": "studyo",
+  "route": "/studyo/medya",
+  "canvas": "S17.dc.html",
+  "slice": 12
+ },
+ {
+  "code": "S-18",
+  "title": "Eleştirmen masası",
+  "phase": 3,
+  "group": "studyo",
+  "route": "/studyo/elestiri",
+  "canvas": "S18.dc.html",
+  "slice": 12
+ },
+ {
+  "code": "S-19",
+  "title": "Ortak yazarlar ve paylar",
+  "phase": 3,
+  "group": "studyo",
+  "route": "/studyo/eser/[workId]/ortak-yazarlar",
+  "canvas": "S19.dc.html",
+  "slice": 13
+ },
+ {
+  "code": "S-20",
+  "title": "Ortak eser davetleri",
+  "phase": 3,
+  "group": "studyo",
+  "route": "/studyo/ortak-eserler",
+  "canvas": "S20.dc.html",
+  "slice": 13
+ },
+ {
+  "code": "V-01",
+  "title": "Veli paneli",
+  "phase": 1,
+  "group": "veli",
+  "route": "/veli",
+  "canvas": "V01.dc.html",
+  "slice": 6
+ },
+ {
+  "code": "V-02",
+  "title": "Çocuk etkinliği",
+  "phase": 2,
+  "group": "veli",
+  "route": "/veli/[childId]",
+  "canvas": "V02.dc.html",
+  "slice": 11
+ },
+ {
+  "code": "V-03",
+  "title": "Onaylar",
+  "phase": 1,
+  "group": "veli",
+  "route": "/veli/onaylar",
+  "canvas": "V03.dc.html",
+  "slice": 6
+ },
+ {
+  "code": "V-04",
+  "title": "Öğretmen: kurum doğrulama",
+  "phase": 2,
+  "group": "veli",
+  "route": "/ogretmen/kurum",
+  "canvas": "V04.dc.html",
+  "slice": 11
+ },
+ {
+  "code": "V-05",
+  "title": "Küçük Kalemler gönderimi",
+  "phase": 2,
+  "group": "veli",
+  "route": "/ogretmen/gonderim",
+  "canvas": "V05.dc.html",
+  "slice": 11
+ },
+ {
+  "code": "Y-01",
+  "title": "Editör kuyruğu",
+  "phase": 1,
+  "group": "yayin",
+  "route": "/yayin",
+  "canvas": "Y01.dc.html",
+  "slice": 5
+ },
+ {
+  "code": "Y-02",
+  "title": "İnceleme ekranı",
+  "phase": 1,
+  "group": "yayin",
+  "route": "/yayin/inceleme/[submissionId]",
+  "canvas": "Y02.dc.html",
+  "slice": 5
+ },
+ {
+  "code": "Y-03",
+  "title": "Karar formu",
+  "phase": 1,
+  "group": "yayin",
+  "route": "/yayin/inceleme/[submissionId]/karar",
+  "canvas": "Y03.dc.html",
+  "slice": 5
+ },
+ {
+  "code": "Y-04",
+  "title": "Kurul dosyaları",
+  "phase": 1,
+  "group": "yayin",
+  "route": "/yayin/kurul",
+  "canvas": "Y04.dc.html",
+  "slice": 7
+ },
+ {
+  "code": "Y-05",
+  "title": "Kurul dosya ayrıntısı",
+  "phase": 1,
+  "group": "yayin",
+  "route": "/yayin/kurul/[caseId]",
+  "canvas": "Y05.dc.html",
+  "slice": 7
+ },
+ {
+  "code": "Y-06",
+  "title": "İtiraz inceleme",
+  "phase": 1,
+  "group": "yayin",
+  "route": "/yayin/itirazlar/[appealId]",
+  "canvas": "Y06.dc.html",
+  "slice": 7
+ },
+ {
+  "code": "Y-07",
+  "title": "Yorum denetim kuyruğu",
+  "phase": 1,
+  "group": "yayin",
+  "route": "/yayin/yorumlar",
+  "canvas": "Y07.dc.html",
+  "slice": 7
+ },
+ {
+  "code": "Y-08",
+  "title": "Şikâyet kuyruğu",
+  "phase": 1,
+  "group": "yayin",
+  "route": "/yayin/sikayetler",
+  "canvas": "Y08.dc.html",
+  "slice": 7
+ },
+ {
+  "code": "Y-09",
+  "title": "İkinci inceleme",
+  "phase": 2,
+  "group": "yayin",
+  "route": "/yayin/ikinci-inceleme",
+  "canvas": "Y09.dc.html",
+  "slice": 11
+ },
+ {
+  "code": "Y-10",
+  "title": "Yayın Rehberi",
+  "phase": 1,
+  "group": "yayin",
+  "route": "/yayin/rehber",
+  "canvas": "Y10.dc.html",
+  "slice": 5
+ },
+ {
+  "code": "Y-11",
+  "title": "Vardiya çizelgesi",
+  "phase": 2,
+  "group": "yayin",
+  "route": "/yayin/vardiya",
+  "canvas": "Y11.dc.html",
+  "slice": 11
+ },
+ {
+  "code": "Y-12",
+  "title": "Kuyruk göstergeleri",
+  "phase": 1,
+  "group": "yayin",
+  "route": "/yayin/gostergeler",
+  "canvas": "Y12.dc.html",
+  "slice": 5
+ },
+ {
+  "code": "Y-13",
+  "title": "Başvuru değerlendirme",
+  "phase": 2,
+  "group": "yayin",
+  "route": "/yayin/basvurular",
+  "canvas": "Y13.dc.html",
+  "slice": 11
+ },
+ {
+  "code": "Y-14",
+  "title": "Eleştiri denetimi",
+  "phase": 3,
+  "group": "yayin",
+  "route": "/yayin/elestiriler",
+  "canvas": "Y14.dc.html",
+  "slice": 12
+ },
+ {
+  "code": "J-01",
+  "title": "Çıkar çatışması beyanı",
+  "phase": 1,
+  "group": "hakem",
+  "route": "/hakem/beyan",
+  "canvas": "J01.dc.html",
+  "slice": 10
+ },
+ {
+  "code": "J-02",
+  "title": "Atanan eserler",
+  "phase": 1,
+  "group": "hakem",
+  "route": "/hakem",
+  "canvas": "J02.dc.html",
+  "slice": 10
+ },
+ {
+  "code": "J-03",
+  "title": "Eser okuma ve puanlama",
+  "phase": 1,
+  "group": "hakem",
+  "route": "/hakem/[blindCode]",
+  "canvas": "J03.dc.html",
+  "slice": 10
+ },
+ {
+  "code": "J-04",
+  "title": "Çekilme",
+  "phase": 1,
+  "group": "hakem",
+  "route": "/hakem/[blindCode]/cekilme",
+  "canvas": "J04.dc.html",
+  "slice": 10
+ },
+ {
+  "code": "J-05",
+  "title": "Final kurul ekranı",
+  "phase": 1,
+  "group": "hakem",
+  "route": "/hakem/final",
+  "canvas": "J05.dc.html",
+  "slice": 10
+ },
+ {
+  "code": "K-01",
+  "title": "Yönetim ana sayfası",
+  "phase": 1,
+  "group": "yonetim",
+  "route": "/yonetim",
+  "canvas": "K01.dc.html",
+  "slice": 8
+ },
+ {
+  "code": "K-02",
+  "title": "Program ve sezon kurulumu",
+  "phase": 1,
+  "group": "yonetim",
+  "route": "/yonetim/sezon",
+  "canvas": "K02.dc.html",
+  "slice": 8
+ },
+ {
+  "code": "K-03",
+  "title": "Tema ve kaynaklar",
+  "phase": 1,
+  "group": "yonetim",
+  "route": "/yonetim/tema",
+  "canvas": "K03.dc.html",
+  "slice": 8
+ },
+ {
+  "code": "K-04",
+  "title": "Kategoriler",
+  "phase": 1,
+  "group": "yonetim",
+  "route": "/yonetim/kategoriler",
+  "canvas": "K04.dc.html",
+  "slice": 8
+ },
+ {
+  "code": "K-05",
+  "title": "Kurallar ve formül",
+  "phase": 1,
+  "group": "yonetim",
+  "route": "/yonetim/kurallar",
+  "canvas": "K05.dc.html",
+  "slice": 8
+ },
+ {
+  "code": "K-06",
+  "title": "Roller ve görevler",
+  "phase": 1,
+  "group": "yonetim",
+  "route": "/yonetim/roller",
+  "canvas": "K06.dc.html",
+  "slice": 8
+ },
+ {
+  "code": "K-07",
+  "title": "Dil ve bölge yönetimi",
+  "phase": 2,
+  "group": "yonetim",
+  "route": "/yonetim/dil-bolge",
+  "canvas": "K07.dc.html",
+  "slice": 11
+ },
+ {
+  "code": "K-08",
+  "title": "Liste denetimi ve hile incelemesi",
+  "phase": 1,
+  "group": "yonetim",
+  "route": "/yonetim/liste-denetimi",
+  "canvas": "K08.dc.html",
+  "slice": 8
+ },
+ {
+  "code": "K-09",
+  "title": "Hakem turu yönetimi",
+  "phase": 1,
+  "group": "yonetim",
+  "route": "/yonetim/hakem-turu",
+  "canvas": "K09.dc.html",
+  "slice": 10
+ },
+ {
+  "code": "K-10",
+  "title": "Sonuç hesaplama ve ilan",
+  "phase": 1,
+  "group": "yonetim",
+  "route": "/yonetim/sonuclar",
+  "canvas": "K10.dc.html",
+  "slice": 10
+ },
+ {
+  "code": "K-11",
+  "title": "Ödül ve antoloji",
+  "phase": 1,
+  "group": "yonetim",
+  "route": "/yonetim/oduller",
+  "canvas": "K11.dc.html",
+  "slice": 10
+ },
+ {
+  "code": "K-12",
+  "title": "Koruma vakaları",
+  "phase": 1,
+  "group": "yonetim",
+  "route": "/yonetim/koruma",
+  "canvas": "K12.dc.html",
+  "slice": 9
+ },
+ {
+  "code": "K-13",
+  "title": "Veri talepleri ve telif şikâyetleri",
+  "phase": 1,
+  "group": "yonetim",
+  "route": "/yonetim/veri-talepleri",
+  "canvas": "K13.dc.html",
+  "slice": 9
+ },
+ {
+  "code": "K-14",
+  "title": "Yaptırımlar",
+  "phase": 1,
+  "group": "yonetim",
+  "route": "/yonetim/yaptirimlar",
+  "canvas": "K14.dc.html",
+  "slice": 9
+ },
+ {
+  "code": "K-15",
+  "title": "Denetim kaydı",
+  "phase": 1,
+  "group": "yonetim",
+  "route": "/yonetim/denetim-kaydi",
+  "canvas": "K15.dc.html",
+  "slice": 9
+ },
+ {
+  "code": "K-16",
+  "title": "Analiz paneli",
+  "phase": 2,
+  "group": "yonetim",
+  "route": "/yonetim/analiz",
+  "canvas": "K16.dc.html",
+  "slice": 11
+ },
+ {
+  "code": "K-17",
+  "title": "Hukuki metinler",
+  "phase": 1,
+  "group": "yonetim",
+  "route": "/yonetim/hukuki-metinler",
+  "canvas": "K17.dc.html",
+  "slice": 8
+ },
+ {
+  "code": "K-18",
+  "title": "Atölye yönetimi",
+  "phase": 2,
+  "group": "yonetim",
+  "route": "/yonetim/atolyeler",
+  "canvas": "K18.dc.html",
+  "slice": 11
+ },
+ {
+  "code": "K-19",
+  "title": "Ayet ve hadis kaynakları",
+  "phase": 1,
+  "group": "yonetim",
+  "route": "/yonetim/kaynaklar",
+  "canvas": "K19.dc.html",
+  "slice": 8
+ },
+ {
+  "code": "K-20",
+  "title": "Uygulamalar ve dış anahtarlar",
+  "phase": 3,
+  "group": "yonetim",
+  "route": "/yonetim/uygulamalar",
+  "canvas": "K20.dc.html",
+  "slice": 13
+ }
+]

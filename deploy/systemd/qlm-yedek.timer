@@ -1,0 +1,10 @@
+[Unit]
+Description=qLm günlük yedek, her gece 03:30 (İstanbul)
+
+[Timer]
+OnCalendar=*-*-* 03:30:00 Europe/Istanbul
+Persistent=true
+RandomizedDelaySec=300
+
+[Install]
+WantedBy=timers.target

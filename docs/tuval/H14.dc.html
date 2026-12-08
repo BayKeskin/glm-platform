@@ -1,0 +1,50 @@
+<!doctype html>
+<html lang="tr">
+<head>
+<meta charset="utf-8">
+<title>H-14 Verilerim ve hesap silme</title>
+<script src="./support.js"></script>
+</head>
+<body>
+<x-dc>
+<helmet>
+<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600&amp;family=Literata:ital,opsz,wght@0,7..72,400;0,7..72,600;1,7..72,400&amp;display=swap">
+<style>
+body{margin:0}
+a{color:#1C1B19}a:hover{color:#8A3B2A}
+button{font:inherit;cursor:pointer;color:inherit}
+input::placeholder,textarea::placeholder{color:#6B6760;opacity:1}
+input.fl::placeholder,textarea.fl::placeholder{color:#1C1B19}
+button:focus-visible,a:focus-visible,input:focus-visible,select:focus-visible,textarea:focus-visible{outline:2px solid #8A3B2A;outline-offset:3px}
+</style>
+</helmet>
+<div style="min-height: 100vh; background: #FAF8F3; color: #1C1B19; font-family: Inter, system-ui, sans-serif; font-size: 15px; line-height: 22px">
+<dc-import name="Header" big="{{ false }}" who="Serpil ÖZCAN" role="Üstad" hint-size="100%,84px"></dc-import>
+
+<main style="max-width: 880px; margin: 0 auto; padding: 48px 24px 96px; box-sizing: border-box; display: flex; flex-direction: column; gap: 20px">
+<div style="font-size: 12px; line-height: 16px; letter-spacing: 1.2px; text-transform: uppercase; color: #6B6760">Hesap · <a href="H12.dc.html">Ayarlar</a></div>
+<h1 style="margin: 0; font-family: Literata, Georgia, serif; font-size: 28px; line-height: 34px; font-weight: 600">Verilerim</h1>
+<h2 style="margin: 16px 0 0; padding-bottom: 10px; border-bottom: 1px solid #1C1B19; font-size: 12px; line-height: 16px; letter-spacing: 1.2px; text-transform: uppercase; color: #1C1B19; font-weight: 600">Tuttuğumuz veriler</h2>
+<dl style="margin: 0; display: grid; grid-template-columns: minmax(120px, max-content) minmax(0, 1fr); gap: 0 24px"><dt style="padding: 10px 0; border-bottom: 1px solid #E4E0D8; font-size: 13px; line-height: 20px; color: #6B6760">Hesap</dt><dd style="margin: 0; padding: 10px 0; border-bottom: 1px solid #E4E0D8; font-size: 15px; line-height: 20px">E-posta, telefon, doğum tarihi, ülke, dil tercihleri</dd><dt style="padding: 10px 0; border-bottom: 1px solid #E4E0D8; font-size: 13px; line-height: 20px; color: #6B6760">Eserler</dt><dd style="margin: 0; padding: 10px 0; border-bottom: 1px solid #E4E0D8; font-size: 15px; line-height: 20px">3 eser, 41 bölüm, sürüm geçmişi</dd><dt style="padding: 10px 0; border-bottom: 1px solid #E4E0D8; font-size: 13px; line-height: 20px; color: #6B6760">Okuma</dt><dd style="margin: 0; padding: 10px 0; border-bottom: 1px solid #E4E0D8; font-size: 15px; line-height: 20px">Okunan bölümler, okuma süreleri, oylar</dd><dt style="padding: 10px 0; border-bottom: 1px solid #E4E0D8; font-size: 13px; line-height: 20px; color: #6B6760">Kayıtlar</dt><dd style="margin: 0; padding: 10px 0; border-bottom: 1px solid #E4E0D8; font-size: 15px; line-height: 20px">Giriş yapılan cihazlar, onaylar</dd></dl>
+<h2 style="margin: 16px 0 0; padding-bottom: 10px; border-bottom: 1px solid #1C1B19; font-size: 12px; line-height: 16px; letter-spacing: 1.2px; text-transform: uppercase; color: #1C1B19; font-weight: 600">Verdiğiniz onaylar</h2>
+<div style="overflow-x: auto"><table style="width: 100%; border-collapse: collapse; min-width: 640px"><thead><tr><th style="text-align: left; padding: 10px 16px 10px 0; border-bottom: 1px solid #1C1B19; font-size: 12px; line-height: 16px; letter-spacing: 1.2px; text-transform: uppercase; color: #6B6760; font-weight: 600; white-space: nowrap">Onay</th><th style="text-align: left; padding: 10px 16px 10px 0; border-bottom: 1px solid #1C1B19; font-size: 12px; line-height: 16px; letter-spacing: 1.2px; text-transform: uppercase; color: #6B6760; font-weight: 600; white-space: nowrap">Tarih</th><th style="text-align: left; padding: 10px 16px 10px 0; border-bottom: 1px solid #1C1B19; font-size: 12px; line-height: 16px; letter-spacing: 1.2px; text-transform: uppercase; color: #6B6760; font-weight: 600; white-space: nowrap"></th></tr></thead><tbody><tr><td style="padding: 12px 16px 12px 0; border-bottom: 1px solid #E4E0D8; vertical-align: top; font-size: 14px; line-height: 20px">Kullanım şartları, sürüm 3</td><td style="padding: 12px 16px 12px 0; border-bottom: 1px solid #E4E0D8; vertical-align: top; font-size: 14px; line-height: 20px">2 Ocak 2027</td><td style="padding: 12px 16px 12px 0; border-bottom: 1px solid #E4E0D8; vertical-align: top; font-size: 14px; line-height: 20px"></td></tr><tr><td style="padding: 12px 16px 12px 0; border-bottom: 1px solid #E4E0D8; vertical-align: top; font-size: 14px; line-height: 20px">Aydınlatma metni, sürüm 2</td><td style="padding: 12px 16px 12px 0; border-bottom: 1px solid #E4E0D8; vertical-align: top; font-size: 14px; line-height: 20px">2 Ocak 2027</td><td style="padding: 12px 16px 12px 0; border-bottom: 1px solid #E4E0D8; vertical-align: top; font-size: 14px; line-height: 20px"></td></tr><tr><td style="padding: 12px 16px 12px 0; border-bottom: 1px solid #E4E0D8; vertical-align: top; font-size: 14px; line-height: 20px">Duyuru e-postaları</td><td style="padding: 12px 16px 12px 0; border-bottom: 1px solid #E4E0D8; vertical-align: top; font-size: 14px; line-height: 20px">2 Ocak 2027</td><td style="padding: 12px 16px 12px 0; border-bottom: 1px solid #E4E0D8; vertical-align: top; font-size: 14px; line-height: 20px">Onayı geri al</td></tr></tbody></table></div>
+<h2 style="margin: 16px 0 0; padding-bottom: 10px; border-bottom: 1px solid #1C1B19; font-size: 12px; line-height: 16px; letter-spacing: 1.2px; text-transform: uppercase; color: #1C1B19; font-weight: 600">Açık talepler</h2>
+<p style="margin: 0; font-size: 15px; line-height: 22px; color: #6B6760; max-width: 40em">Veri kopyası · 8 Mart 2027 · hazırlanıyor, en geç 7 Nisan</p>
+<h2 style="margin: 16px 0 0; padding-bottom: 10px; border-bottom: 1px solid #1C1B19; font-size: 12px; line-height: 16px; letter-spacing: 1.2px; text-transform: uppercase; color: #1C1B19; font-weight: 600">Yeni talep</h2>
+<fieldset style="border: 0; margin: 0; padding: 0; display: flex; flex-direction: column; gap: 0"><legend style="padding: 0 0 6px; font-size: 13px; line-height: 18px; font-weight: 500">Talep türü *</legend><div style="display: flex; align-items: flex-start; gap: 12px; min-height: 44px"><input id="f42" type="radio" name="f41" style="width: 20px; height: 20px; margin: 2px 0 0; flex: 0 0 auto; accent-color: #8A3B2A"><label for="f42" style="font-size: 15px; line-height: 22px">Verilerimin kopyası</label></div><div style="display: flex; align-items: flex-start; gap: 12px; min-height: 44px"><input id="f43" type="radio" name="f41" style="width: 20px; height: 20px; margin: 2px 0 0; flex: 0 0 auto; accent-color: #8A3B2A"><label for="f43" style="font-size: 15px; line-height: 22px">Bir bilginin düzeltilmesi</label></div><div style="display: flex; align-items: flex-start; gap: 12px; min-height: 44px"><input id="f44" type="radio" name="f41" checked style="width: 20px; height: 20px; margin: 2px 0 0; flex: 0 0 auto; accent-color: #8A3B2A"><label for="f44" style="font-size: 15px; line-height: 22px">Hesabımın silinmesi</label></div></fieldset>
+<fieldset style="border: 0; margin: 0; padding: 0; display: flex; flex-direction: column; gap: 0"><legend style="padding: 0 0 6px; font-size: 13px; line-height: 18px; font-weight: 500">Eserlerim ne olsun? *</legend><div style="display: flex; align-items: flex-start; gap: 12px; min-height: 44px"><input id="f46" type="radio" name="f45" checked style="width: 20px; height: 20px; margin: 2px 0 0; flex: 0 0 auto; accent-color: #8A3B2A"><label for="f46" style="font-size: 15px; line-height: 22px">Yayından kaldırılsın</label></div><div style="display: flex; align-items: flex-start; gap: 12px; min-height: 44px"><input id="f47" type="radio" name="f45" style="width: 20px; height: 20px; margin: 2px 0 0; flex: 0 0 auto; accent-color: #8A3B2A"><label for="f47" style="font-size: 15px; line-height: 22px">Rumuzla yayında kalsın</label></div></fieldset>
+<div style="display: flex; flex-direction: column; gap: 4px; max-width: 100%"><label for="f48" style="font-size: 13px; line-height: 18px; font-weight: 500">Şifreniz *</label><input id="f48" type="password" class="fl" placeholder="••••••••" style="width: 100%; box-sizing: border-box; min-height: 44px; border: 0; border-bottom: 1px solid #1C1B19; background: transparent; padding: 8px 0; font: inherit; font-size: 17px; color: #1C1B19"></div>
+<div role="status" style="padding: 12px 0; border-top: 1px solid #E4E0D8; border-bottom: 1px solid #E4E0D8; font-size: 14px; line-height: 22px; color: #8A6100"><span style="font-family: Literata, Georgia, serif; font-style: italic">Sezon içinde yarışan eseriniz var: silme onaylanırsa eser yarışmadan çekilmiş sayılır. Antolojide basılmış eserler bu talebin kapsamı dışındadır.</span></div>
+<div style="display: flex; flex-wrap: wrap; align-items: center; gap: 8px 24px; padding-top: 8px"><button style="display: inline-flex; align-items: center; justify-content: center; min-height: 44px; padding: 0 24px; background: #8A3B2A; color: #FAF8F3; border: 0; border-radius: 4px; font: inherit; font-weight: 500; text-decoration: none; cursor: pointer">Talep gönder</button><button style="display: inline-flex; align-items: center; min-height: 44px; color: #1C1B19; text-decoration: underline; text-underline-offset: 4px; background: none; border: 0; padding: 0; font: inherit; cursor: pointer">Silmeden vazgeç (14 günlük bekleme süresinde)</button></div>
+</main>
+</div>
+</x-dc>
+<script type="text/x-dc" data-dc-script data-props='{"$preview":{"width":1280,"height":1960}}'>
+class Component extends DCLogic {
+  renderVals() {
+    return {};
+  }
+}
+</script>
+</body>
+</html>

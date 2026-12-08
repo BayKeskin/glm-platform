@@ -1,0 +1,36 @@
+{
+  "name": "@qlm/api",
+  "version": "0.0.0",
+  "private": true,
+  "type": "commonjs",
+  "scripts": {
+    "build": "tsc -p tsconfig.json",
+    "dev": "tsc -p tsconfig.json && node --env-file-if-exists=../../.env --watch dist/main.js",
+    "start": "node dist/main.js",
+    "typecheck": "tsc -p tsconfig.json --noEmit",
+    "test": "tsc -p tsconfig.json && node --test --test-concurrency=1 'dist/**/*.test.js'",
+    "fields:reencrypt": "tsc -p tsconfig.json && node --env-file-if-exists=../../.env dist/scripts/reencrypt-fields.js"
+  },
+  "dependencies": {
+    "@aws-sdk/client-s3": "^3.1185.0",
+    "@aws-sdk/lib-storage": "^3.1185.0",
+    "@nestjs/common": "^12.6.3",
+    "@nestjs/core": "^12.6.3",
+    "@nestjs/platform-express": "^12.6.3",
+    "@qlm/contracts": "workspace:*",
+    "@qlm/db": "workspace:*",
+    "jose": "^6.3.0",
+    "kysely": "^0.29.9",
+    "oidc-provider": "^9.16.1",
+    "reflect-metadata": "^0.2.2",
+    "rxjs": "^7.8.2",
+    "zod": "^4.6.7"
+  },
+  "devDependencies": {
+    "@types/express": "^5.0.0",
+    "@types/node": "^22.0.0",
+    "@types/oidc-provider": "^9.16.0",
+    "express": "^5.3.0",
+    "typescript": "~5.9.3"
+  }
+}

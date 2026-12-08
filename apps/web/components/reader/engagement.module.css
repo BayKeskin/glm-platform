@@ -1,0 +1,87 @@
+/* Oy (O-07), yorum (O-08) ve kitaplık bölümleri. Yalnızca belirteç değişkenleri; kutu ve dolgu yok. */
+.block {
+  display: flex;
+  flex-direction: column;
+  gap: var(--s-2);
+  margin-top: var(--s-5);
+  padding-top: var(--s-3);
+  border-top: 1px solid var(--c-line);
+  scroll-margin-top: var(--s-3);
+}
+.heading {
+  margin: 0;
+  font-family: var(--font-serif);
+  font-weight: 600;
+  font-size: var(--t-subtitle-size);
+  line-height: var(--t-subtitle-line);
+}
+.text {
+  margin: 0;
+  font-family: var(--font-serif);
+  font-size: var(--t-reading-size);
+  line-height: var(--t-reading-line);
+}
+.muted {
+  composes: text;
+  font-style: italic;
+  color: var(--c-secondary);
+}
+.small {
+  margin: 0;
+  font-size: var(--t-ui-size);
+  line-height: var(--t-ui-line);
+  color: var(--c-secondary);
+}
+.list {
+  margin: 0;
+  padding: 0;
+  list-style: none;
+  display: flex;
+  flex-direction: column;
+}
+.item {
+  display: flex;
+  flex-direction: column;
+  gap: var(--s-1);
+  padding: var(--s-2) 0;
+  border-bottom: 1px solid var(--c-line);
+}
+.label {
+  font-family: var(--font-sans);
+  font-size: var(--t-label-size);
+  line-height: var(--t-label-line);
+  letter-spacing: 1.2px;
+  text-transform: uppercase;
+  font-weight: 500;
+  color: var(--c-secondary);
+}
+.reply {
+  display: flex;
+  flex-direction: column;
+  gap: 4px;
+  margin-inline-start: var(--s-3);
+  padding-inline-start: var(--s-2);
+  border-inline-start: 1px solid var(--c-line-strong);
+}
+.meta {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  gap: 0 var(--s-2);
+  font-size: var(--t-ui-size);
+  line-height: var(--t-ui-line);
+  color: var(--c-secondary);
+}
+.tabs {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 0 var(--s-3);
+}
+.gray {
+  color: var(--c-secondary);
+}
+.grid {
+  display: grid;
+  grid-template-columns: repeat(auto-fit, minmax(var(--s-6), 1fr));
+  gap: var(--s-2) var(--s-3);
+}

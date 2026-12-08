@@ -1,0 +1,48 @@
+<!doctype html>
+<html lang="tr">
+<head>
+<meta charset="utf-8">
+<title>H-07 Veli onay sayfası</title>
+<script src="./support.js"></script>
+</head>
+<body>
+<x-dc>
+<helmet>
+<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600&amp;family=Literata:ital,opsz,wght@0,7..72,400;0,7..72,600;1,7..72,400&amp;display=swap">
+<style>
+body{margin:0}
+a{color:#1C1B19}a:hover{color:#8A3B2A}
+button{font:inherit;cursor:pointer;color:inherit}
+input::placeholder,textarea::placeholder{color:#6B6760;opacity:1}
+input.fl::placeholder,textarea.fl::placeholder{color:#1C1B19}
+button:focus-visible,a:focus-visible,input:focus-visible,select:focus-visible,textarea:focus-visible{outline:2px solid #8A3B2A;outline-offset:3px}
+</style>
+</helmet>
+<div style="min-height: 100vh; background: #FAF8F3; color: #1C1B19; font-family: Inter, system-ui, sans-serif; font-size: 15px; line-height: 22px">
+<dc-import name="Header" big="{{ false }}" signed-in="{{ false }}" hint-size="100%,84px"></dc-import>
+
+<main style="max-width: 680px; margin: 0 auto; padding: 48px 24px 96px; box-sizing: border-box; display: flex; flex-direction: column; gap: 20px">
+<div style="font-size: 12px; line-height: 16px; letter-spacing: 1.2px; text-transform: uppercase; color: #6B6760">Veli onayı</div>
+<h1 style="margin: 0; font-family: Literata, Georgia, serif; font-size: 28px; line-height: 34px; font-weight: 600">kırlangıç rumuzlu çocuğunuz qLm’ye katılmak istiyor</h1>
+<p style="margin: 0; font-family: Literata, Georgia, serif; font-style: italic; font-size: 17px; line-height: 26px; max-width: 36em">qLm, temalı bir yazı yarışması ve her gün yenilenen bir edebiyat dergisidir. Çocuğunuz lise düzeyinde (14-17 yaş) okuyacak ve yazacak.</p>
+<dl style="margin: 0; display: grid; grid-template-columns: minmax(120px, max-content) minmax(0, 1fr); gap: 0 24px"><dt style="padding: 10px 0; border-bottom: 1px solid #E4E0D8; font-size: 13px; line-height: 20px; color: #6B6760">Yapabilecekleri</dt><dd style="margin: 0; padding: 10px 0; border-bottom: 1px solid #E4E0D8; font-size: 15px; line-height: 20px">Eser yazmak ve göndermek, okumak, üç soruluk oy vermek, denetimli yorum yazmak</dd><dt style="padding: 10px 0; border-bottom: 1px solid #E4E0D8; font-size: 13px; line-height: 20px; color: #6B6760">Toplanan veriler</dt><dd style="margin: 0; padding: 10px 0; border-bottom: 1px solid #E4E0D8; font-size: 15px; line-height: 20px">Doğum tarihi, e-posta, rumuz, eserler, okuma ve oy kayıtları</dd><dt style="padding: 10px 0; border-bottom: 1px solid #E4E0D8; font-size: 13px; line-height: 20px; color: #6B6760">Koruma kuralları</dt><dd style="margin: 0; padding: 10px 0; border-bottom: 1px solid #E4E0D8; font-size: 15px; line-height: 20px">Özel mesaj yoktur. Gerçek ad hiçbir ekranda görünmez. Bütün yorumlar yayından önce denetlenir.</dd><dt style="padding: 10px 0; border-bottom: 1px solid #E4E0D8; font-size: 13px; line-height: 20px; color: #6B6760">Haklarınız</dt><dd style="margin: 0; padding: 10px 0; border-bottom: 1px solid #E4E0D8; font-size: 15px; line-height: 20px">Etkinliği görmek, süre sınırı koymak, onayı geri almak, verilerin silinmesini istemek</dd></dl>
+<div style="display: flex; flex-direction: column; gap: 4px; max-width: 100%"><label for="f15" style="font-size: 13px; line-height: 18px; font-weight: 500">Adınız soyadınız *</label><input id="f15" type="text" class="fl" placeholder="Ayşe DEMİR" style="width: 100%; box-sizing: border-box; min-height: 44px; border: 0; border-bottom: 1px solid #1C1B19; background: transparent; padding: 8px 0; font: inherit; font-size: 17px; color: #1C1B19"></div>
+<div style="display: flex; flex-direction: column; gap: 4px"><label for="f16" style="font-size: 13px; line-height: 18px; font-weight: 500">Kimlik doğrulaması *</label><select id="f16" style="min-height: 44px; border: 0; border-bottom: 1px solid #1C1B19; background: transparent; font: inherit; font-size: 17px; color: #1C1B19; padding: 0"><option>e-Devlet ile doğrula</option><option>Kimlik kartı ve özçekim</option></select><div style="font-size: 13px; line-height: 20px; color: #6B6760">Türkiye bölge kuralındaki yöntem.</div></div>
+<div style="display: flex; align-items: flex-start; gap: 12px; min-height: 44px"><input id="f17" type="checkbox" style="width: 20px; height: 20px; margin: 2px 0 0; flex: 0 0 auto; accent-color: #8A3B2A"><label for="f17" style="font-size: 15px; line-height: 22px">Çocuğun velisi olduğumu beyan ederim. *</label></div>
+<div style="display: flex; align-items: flex-start; gap: 12px; min-height: 44px"><input id="f18" type="checkbox" style="width: 20px; height: 20px; margin: 2px 0 0; flex: 0 0 auto; accent-color: #8A3B2A"><label for="f18" style="font-size: 15px; line-height: 22px"><a href="K17.dc.html">Aydınlatma metnini</a> okudum. *</label></div>
+<div style="display: flex; align-items: flex-start; gap: 12px; min-height: 44px"><input id="f19" type="checkbox" style="width: 20px; height: 20px; margin: 2px 0 0; flex: 0 0 auto; accent-color: #8A3B2A"><label for="f19" style="font-size: 15px; line-height: 22px">Kullanım şartlarını kabul ediyorum. *</label></div>
+<div style="display: flex; align-items: flex-start; gap: 12px; min-height: 44px"><input id="f20" type="checkbox" style="width: 20px; height: 20px; margin: 2px 0 0; flex: 0 0 auto; accent-color: #8A3B2A"><label for="f20" style="font-size: 15px; line-height: 22px">Yarışma şartnamesini kabul ediyorum. *</label></div>
+<div style="display: flex; flex-wrap: wrap; align-items: center; gap: 8px 24px; padding-top: 8px"><a href="V01.dc.html" style="display: inline-flex; align-items: center; justify-content: center; min-height: 44px; padding: 0 24px; background: #8A3B2A; color: #FAF8F3; border: 0; border-radius: 4px; font: inherit; font-weight: 500; text-decoration: none; cursor: pointer">Onaylıyorum</a><button style="display: inline-flex; align-items: center; min-height: 44px; color: #1C1B19; text-decoration: underline; text-underline-offset: 4px; background: none; border: 0; padding: 0; font: inherit; cursor: pointer">Onaylamıyorum</button><a href="V01.dc.html" style="display: inline-flex; align-items: center; min-height: 44px; color: #1C1B19; text-decoration: underline; text-underline-offset: 4px; background: none; border: 0; padding: 0; font: inherit; cursor: pointer">Veli hesabı aç</a></div>
+<p style="margin: 0; font-size: 13px; line-height: 22px; color: #6B6760; max-width: 40em">Bağlantı süresi dolmuşsa ya da kullanılmışsa bu sayfada bilgi gösterilir. Hesabınız varsa giriş yaparak onaylarsınız.</p>
+</main>
+</div>
+</x-dc>
+<script type="text/x-dc" data-dc-script data-props='{"$preview":{"width":1280,"height":1720}}'>
+class Component extends DCLogic {
+  renderVals() {
+    return {};
+  }
+}
+</script>
+</body>
+</html>
