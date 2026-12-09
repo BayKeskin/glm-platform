@@ -1,0 +1,26 @@
+{{-- Etiketli alan (Field.tsx). Alan altı uyarı ya da yardım metni aria-describedby ile bağlanır. Şifre hiç yeniden doldurulmaz.
+     type=text|email|password|number|time|tel|date|textarea|select; select için options = [değer => etiket]. --}}
+@props(['name', 'label', 'type' => 'text', 'value' => null, 'hint' => null, 'help' => null, 'required' => false, 'options' => [], 'autocomplete' => null])
+@php
+  $help ??= $hint;
+  $key = str_replace(['[]', '[', ']'], ['', '.', ''], $name);
+  $err = (session('qlm_fields') ?? [])[$key] ?? null;
+  $id = 'f-'.preg_replace('/[^a-z0-9]+/i', '-', $name);
+  $note = $err ? $id.'-e' : ($help ? $id.'-h' : null);
+  $current = $type === 'password' ? '' : old($key, $value);
+@endphp
+<div class="f-field">
+  <label for="{{ $id }}" class="f-label">{{ $label }}</label>
+  @if ($type === 'textarea')
+    <textarea id="{{ $id }}" name="{{ $name }}" class="f-area" @if($required) required @endif @if($err) aria-invalid="true" @endif @if($note) aria-describedby="{{ $note }}" @endif {{ $attributes }}>{{ $current }}</textarea>
+  @elseif ($type === 'select')
+    <select id="{{ $id }}" name="{{ $name }}" class="f-input" @if($required) required @endif @if($err) aria-invalid="true" @endif @if($note) aria-describedby="{{ $note }}" @endif {{ $attributes }}>
+      @foreach ($options as $v => $l)
+        <option value="{{ $v }}" @selected((string) $current === (string) $v)>{{ $l }}</option>
+      @endforeach
+    </select>
+  @else
+    <input id="{{ $id }}" type="{{ $type }}" name="{{ $name }}" class="f-input" value="{{ $current }}" @if($required) required @endif @if($autocomplete) autocomplete="{{ $autocomplete }}" @endif @if($err) aria-invalid="true" @endif @if($note) aria-describedby="{{ $note }}" @endif {{ $attributes }}>
+  @endif
+  @if ($err)<p id="{{ $id }}-e" class="f-error">{{ $err }}</p>@elseif ($help)<p id="{{ $id }}-h" class="f-help">{{ $help }}</p>@endif
+</div>

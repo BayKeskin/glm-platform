@@ -1,0 +1,1 @@
+{{-- Kategori etiketi: "Hikâye · Lise düzeyi" (judging.ts categoryLabel). --}}{{ t('studio.genre.'.$c['genre']) }} · {{ t('level.'.$c['level']) }}@if (! empty($withSection) && ! empty($c['section'])) · {{ t('section.'.$c['section']) }}@endif

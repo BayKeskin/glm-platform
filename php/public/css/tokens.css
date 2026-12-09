@@ -1,0 +1,96 @@
+/* Üretilmiş dosya (scripts/tokens.php): resources/tokens.json değiştirilir. */
+:root {
+  --c-paper: #FAF8F3;
+  --c-ink: #1C1B19;
+  --c-secondary: #6B6760;
+  --c-line: #E4E0D8;
+  --c-line-strong: #D6D1C7;
+  --c-accent: #8A3B2A;
+  --c-on-accent: #FAF8F3;
+  --c-green: #2F6B3F;
+  --c-yellow: #8A6100;
+  --c-red: #A12A2A;
+  --font-serif: Literata, 'Noto Serif', Georgia, serif;
+  --font-sans: Inter, 'Noto Sans', system-ui, sans-serif;
+  --font-arabic: 'Noto Naskh Arabic', serif;
+  --s-1: 8px;
+  --s-2: 16px;
+  --s-3: 24px;
+  --s-4: 40px;
+  --s-5: 64px;
+  --s-6: 104px;
+  --t-cover-size: 40px;
+  --t-cover-line: 44px;
+  --t-title-size: 28px;
+  --t-title-line: 34px;
+  --t-subtitle-size: 20px;
+  --t-subtitle-line: 28px;
+  --t-reading-size: 19px;
+  --t-reading-line: 30px;
+  --t-reading-young-size: 21px;
+  --t-reading-young-line: 34px;
+  --t-lede-size: 17px;
+  --t-lede-line: 26px;
+  --t-ui-size: 15px;
+  --t-ui-line: 22px;
+  --t-label-size: 12px;
+  --t-label-line: 16px;
+  --t-menu-item-size: 17px;
+  --t-menu-item-line: 22px;
+  --t-menu-group-size: 11px;
+  --t-menu-group-line: 16px;
+  --l-max-width: 1200px;
+  --l-page-width: 1120px;
+  --l-reading-column: 680px;
+  --l-reading-measure-ch: 66ch;
+  --l-menu-width: 300px;
+  --l-radius: 4px;
+  --l-rule: 1px;
+  --l-touch: 44px;
+  --l-logo-big: 52px;
+  --l-logo-small: 28px;
+  --l-focus-ring: 2px;
+  --m-fast: 150ms;
+  --m-base: 200ms;
+  --shadow-floating: 0 12px 32px rgba(28, 27, 25, 0.10);
+}
+[data-theme='dark'] {
+  --c-paper: #171614;
+  --c-ink: #E9E5DC;
+  --c-secondary: #A39E94;
+  --c-line: #2E2C28;
+  --c-line-strong: #3A3833;
+  --c-accent: #D98B73;
+  --c-on-accent: #171614;
+}
+[data-theme='sepia'] {
+  --c-paper: #F3EAD8;
+  --c-ink: #3B2F22;
+  --c-secondary: #6E5E4B;
+  --c-line: #E2D6BE;
+  --c-line-strong: #D3C4A6;
+  --c-accent: #8A3B2A;
+  --c-on-accent: #F3EAD8;
+}
+@media (prefers-color-scheme: dark) {
+  :root:not([data-theme]) {
+    --c-paper: #171614;
+    --c-ink: #E9E5DC;
+    --c-secondary: #A39E94;
+    --c-line: #2E2C28;
+    --c-line-strong: #3A3833;
+    --c-accent: #D98B73;
+    --c-on-accent: #171614;
+  }
+}
+@media (max-width: 640px) {
+  :root {
+    --t-cover-size: 30px;
+    --t-cover-line: 34px;
+    --t-reading-size: 18px;
+    --t-reading-line: 28px;
+  }
+}
+@media (prefers-reduced-motion: reduce) {
+  :root { --m-fast: 0ms; --m-base: 0ms; }
+}

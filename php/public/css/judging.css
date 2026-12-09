@@ -1,0 +1,99 @@
+/* web/components/judging/judging.module.css dosyasından scripts/css-modul.py ile üretildi. */
+/* Hakem paneli ve sonuç ekranları. Yalnızca belirteç değişkenleri; kutu ve dolgu yok, ayrım çizgi ve boşlukla. */
+.jd-fieldset {
+  margin: 0;
+  padding: 0;
+  border: 0;
+  display: flex;
+  flex-direction: column;
+  gap: var(--s-2);
+  min-width: 0;
+}
+.jd-legend {
+  margin-bottom: var(--s-1);
+  font-family: var(--font-serif);
+  font-weight: 600;
+  font-size: var(--t-subtitle-size);
+  line-height: var(--t-subtitle-line);
+}
+.jd-total {
+  margin: 0;
+  font-family: var(--font-serif);
+  font-size: var(--t-reading-size);
+  line-height: var(--t-reading-line);
+  padding-block: var(--s-1);
+  border-block: var(--l-rule) solid var(--c-line);
+}
+.jd-warn {
+  margin: 0;
+  font-size: var(--t-ui-size);
+  line-height: var(--t-ui-line);
+  border-inline-start: var(--l-rule) solid var(--c-line-strong);
+  padding-inline-start: var(--s-2);
+}
+/* Okuma ile puanlama yan yana (geniş ekranda), dar ekranda alt alta */
+.jd-split {
+  display: grid;
+  grid-template-columns: minmax(0, 1fr);
+  gap: var(--s-4);
+}
+@media (min-width: 960px) {
+  .jd-split {
+    grid-template-columns: minmax(0, 2fr) minmax(0, 1fr);
+    align-items: start;
+  }
+  .jd-aside {
+    position: sticky;
+    top: var(--s-3);
+  }
+}
+.jd-part-title {
+  margin: var(--s-3) 0 var(--s-1);
+  font-family: var(--font-serif);
+  font-weight: 600;
+  font-size: var(--t-subtitle-size);
+  line-height: var(--t-subtitle-line);
+}
+.jd-places {
+  list-style: none;
+  margin: 0;
+  padding: 0;
+  display: flex;
+  flex-direction: column;
+}
+.jd-place {
+  display: grid;
+  grid-template-columns: var(--s-4) minmax(0, 1fr);
+  gap: var(--s-2);
+  align-items: baseline;
+  min-height: var(--l-touch);
+  padding-block: var(--s-2);
+  border-bottom: var(--l-rule) solid var(--c-line);
+}
+.jd-place-no {
+  font-family: var(--font-serif);
+  font-size: var(--t-subtitle-size);
+  line-height: var(--t-subtitle-line);
+}
+.jd-place-title {
+  font-family: var(--font-serif);
+  font-size: var(--t-reading-size);
+  line-height: var(--t-reading-line);
+}
+.jd-numbers {
+  margin: 0;
+  display: grid;
+  grid-template-columns: max-content 1fr;
+  gap: var(--s-1) var(--s-3);
+  font-size: var(--t-ui-size);
+  line-height: var(--t-ui-line);
+}
+.jd-numbers dt {
+  color: var(--c-secondary);
+}
+.jd-numbers dd {
+  margin: 0;
+}
+.jd-scroll {
+  overflow-x: auto;
+}

@@ -1,0 +1,51 @@
+/* web/components/admin/admin.module.css dosyasından scripts/css-modul.py ile üretildi. */
+/* Yönetim paneli (K-01 … K-19). Yalnızca belirteç değişkenleri; kutu ve dolgu yok, ayrım çizgi ve boşlukla. */
+.ad-row {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: baseline;
+  gap: var(--s-2) var(--s-3);
+}
+.ad-stack {
+  display: flex;
+  flex-direction: column;
+  gap: var(--s-2);
+}
+.ad-item {
+  display: flex;
+  flex-direction: column;
+  gap: var(--s-2);
+  padding-block: var(--s-3);
+  border-bottom: var(--l-rule) solid var(--c-line);
+}
+.ad-plain {
+  list-style: none;
+  margin: 0;
+  padding: 0;
+  display: flex;
+  flex-direction: column;
+}
+.ad-grid {
+  display: grid;
+  grid-template-columns: repeat(auto-fit, minmax(220px, 1fr));
+  gap: var(--s-2) var(--s-3);
+}
+.ad-evidence {
+  margin: 0;
+  display: grid;
+  grid-template-columns: max-content 1fr;
+  gap: var(--s-1) var(--s-3);
+  font-size: var(--t-ui-size);
+  line-height: var(--t-ui-line);
+}
+.ad-evidence dt {
+  color: var(--c-secondary);
+}
+.ad-evidence dd {
+  margin: 0;
+  overflow-wrap: anywhere;
+}
+
+.ad-inline {
+  display: inline;
+}

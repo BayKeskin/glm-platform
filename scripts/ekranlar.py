@@ -75,20 +75,10 @@ for g,n in names.items():
             if s[k]: L.append(f"- **{lab}:** {s[k]}\n")
         if s['extra']: L.append('\n'+s['extra']+'\n')
     open(f"{out}/docs/ekranlar/{g}.md",'w').write(''.join(L))
-# screens.ts
-ts=['/** Üretilmiş dosya (scripts/ekranlar.py). Ekran kodu → web yolu. Bağlantılarda yol yazılmaz, `href()` kullanılır. */\n',
-    'export const screens = {\n']
+# php/config/screens.php (PHP uygulaması: href('O-05', ['workId' => $id]))
+php=['<?php\n\n// Üretilmiş dosya (scripts/ekranlar.py). Ekran kodu → web yolu. Elle düzenlenmez.\n\nreturn [\n']
 for s in screens:
-    ts.append(f"  '{s['code']}': {{ title: {json.dumps(s['title'],ensure_ascii=False)}, route: '{s['route']}', phase: {s['phase']}, slice: {s['slice']} }},\n")
-ts.append('} as const;\n\nexport type ScreenCode = keyof typeof screens;\n\n')
-ts.append('''/** Ekran koduna bağlantı üretir: href('O-05', { workId }) → /eser/abc */
-export function href(code: ScreenCode, params: Record<string, string | number> = {}): string {
-  return screens[code].route.replace(/\\[(\\w+)\\]/g, (_, k: string) => {
-    const v = params[k];
-    if (v === undefined) throw new Error(`${code} için eksik parametre: ${k}`);
-    return encodeURIComponent(String(v));
-  });
-}
-''')
-open(out+'/packages/contracts/src/screens.ts','w').write(''.join(ts))
+    php.append("    '%s' => ['title' => %s, 'route' => '%s', 'phase' => %d, 'slice' => %d],\n" % (s['code'], "'"+s['title'].replace("\\","\\\\").replace("'","\\'")+"'", s['route'], s['phase'], s['slice']))
+php.append('];\n')
+open(out+'/php/config/screens.php','w').write(''.join(php))
 print('ok', len(screens))

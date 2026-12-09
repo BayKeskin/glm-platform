@@ -1,0 +1,319 @@
+/* Temel ve ortak bileşenler. Yalnızca belirteç değişkenleri (--c-*, --t-*, --s-*, --l-*) kullanılır. */
+html {
+  --font-serif: Literata, "Noto Serif", Georgia, serif;
+  --font-sans: Inter, "Noto Sans", system-ui, sans-serif;
+  background: var(--c-paper);
+  color: var(--c-ink);
+  -webkit-text-size-adjust: 100%;
+}
+body {
+  margin: 0;
+  font-family: var(--font-sans);
+  font-size: var(--t-ui-size);
+  line-height: var(--t-ui-line);
+}
+a {
+  color: var(--c-ink);
+}
+a:hover {
+  color: var(--c-accent);
+}
+button {
+  font: inherit;
+  color: inherit;
+  cursor: pointer;
+}
+:focus-visible {
+  outline: var(--l-focus-ring) solid var(--c-accent);
+  outline-offset: 3px;
+}
+.sr-only {
+  position: absolute;
+  width: 1px;
+  height: 1px;
+  padding: 0;
+  margin: -1px;
+  overflow: hidden;
+  clip: rect(0, 0, 0, 0);
+  white-space: nowrap;
+  border: 0;
+}
+.q-page {
+  max-width: var(--l-page-width);
+  margin: 0 auto;
+  padding: 0 var(--s-3) var(--s-5);
+  box-sizing: border-box;
+}
+.q-narrow {
+  max-width: var(--l-form-width, 560px);
+}
+
+/* Kicker: küçük, açık aralıklı büyük harf */
+.q-kicker,
+.q-kicker-strong,
+.q-status {
+  font-family: var(--font-sans);
+  font-size: var(--t-label-size);
+  line-height: var(--t-label-line);
+  letter-spacing: 1.2px;
+  text-transform: uppercase;
+  font-weight: 500;
+  color: var(--c-secondary);
+}
+.q-kicker-strong {
+  color: var(--c-ink);
+  font-weight: 600;
+}
+
+/* Ekranın tek asıl eylemi */
+.q-primary {
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  min-height: var(--l-touch);
+  padding: 0 var(--s-3);
+  background: var(--c-accent);
+  color: var(--c-on-accent);
+  border: 0;
+  border-radius: var(--l-radius);
+  font: inherit;
+  font-family: var(--font-sans);
+  font-weight: 500;
+  text-decoration: none;
+  cursor: pointer;
+}
+.q-primary:hover {
+  color: var(--c-on-accent);
+  filter: brightness(1.08);
+}
+
+/* İkincil eylem ve tehlikeli eylem */
+.q-text-link,
+.q-danger {
+  display: inline-flex;
+  align-items: center;
+  min-height: var(--l-touch);
+  padding: 0;
+  background: none;
+  border: 0;
+  color: var(--c-ink);
+  font: inherit;
+  text-decoration: underline;
+  text-underline-offset: 4px;
+  cursor: pointer;
+}
+.q-danger {
+  color: var(--c-red);
+}
+.q-status[data-kind="green"] {
+  color: var(--c-green);
+}
+.q-status[data-kind="yellow"] {
+  color: var(--c-yellow);
+}
+.q-status[data-kind="red"] {
+  color: var(--c-red);
+}
+.q-status[data-kind="accent"] {
+  color: var(--c-accent);
+}
+.q-rule,
+.q-rule-strong {
+  border: 0;
+  border-top: var(--l-rule) solid var(--c-line);
+  margin: 0;
+}
+.q-rule-strong {
+  border-top-color: var(--c-ink);
+}
+
+/* Başlıklar ve metin */
+.q-title {
+  font-family: var(--font-serif);
+  font-size: var(--t-title-size);
+  line-height: var(--t-title-line);
+  font-weight: 600;
+  margin: var(--s-4) 0 var(--s-2);
+}
+.q-subtitle {
+  font-family: var(--font-serif);
+  font-size: var(--t-subtitle-size);
+  line-height: var(--t-subtitle-line);
+  font-weight: 600;
+  margin: var(--s-4) 0 var(--s-1);
+}
+.q-lead {
+  color: var(--c-secondary);
+  margin: 0 0 var(--s-3);
+}
+.q-actions {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  gap: var(--s-2) var(--s-3);
+  margin: var(--s-3) 0;
+}
+
+/* Formlar: alan kenarı ince çizgi, kutu yok */
+.q-field {
+  display: flex;
+  flex-direction: column;
+  gap: var(--s-1);
+  margin: 0 0 var(--s-3);
+}
+.q-field label,
+.q-label {
+  font-weight: 500;
+}
+.q-hint {
+  color: var(--c-secondary);
+  font-size: var(--t-label-size);
+  line-height: var(--t-label-line);
+}
+.q-input,
+.q-select,
+.q-textarea {
+  min-height: var(--l-touch);
+  padding: 0 var(--s-1);
+  background: transparent;
+  color: var(--c-ink);
+  border: 0;
+  border-bottom: var(--l-rule) solid var(--c-line-strong);
+  border-radius: 0;
+  font: inherit;
+}
+.q-textarea {
+  padding: var(--s-1);
+  min-height: calc(var(--l-touch) * 3);
+  border: var(--l-rule) solid var(--c-line-strong);
+  resize: vertical;
+}
+.q-input[aria-invalid="true"] {
+  border-bottom-color: var(--c-red);
+}
+.q-error {
+  color: var(--c-red);
+}
+.q-notice {
+  margin: var(--s-2) 0;
+}
+.q-list {
+  list-style: none;
+  margin: 0;
+  padding: 0;
+}
+.q-list > li {
+  padding: var(--s-2) 0;
+  border-bottom: var(--l-rule) solid var(--c-line);
+}
+.q-check {
+  display: flex;
+  gap: var(--s-1);
+  align-items: center;
+  min-height: var(--l-touch);
+}
+.q-table {
+  width: 100%;
+  border-collapse: collapse;
+}
+.q-table th,
+.q-table td {
+  text-align: start;
+  padding: var(--s-1) var(--s-1) var(--s-1) 0;
+  border-bottom: var(--l-rule) solid var(--c-line);
+  vertical-align: top;
+}
+.q-table th {
+  font-weight: 500;
+  color: var(--c-secondary);
+}
+
+/* Okuma metni: kitap dizgisi */
+.q-prose {
+  font-family: var(--reading-font, var(--font-serif));
+  font-size: calc(var(--t-reading-size) * var(--reading-scale, 1));
+  line-height: calc(var(--t-reading-line) * var(--reading-scale, 1) * var(--reading-line-scale, 1));
+  max-width: var(--l-reading-measure-ch);
+  hyphens: auto;
+  text-align: start;
+  font-variant-numeric: oldstyle-nums;
+}
+.q-prose p {
+  margin: 0;
+}
+.q-prose p + p {
+  text-indent: 1.4em;
+}
+.q-dropcap {
+  float: inline-start;
+  font-size: 3.9em;
+  line-height: 0.82;
+  padding: 0.08em 0.12em 0 0;
+  font-weight: 600;
+}
+.q-scene-break {
+  text-align: center;
+  letter-spacing: 0.6em;
+  margin: 1em 0;
+}
+.q-prose .q-scene-break + p {
+  text-indent: 0;
+}
+.q-prose-heading {
+  font-size: var(--t-subtitle-size);
+  line-height: var(--t-subtitle-line);
+  font-weight: 600;
+  margin: var(--s-3) 0 var(--s-1);
+}
+.q-verse {
+  margin: var(--s-2) 0 var(--s-2) var(--s-3);
+  font-style: italic;
+}
+.q-scripture {
+  margin: var(--s-3) 0;
+  padding: 0 0 0 var(--s-2);
+  border-inline-start: 1px solid var(--c-line-strong);
+}
+.q-arabic {
+  font-family: var(--font-arabic);
+  font-size: calc(var(--t-reading-size) * 1.2);
+  line-height: 2;
+  text-align: end;
+}
+.q-scripture-ref {
+  margin-top: var(--s-1);
+  font-family: var(--font-sans);
+  font-size: var(--t-label-size);
+  line-height: var(--t-label-line);
+  color: var(--c-secondary);
+}
+.q-prose .q-prose-heading + p,
+.q-prose .q-scripture p {
+  text-indent: 0;
+}
+
+/* Ekrana özgü ikinci satır (üst çubuğun altında) */
+.q-subbar {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  gap: var(--s-2);
+  max-width: var(--l-page-width);
+  margin: 0 auto;
+  padding: 0 var(--s-3);
+  box-sizing: border-box;
+  border-bottom: var(--l-rule) solid var(--c-line);
+}
+/* Tehlikeli eylem: kırmızı bağlantı, açılınca sonucu yazan ikinci onay */
+.q-confirm > summary {
+  list-style: none;
+}
+.q-confirm > summary::-webkit-details-marker {
+  display: none;
+}
+.q-confirm[open] > summary {
+  display: none;
+}
+.q-confirm-body {
+  margin: var(--s-1) 0;
+}

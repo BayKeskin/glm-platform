@@ -1,5 +1,7 @@
 # Uygulama sırası
 
+> Tarihçe: bu sıra TypeScript sürümünün dilimleridir (0–14). PHP'ye geçişin dilimleri (P0–P9) ve notları `docs/php-gecis-plani.md`'dedir.
+
 99 ekran 14 dikey dilime bölündü. Her dilim kendi başına çalışan bir parçadır: veritabanı sorgusu, API uç noktası, sözleşme şeması ve ekranlar birlikte biter. Dilimler sırayla açılır; aynı satırdaki "Önce" sütunu bitmeden dilim başlamaz. Ekranların dilim numarası `docs/ekranlar.json` içinde de yazılıdır.
 
 Model önerisi: ekran dilimleri **Sonnet**; tohum verisi genişletme, çeviri dosyası, ekran listesinin yeniden üretimi gibi mekanik işler **Haiku**. Güvenlik ve adalet açısından riskli iki dilimin (2 ve 10) sonunda bir **Opus** gözden geçirmesi önerilir.

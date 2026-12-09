@@ -1,0 +1,197 @@
+/* web/components/forms/forms.module.css dosyasından scripts/css-modul.py ile üretildi. */
+/* Form öğeleri (hesap ekranları). Yalnızca belirteç değişkenleri; kutu, gölge ve dolgu yok: alt çizgili alanlar. */
+.f-form {
+  display: flex;
+  flex-direction: column;
+  gap: var(--s-3);
+}
+.f-field {
+  display: flex;
+  flex-direction: column;
+  gap: var(--s-1);
+  min-width: 0;
+}
+.f-label {
+  font-family: var(--font-sans);
+  font-size: var(--t-label-size);
+  line-height: var(--t-label-line);
+  letter-spacing: 1.2px;
+  text-transform: uppercase;
+  font-weight: 500;
+  color: var(--c-secondary);
+}
+.f-input {
+  min-height: var(--l-touch);
+  padding: 0;
+  background: transparent;
+  color: var(--c-ink);
+  border: 0;
+  border-bottom: var(--l-rule) solid var(--c-line-strong);
+  border-radius: 0;
+  font-family: var(--font-serif);
+  font-size: var(--t-reading-size);
+  line-height: var(--t-reading-line);
+  width: 100%;
+  box-sizing: border-box;
+}
+.f-input:focus-visible,
+.f-check input:focus-visible {
+  outline: var(--l-focus-ring);
+  outline-offset: 2px;
+}
+.f-input[aria-invalid="true"] {
+  border-bottom-color: var(--c-red);
+}
+.f-help {
+  margin: 0;
+  font-size: var(--t-ui-size);
+  line-height: var(--t-ui-line);
+  color: var(--c-secondary);
+}
+.f-error {
+  margin: 0;
+  font-size: var(--t-ui-size);
+  line-height: var(--t-ui-line);
+  color: var(--c-red);
+}
+.f-alert {  margin: 0;
+  font-size: var(--t-ui-size);
+  line-height: var(--t-ui-line);
+  color: var(--c-red);
+  font-family: var(--font-serif);
+  font-size: var(--t-reading-size);
+  line-height: var(--t-reading-line);
+}
+.f-notice {
+  margin: 0;
+  font-family: var(--font-serif);
+  font-style: italic;
+  color: var(--c-secondary);
+}
+.f-group {
+  display: flex;
+  flex-wrap: wrap;
+  gap: var(--s-1) var(--s-3);
+  border: 0;
+  padding: 0;
+  margin: 0;
+}
+.f-check {
+  display: inline-flex;
+  align-items: center;
+  gap: var(--s-1);
+  min-height: var(--l-touch);
+  font-family: var(--font-serif);
+  font-size: var(--t-reading-size);
+  line-height: var(--t-reading-line);
+}
+.f-check input {
+  width: var(--s-3);
+  height: var(--s-3);
+  accent-color: var(--c-ink);
+  margin: 0;
+}
+.f-row {
+  display: flex;
+  flex-wrap: wrap;
+  gap: var(--s-3);
+}
+.f-row > .f-field {
+  flex: 1 1 var(--s-6);
+}
+.f-actions {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  gap: var(--s-1) var(--s-3);
+}
+.f-suggest {
+  display: flex;
+  flex-wrap: wrap;
+  gap: var(--s-1) var(--s-3);
+}
+.f-table {
+  width: 100%;
+  border-collapse: collapse;
+  font-size: var(--t-ui-size);
+  line-height: var(--t-ui-line);
+}
+.f-table th {
+  text-align: start;
+  padding: var(--s-1) var(--s-2) var(--s-1) 0;
+  font-weight: 500;
+  color: var(--c-secondary);
+  border-bottom: var(--l-rule) solid var(--c-line-strong);
+}
+.f-table td {
+  padding: 0 var(--s-2) 0 0;
+  min-height: var(--l-touch);
+  height: var(--l-touch);
+  border-bottom: var(--l-rule) solid var(--c-line);
+}
+.f-sr-only {
+  position: absolute;
+  width: 1px;
+  height: 1px;
+  overflow: hidden;
+  clip: rect(0 0 0 0);
+  white-space: nowrap;
+}
+
+.f-area {  min-height: var(--l-touch);
+  padding: 0;
+  background: transparent;
+  color: var(--c-ink);
+  border: 0;
+  border-bottom: var(--l-rule) solid var(--c-line-strong);
+  border-radius: 0;
+  font-family: var(--font-serif);
+  font-size: var(--t-reading-size);
+  line-height: var(--t-reading-line);
+  width: 100%;
+  box-sizing: border-box;
+  min-height: calc(var(--l-touch) * 2);
+  padding: var(--s-1) 0;
+  resize: vertical;
+}
+.f-scale {
+  display: flex;
+  flex-direction: column;
+  gap: var(--s-1);
+  border: 0;
+  padding: 0;
+  margin: 0;
+}
+.f-scale-row {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  gap: var(--s-1) var(--s-2);
+}
+.f-scale-option {
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  gap: var(--s-1);
+  min-width: var(--l-touch);
+  min-height: var(--l-touch);
+  font-family: var(--font-serif);
+  font-size: var(--t-reading-size);
+  cursor: pointer;
+}
+.f-scale-option input {
+  width: var(--s-3);
+  height: var(--s-3);
+  accent-color: var(--c-ink);
+  margin: 0;
+}
+.f-scale-option input:focus-visible {
+  outline: var(--l-focus-ring);
+  outline-offset: 2px;
+}
+
+/* Bir kez gösterilen sır ya da anahtar: seçilip kopyalanabilsin, satıra sığmazsa kırılsın. */
+.f-reveal {
+  overflow-wrap: anywhere;
+  user-select: all;
+}

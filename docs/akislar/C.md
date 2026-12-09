@@ -21,7 +21,7 @@ Ekran yok (arka plan). Tablolar: submissions, ai_calls, screening_reports, scrip
 | Yüksek benzerlik: daha önce reddedilen kendi içeriğiyle | "Reddedilen içerik yeniden gönderilmiş olabilir" notu |
 | Dil, eserin beyan edilen dilinden farklı | Sarı işaret; editör karar verir |
 | Yazım düzeltmesi gönderimi | Yalnızca değişen kısım taranır |
-| Günlük yapay zekâ bütçesi aşıldı | Veri sorumlusuna uyarı; tarama sürer (denetim durdurulmaz), koordinatör karar verir |
+| Günlük yapay zekâ bütçesi aşıldı | Veri sorumlusuna uyarı; ön tarama gün sonuna kadar durur, içerik "taranmadı" işaretiyle editöre ve moderatöre gider (insan denetimi durdurulmaz). Hocam'ın kararı, 2026-12-09 |
 | Bu dil için ön tarama sınanmamış | Dil içerik gönderimine açılamaz (F4); bu duruma düşülmez |
 
 ## C2. Editöre atama ve inceleme (Faz 1; vardiya ve uzmanlık yönlendirmesi Faz 2)

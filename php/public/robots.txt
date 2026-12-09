@@ -1,0 +1,3 @@
+# İlk açılış yalnızca ekibe: arama motorları dizinlemez. Herkese açılınca Disallow kaldırılır.
+User-agent: *
+Disallow: /

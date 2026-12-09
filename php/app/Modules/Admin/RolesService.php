@@ -1,0 +1,205 @@
+<?php
+
+namespace App\Modules\Admin;
+
+use App\Modules\Reader\ReaderBase;
+use App\Support\ApiError;
+use App\Support\Clock;
+use App\Support\Secrets;
+use Illuminate\Database\QueryException;
+use Illuminate\Support\Facades\DB;
+
+/** K-06: roller ve görevler (F2, roles.service.ts). Her değişiklik denetim kaydına yazılır. */
+class RolesService
+{
+    public const ROLES = ['ustad', 'coordinator', 'editor', 'board_member', 'applications_board', 'judge', 'critic', 'comment_moderator',
+        'data_officer', 'safeguarding_officer', 'legal_officer', 'mentor', 'translator_reviewer'];
+
+    private const ADULT_AGE = 18;
+
+    /** Bu görevi alan hesap yarışma dışı işaretlenir ve iki adımlı doğrulama beklenir (F2). */
+    private const NONCOMPETING = ['editor', 'judge', 'coordinator', 'ustad', 'board_member', 'data_officer'];
+
+    private const CONTEST_STATUSES = ['draft', 'active', 'completed', 'incomplete'];
+
+    public function __construct(private readonly AdminBase $base) {}
+
+    public function page(string $me): array
+    {
+        $r = $this->base->need($me, 'coordinator', 'ustad');
+        $rows = DB::table('staff_roles as sr')->join('profiles as p', 'p.account_id', '=', 'sr.account_id')->join('accounts as a', 'a.id', '=', 'sr.account_id')
+            ->leftJoin('seasons as s', 's.id', '=', 'sr.season_id')->whereNull('sr.revoked_at')
+            ->where(fn ($q) => $q->whereNull('sr.valid_until')->orWhere('sr.valid_until', '>', Clock::db()))
+            ->orderBy('sr.role')->orderBy('p.pen_name')
+            ->get(['sr.id', 'sr.account_id', 'p.pen_name', 'sr.role', 'sr.language_code', 'sr.craft_code', 'sr.specialties', 'sr.valid_from',
+                'sr.valid_until', 'a.two_factor_enabled', 'a.is_noncompeting', 's.season_year']);
+        $teachers = DB::table('institution_members as m')->join('institutions as i', 'i.id', '=', 'm.institution_id')
+            ->join('profiles as p', 'p.account_id', '=', 'm.account_id')->where('m.member_role', 'teacher')->whereNull('m.approved_at')
+            ->get(['m.institution_id', 'm.account_id', 'p.pen_name', 'i.name']);
+        $insts = DB::table('institutions')->whereNull('verified_at')->get(['id', 'name']);
+
+        return ['items' => $rows->map(fn ($x) => ['id' => $x->id, 'accountId' => $x->account_id, 'penName' => $x->pen_name, 'role' => $x->role,
+            'languageCode' => $x->language_code, 'craftCode' => $x->craft_code, 'seasonYear' => $x->season_year === null ? null : (int) $x->season_year,
+            'specialties' => AdminBase::json($x->specialties), 'validFrom' => Clock::parse($x->valid_from), 'validUntil' => Clock::parse($x->valid_until),
+            'twoFactor' => (bool) $x->two_factor_enabled, 'noncompeting' => (bool) $x->is_noncompeting])->all(),
+            'pending' => [...$teachers->map(fn ($t) => ['kind' => 'teacher', 'id' => "{$t->institution_id}:{$t->account_id}", 'name' => $t->pen_name, 'who' => $t->name])->all(),
+                ...$insts->map(fn ($i) => ['kind' => 'institution', 'id' => $i->id, 'name' => $i->name, 'who' => null])->all()],
+            'canGrantUstad' => ($r['has'])('coordinator'), 'seasonId' => $this->base->currentSeason()?->id];
+    }
+
+    private function account(mixed $penName): object
+    {
+        $pen = Check::text($penName, 'penName', 2, 60);
+        $a = DB::table('profiles as p')->join('accounts as a', 'a.id', '=', 'p.account_id')->where('p.pen_name', $pen)
+            ->first(['a.id', 'a.status', 'a.is_noncompeting', 'a.birth_date']);
+        if (($a->status ?? null) !== 'active') {
+            throw ApiError::make(404, 'not_found', t('api.roles.noAccount'), ['penName' => t('api.roles.noAccountField')]);
+        }
+
+        return $a;
+    }
+
+    private static function conflict(): ApiError
+    {
+        return ApiError::make(409, 'role_conflict', t('api.roles.editorJudge'));
+    }
+
+    /** Gövde: penName, role, languageCode?, craftCode?, specialties[], seasonScoped, validUntil (DateTimeImmutable|null), moveWorksOutOfContest. */
+    public function grant(string $me, array $b): void
+    {
+        $r = $this->base->need($me, 'coordinator', 'ustad');
+        $role = Check::enum($b['role'] ?? null, 'role', self::ROLES);
+        $lang = Check::optText($b['languageCode'] ?? null, 'languageCode', 8, 2);
+        $craft = Check::optText($b['craftCode'] ?? null, 'craftCode', 40);
+        $specs = array_values(array_unique(array_filter(array_map(fn ($s) => is_string($s) ? trim($s) : '', (array) ($b['specialties'] ?? [])))));
+        if (count($specs) > 8 || collect($specs)->contains(fn ($s) => mb_strlen($s) < 2 || mb_strlen($s) > 40)) {
+            throw ApiError::make(422, 'validation', t('api.admin.validation'), ['specialties' => t('api.admin.fieldChoice')]);
+        }
+        $until = $b['validUntil'] ?? null;
+        $scoped = Check::bool($b['seasonScoped'] ?? false);
+        $move = Check::bool($b['moveWorksOutOfContest'] ?? false);
+        if ($role === 'ustad' && ! ($r['has'])('coordinator')) {
+            throw ApiError::make(403, 'forbidden', t('api.roles.ustadOnlyCoordinator'));
+        }
+        // Koordinatör Üstad'ı atayan üst görevdir; Üstad kendine ya da başkasına koordinatörlük veremez.
+        if ($role === 'coordinator' && ! ($r['has'])('coordinator')) {
+            throw ApiError::make(403, 'forbidden', t('api.roles.coordinatorOnlyCoordinator'));
+        }
+        $target = $this->account($b['penName'] ?? null);
+        // Karar (Hocam): görevli kendine görev veremez.
+        if ($target->id === $me) {
+            throw ApiError::make(403, 'self_grant', t('api.roles.selfGrant'));
+        }
+        // Karar (Hocam): 18 yaş altındaki hesaba görev verilmez.
+        if (ReaderBase::age((string) $target->birth_date) < self::ADULT_AGE) {
+            throw ApiError::make(409, 'minor_account', t('api.roles.minor'), ['penName' => t('api.roles.minorField')]);
+        }
+        $season = $this->base->currentSeason();
+        $seasonId = $scoped && $season ? $season->id : null;
+        // Aynı sezonda editör ve hakem birlikte olamaz (veritabanı da engeller).
+        $other = ['editor' => 'judge', 'judge' => 'editor'][$role] ?? null;
+        if ($other && DB::table('staff_roles')->where('account_id', $target->id)->where('role', $other)->whereNull('revoked_at')
+            ->when($seasonId, fn ($q) => $q->where(fn ($q2) => $q2->whereNull('season_id')->orWhere('season_id', $seasonId)))->exists()) {
+            throw self::conflict();
+        }
+        // Yarışan eseri olan kişi: eser yarışma dışına alınmadan görev verilmez.
+        $noncomp = in_array($role, self::NONCOMPETING, true);
+        $mine = $noncomp && $season ? DB::table('works')->where('author_account_id', $target->id)->where('is_noncompeting', false)
+            ->whereIn('status', self::CONTEST_STATUSES)->where('season_id', $season->id)->pluck('id')->all() : [];
+        if ($mine && ! $move) {
+            throw ApiError::make(409, 'has_competing_work', t('api.roles.competingWork', ['n' => count($mine)]),
+                ['moveWorksOutOfContest' => t('api.roles.confirmNeeded')]);
+        }
+        // İlk görevini alan hesabın açık oturumları ikinci adım olmadan açılmıştı (F2): kapatılır, yeniden girişte ikinci adım istenir.
+        $wasStaff = $this->base->roles($target->id)->isNotEmpty();
+        $program = $this->base->program();
+        try {
+            DB::transaction(function () use ($wasStaff, $target, $role, $program, $seasonId, $lang, $craft, $specs, $until, $me, $noncomp, $mine, $r) {
+                if (! $wasStaff) {
+                    DB::table('sessions')->where('account_id', $target->id)->whereNull('revoked_at')->update(['revoked_at' => Clock::db()]);
+                }
+                $id = Secrets::uuid();
+                DB::table('staff_roles')->insert(['id' => $id, 'account_id' => $target->id, 'role' => $role, 'program_id' => $program->id,
+                    'season_id' => $seasonId, 'language_code' => $lang, 'craft_code' => $craft, 'specialties' => json_encode($specs, JSON_UNESCAPED_UNICODE),
+                    'valid_from' => Clock::db(), 'valid_until' => $until ? Clock::db($until) : null, 'granted_by' => $me]);
+                if ($noncomp) {
+                    DB::table('accounts')->where('id', $target->id)->update(['is_noncompeting' => true, 'noncompeting_reason' => "Görev: {$role}"]);
+                    if ($mine) {
+                        DB::table('works')->whereIn('id', $mine)->update(['is_noncompeting' => true]);
+                    }
+                }
+                AdminBase::audit($me, $r['role'], 'role.grant', 'account', $target->id, ['new' => ['role' => $role, 'season' => $seasonId,
+                    'language' => $lang, 'specialties' => $specs, 'roleId' => $id]]);
+            });
+        } catch (QueryException $e) {
+            if (str_contains($e->getMessage(), 'editor_judge_overlap')) {
+                throw self::conflict();
+            }
+            throw $e;
+        }
+    }
+
+    public function revoke(string $me, string $roleId, mixed $reason): void
+    {
+        $r = $this->base->need($me, 'coordinator', 'ustad');
+        $reason = Check::reason($reason);
+        $row = DB::table('staff_roles')->where('id', AdminBase::uuid($roleId))->whereNull('revoked_at')->first(['id', 'account_id', 'role'])
+            ?? throw ApiError::make(404, 'not_found', t('api.roles.roleNotFound'));
+        if (in_array($row->role, ['ustad', 'coordinator'], true) && ! ($r['has'])('coordinator')) {
+            throw ApiError::make(403, 'forbidden', t($row->role === 'ustad' ? 'api.roles.ustadRevoke' : 'api.roles.coordinatorRevoke'));
+        }
+        DB::transaction(function () use ($row, $reason, $me, $r) {
+            if ($row->role === 'coordinator') {
+                // Etkin koordinatör satırları kilitlenir: eşzamanlı iki kaldırma son koordinatörü de düşüremez.
+                $live = DB::table('staff_roles')->where('role', 'coordinator')->whereNull('revoked_at')
+                    ->where(fn ($q) => $q->whereNull('valid_until')->orWhere('valid_until', '>', Clock::db()))->lockForUpdate()->pluck('id');
+                if ($live->reject(fn ($id) => $id === $row->id)->isEmpty()) {
+                    throw ApiError::make(409, 'last_coordinator', t('api.roles.lastCoordinator'));
+                }
+            }
+            if (! DB::table('staff_roles')->where('id', $row->id)->whereNull('revoked_at')->update(['revoked_at' => Clock::db(), 'revoke_reason' => $reason])) {
+                throw ApiError::make(404, 'not_found', t('api.roles.roleNotFound'));
+            }
+            // Görevden alınan editörün açık kuyruğu boşaltılır; gönderimler yeniden sıraya girer (F2).
+            if ($row->role === 'editor') {
+                DB::table('submissions')->where('assigned_editor_id', $row->account_id)->where('status', 'in_review')
+                    ->update(['status' => 'queued_review', 'assigned_editor_id' => null, 'assigned_at' => null]);
+            }
+            AdminBase::audit($me, $r['role'], 'role.revoke', 'account', $row->account_id, ['old' => ['role' => $row->role, 'roleId' => $row->id], 'reason' => $reason]);
+        });
+    }
+
+    public function verify(string $me, array $b): void
+    {
+        $r = $this->base->need($me, 'coordinator', 'ustad');
+        $kind = Check::enum($b['kind'] ?? null, 'kind', ['teacher', 'institution']);
+        $id = (string) ($b['id'] ?? '');
+        DB::transaction(function () use ($kind, $id, $me, $r) {
+            if ($kind === 'institution') {
+                if (! DB::table('institutions')->where('id', AdminBase::uuid($id))->whereNull('verified_at')->update(['verified_at' => Clock::db(), 'verified_by' => $me])) {
+                    throw ApiError::make(404, 'not_found', t('api.roles.institutionNotFound'));
+                }
+                AdminBase::audit($me, $r['role'], 'institution.verify', 'institution', $id);
+
+                return;
+            }
+            [$inst, $acc] = array_pad(explode(':', $id, 2), 2, '');
+            if (! DB::table('institution_members')->where('institution_id', AdminBase::uuid($inst))->where('account_id', AdminBase::uuid($acc))
+                ->whereNull('approved_at')->update(['approved_at' => Clock::db()])) {
+                throw ApiError::make(404, 'not_found', t('api.roles.teacherNotFound'));
+            }
+            AdminBase::audit($me, $r['role'], 'teacher.verify', 'account', $acc, ['new' => ['institution' => $inst]]);
+        });
+    }
+
+    public function noncompeting(string $me, array $b): void
+    {
+        $r = $this->base->need($me, 'coordinator', 'ustad');
+        $reason = Check::reason($b['reason'] ?? null);
+        $target = $this->account($b['penName'] ?? null);
+        DB::transaction(function () use ($target, $reason, $me, $r) {
+            DB::table('accounts')->where('id', $target->id)->update(['is_noncompeting' => true, 'noncompeting_reason' => $reason]);
+            AdminBase::audit($me, $r['role'], 'account.noncompeting', 'account', $target->id, ['reason' => $reason]);
+        });
+    }
+}

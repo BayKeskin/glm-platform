@@ -1,0 +1,214 @@
+/* web/components/review/review.module.css dosyasından scripts/css-modul.py ile üretildi. */
+/* Yayın paneli (Y-01 … Y-12) ve yazarın denetim ekranları. Yalnızca belirteç değişkenleri; kutu ve dolgu yok. */
+.rv-split {
+  display: grid;
+  grid-template-columns: minmax(0, 1fr);
+  gap: var(--s-4);
+}
+@media (min-width: 960px) {
+  .rv-split {
+    grid-template-columns: minmax(0, 1fr) 320px;
+  }
+}
+.rv-column {
+  display: flex;
+  flex-direction: column;
+  gap: var(--s-2);
+  min-width: 0;
+}
+.rv-body {
+  margin: 0;
+  white-space: pre-wrap;
+  overflow-wrap: anywhere;
+  font-family: var(--font-serif);
+  font-size: var(--t-reading-size);
+  line-height: var(--t-reading-line);
+  max-width: var(--l-reading-column);
+}
+/* İşaretler renkle değil çizgi biçimiyle ayrılır; anlamı yan paneldeki sözcük taşır. */
+.rv-mark {
+  text-decoration-line: underline;
+  text-decoration-thickness: var(--l-rule);
+  text-underline-offset: 3px;
+}
+.rv-mark[data-sev="high"] {
+  text-decoration-style: wavy;
+}
+.rv-mark[data-sev="medium"] {
+  text-decoration-style: dashed;
+}
+.rv-mark[data-sev="low"],
+.rv-mark[data-sev="info"] {
+  text-decoration-style: dotted;
+}
+.rv-passage {
+  border-bottom: calc(var(--l-rule) * 3) double var(--c-ink);
+}
+.rv-add {
+  text-decoration: underline;
+  text-underline-offset: 3px;
+}
+.rv-del {
+  text-decoration: line-through;
+  color: var(--c-secondary);
+}
+.rv-sentinel {
+  height: var(--s-1);
+}
+.rv-finding {
+  display: flex;
+  flex-direction: column;
+  gap: var(--s-1);
+  padding: var(--s-1) 0;
+  border-bottom: var(--l-rule) solid var(--c-line);
+}
+.rv-quote {
+  margin: 0;
+  padding-inline-start: var(--s-2);
+  border-inline-start: var(--l-rule) solid var(--c-line-strong);
+  font-family: var(--font-serif);
+  font-size: var(--t-ui-size);
+  line-height: var(--t-ui-line);
+}
+.rv-pair {
+  display: grid;
+  grid-template-columns: minmax(0, 1fr);
+  gap: var(--s-2);
+}
+@media (min-width: 640px) {
+  .rv-pair {
+    grid-template-columns: minmax(0, 1fr) minmax(0, 1fr);
+  }
+}
+.rv-details {
+  display: flex;
+  flex-direction: column;
+  gap: var(--s-2);
+}
+.rv-details summary {
+  min-height: var(--l-touch);
+  display: flex;
+  align-items: center;
+  cursor: pointer;
+  font-size: var(--t-ui-size);
+  color: var(--c-secondary);
+  text-decoration: underline;
+}
+.rv-details summary:focus-visible {
+  outline: var(--l-focus-ring);
+  outline-offset: 2px;
+}
+.rv-filters {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: flex-end;
+  gap: var(--s-2) var(--s-3);
+}
+.rv-filters > * {
+  flex: 0 1 160px;
+}
+.rv-cell {
+  display: flex;
+  flex-direction: column;
+  gap: var(--s-1);
+}
+.rv-templates {
+  display: flex;
+  flex-wrap: wrap;
+  gap: var(--s-1) var(--s-3);
+  align-items: center;
+}
+.rv-diff-box {
+  margin: 0;
+  white-space: pre-wrap;
+  overflow-wrap: anywhere;
+  font-family: var(--font-serif);
+  font-size: var(--t-reading-size);
+  line-height: var(--t-reading-line);
+  padding-inline-start: var(--s-2);
+  border-inline-start: var(--l-rule) solid var(--c-line-strong);
+}
+.rv-stage {
+  list-style: none;
+  margin: 0;
+  padding: 0;
+  display: flex;
+  flex-wrap: wrap;
+  gap: var(--s-1) var(--s-3);
+  font-size: var(--t-ui-size);
+}
+.rv-stage li {
+  min-height: var(--l-touch);
+  display: flex;
+  align-items: center;
+  color: var(--c-secondary);
+}
+.rv-stage li[aria-current="step"] {
+  color: var(--c-ink);
+  font-weight: 600;
+  text-decoration: underline;
+  text-underline-offset: 4px;
+}
+.rv-stage li[data-done="true"]::before {
+  content: "✓ ";
+}
+.rv-small {
+  margin: 0;
+  font-size: var(--t-ui-size);
+  line-height: var(--t-ui-line);
+  color: var(--c-secondary);
+}
+.rv-h3 {
+  margin: 0;
+  font-family: var(--font-serif);
+  font-weight: 600;
+  font-size: var(--t-reading-size);
+  line-height: var(--t-reading-line);
+}
+.rv-plain {
+  list-style: none;
+  margin: 0;
+  padding: 0;
+}
+.rv-note-input {
+  display: block;
+  width: 100%;
+  box-sizing: border-box;
+  min-height: var(--l-touch);
+  padding: 0 var(--s-1);
+  background: transparent;
+  color: var(--c-ink);
+  border: var(--l-rule) solid var(--c-line-strong);
+  border-radius: 0;
+  font: inherit;
+}
+.rv-note-input:focus-visible {
+  outline: var(--l-focus-ring);
+  outline-offset: 2px;
+}
+.rv-area {
+  width: 100%;
+  box-sizing: border-box;
+  padding: var(--s-2);
+  background: transparent;
+  color: var(--c-ink);
+  border: 0;
+  border-inline-start: var(--l-rule) solid var(--c-line-strong);
+  border-radius: 0;
+  font-family: var(--font-serif);
+  font-size: var(--t-reading-size);
+  line-height: var(--t-reading-line);
+  resize: vertical;
+}
+.rv-area:focus-visible {
+  outline: var(--l-focus-ring);
+  outline-offset: 2px;
+}
+.rv-warn {
+  margin: 0;
+  font-family: var(--font-serif);
+  font-size: var(--t-reading-size);
+  line-height: var(--t-reading-line);
+  border-inline-start: var(--l-rule) solid var(--c-line-strong);
+  padding-inline-start: var(--s-2);
+}

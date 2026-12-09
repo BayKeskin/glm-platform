@@ -1,0 +1,109 @@
+<?php
+
+namespace Tests\Feature\Admin;
+
+use App\Support\Clock;
+use App\Support\Secrets;
+use Illuminate\Support\Facades\DB;
+
+/** Yönetim ekranları (K-01…K-06, K-08, K-12…K-15, K-17, K-19): görev ister, görevliye açılır. */
+class AdminScreensTest extends AdminCase
+{
+    private const CODES = ['K-01', 'K-02', 'K-03', 'K-04', 'K-05', 'K-06', 'K-08', 'K-12', 'K-13', 'K-14', 'K-15', 'K-17', 'K-19'];
+
+    public function test_yonetim_ekranlari_gorevliye_acilir(): void
+    {
+        foreach (self::CODES as $c) {
+            $this->get(href($c))->assertRedirect(href('H-10'));
+        }
+        foreach (self::CODES as $c) {
+            $this->as('zeynep')->get(href($c))->assertNotFound();
+        }
+        foreach (array_diff(self::CODES, ['K-12']) as $c) {
+            $res = $this->as('serpil')->get(href($c));
+            $this->assertSame(200, $res->status(), $c);
+            $this->noRawKeys($res->getContent(), $c);
+        }
+        $res = $this->as('koruma1')->get(href('K-12'))->assertOk()->assertHeader('Cache-Control');
+        $this->noRawKeys($res->getContent(), 'K-12');
+    }
+
+    /** Çevrilmemiş ileti anahtarı ekranda görünmez. */
+    private function noRawKeys(string $html, string $code): void
+    {
+        preg_match_all('/(?<![\\w\/.-])(?:admin|api|panel|account)\.[a-zA-Z]+(?:\.[a-zA-Z_-]+)+/', strip_tags($html), $m);
+        $this->assertSame([], array_values(array_unique($m[0])), $code);
+    }
+
+    public function test_k06_gorev_verilir_hata_ayni_ekrana_doner_gorevsiz_post_bulunamaz(): void
+    {
+        $u = $this->account('ky-editor');
+        $k06 = href('K-06');
+        // Görevsiz POST: bulunamadı hatasıyla geri döner, görev oluşmaz
+        $this->as('zeynep')->from($k06)->post($k06.'/ver', ['penName' => $this->pen($u), 'role' => 'editor'])->assertSessionHas('qlm_error');
+        $this->assertFalse(DB::table('staff_roles')->where('account_id', $u)->exists());
+        $this->as('serpil')->from($k06)->post($k06.'/ver', ['penName' => 'yok-boyle-biri', 'role' => 'editor', '_form' => 'grant'])
+            ->assertRedirect($k06)->assertSessionHas('qlm_error');
+        $this->as('serpil')->post($k06.'/ver', ['penName' => $this->pen($u), 'role' => 'editor', '_form' => 'grant'])
+            ->assertRedirect(href('K-06', [], ['kayit' => 'gorev']));
+        $this->assertTrue(DB::table('staff_roles')->where('account_id', $u)->where('role', 'editor')->whereNull('revoked_at')->exists());
+        $this->as('serpil')->get(href('K-06', [], ['kayit' => 'gorev']))->assertOk()->assertSee($this->pen($u))->assertSee(t('admin.saved'));
+    }
+
+    public function test_k12_koruma_vakasi_ustlenilir_gerekcesiz_kapanmaz_ve_onbellege_alinmaz(): void
+    {
+        $child = $this->account('ky-cocuk', '2012-03-03');
+        $id = Secrets::uuid();
+        DB::table('safeguarding_cases')->insert(['id' => $id, 'subject_account_id' => $child, 'opened_at' => Clock::db(),
+            'source' => 'report', 'concern' => 'bullying', 'severity' => 'high']);
+        $k12 = href('K-12');
+        $this->as('serpil')->post($k12.'/'.$id.'/ustlen')->assertSessionHas('qlm_error');
+        $this->assertNull(DB::table('safeguarding_cases')->where('id', $id)->value('assigned_to'));
+        $this->as('koruma1')->post($k12.'/not-a-uuid/ustlen')->assertNotFound();
+        $this->as('koruma1')->post($k12.'/'.$id.'/ustlen')->assertRedirect(href('K-12', [], ['vaka' => $id, 'kayit' => 1]));
+        $this->assertNotNull(DB::table('safeguarding_cases')->where('id', $id)->value('assigned_to'));
+        $page = href('K-12', [], ['vaka' => $id]);
+        $this->as('koruma1')->get($page)->assertOk()->assertHeader('Cache-Control', 'no-store, private');
+        $this->as('koruma1')->from($page)->post($k12.'/'.$id.'/kapat', ['kind' => 'resolved', 'reason' => '', '_form' => 'close'])
+            ->assertRedirect($page)->assertSessionHas('qlm_error');
+
+        // Gerekçe vakada kalır; denetim kaydı ekranında ve dosyada gizlenir (koruma ayrıntısı geniş görevlilere açılmaz)
+        $secret = 'Okul servisinde yaşanan olay velisiyle konuşuldu.';
+        $this->as('koruma1')->post($k12.'/'.$id.'/kapat', ['kind' => 'resolved', 'reason' => $secret, '_form' => 'close'])->assertRedirect();
+        $this->assertSame('closed', DB::table('safeguarding_cases')->where('id', $id)->value('status'));
+        $this->assertSame($secret, DB::table('audit_log')->where('action', 'safeguarding.close')->where('subject_id', $id)->value('reason'));
+        $this->as('serpil')->get(href('K-15', [], ['konu' => 'safeguarding_case']))->assertOk()->assertDontSee($secret)->assertSee(t('api.protection.hiddenReason'));
+        $this->assertStringNotContainsString($secret, $this->as('serpil')->get(href('K-15').'/disa-aktar')->getContent());
+    }
+
+    public function test_k13_veri_dosyasi_ek_olarak_iner_onbellege_alinmaz(): void
+    {
+        $u = $this->account('ky-veri');
+        $id = Secrets::uuid();
+        DB::table('data_requests')->insert(['id' => $id, 'account_id' => $u, 'kind' => 'export', 'requested_at' => Clock::db(),
+            'due_at' => Clock::db(Clock::now()->modify('+30 days'))]);
+        $k13 = href('K-13');
+        $this->as('serpil')->post($k13.'/hazirla', ['id' => $id])->assertRedirect(href('K-13', [], ['kayit' => 1]));
+        $res = $this->as('serpil')->get($k13.'/'.$id.'/dosya')->assertOk()->assertHeader('Cache-Control', 'no-store, private');
+        $this->assertStringContainsString('attachment', (string) $res->headers->get('Content-Disposition'));
+        $this->assertSame($this->pen($u), json_decode($res->getContent(), true)['profil']['rumuz']);
+        $this->as('zeynep')->get($k13.'/'.$id.'/dosya')->assertNotFound();
+    }
+
+    public function test_k14_yaptirim_uygulanir_k15_disa_aktarma_csv(): void
+    {
+        $u = $this->account('ky-uyari');
+        $k14 = href('K-14');
+        $this->as('serpil')->post($k14.'/uygula', ['penName' => $this->pen($u), 'kind' => 'suspension', 'reasonCode' => 'fraud',
+            'reason' => 'Oy kampanyasına katıldınız.', 'days' => 3, '_form' => 'apply'])
+            ->assertRedirect(href('K-14', [], ['hesap' => $this->pen($u), 'kayit' => 1]));
+        $this->assertSame('suspended', DB::table('accounts')->where('id', $u)->value('status'));
+        $this->as('serpil')->get(href('K-14', [], ['hesap' => $this->pen($u)]))->assertOk()->assertSee('Oy kampanyasına katıldınız.');
+
+        $res = $this->as('serpil')->get(href('K-15').'/disa-aktar?islem=sanction')->assertOk();
+        $this->assertStringStartsWith('text/csv', (string) $res->headers->get('Content-Type'));
+        $this->assertStringContainsString('attachment', (string) $res->headers->get('Content-Disposition'));
+        $this->assertStringStartsWith("\u{FEFF}", $res->getContent());
+        $this->assertStringContainsString('sanction.suspension', $res->getContent());
+    }
+}

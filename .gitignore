@@ -1,18 +1,6 @@
-node_modules/
-dist/
-.next/
-.turbo/
-*.tsbuildinfo
 .env
 .env.local
+dist/
 coverage/
 .DS_Store
-# Flutter
-apps/mobile/.dart_tool/
-apps/mobile/build/
-.data/
-# Kurulum paketi: gizli değerler ve yerel yedekler depoya girmez
-deploy/.env.production
-deploy/.env.*
-deploy/gizli/
-deploy/yedekler/
+.phpunit.cache/

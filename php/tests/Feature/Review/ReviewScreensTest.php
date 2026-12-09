@@ -1,0 +1,104 @@
+<?php
+
+namespace Tests\Feature\Review;
+
+use App\Modules\Ai\AiProvider;
+use App\Modules\Ai\NoProvider;
+use App\Modules\Review\ScreeningService;
+use App\Support\Clock;
+use App\Support\Secrets;
+use DateTimeImmutable;
+use Illuminate\Support\Facades\DB;
+use Tests\TestCase;
+
+/**
+ * Yayın paneli ekranları (Y-01, Y-02, Y-03, Y-10, Y-12) ve yazarın denetim ekranları (S-06, S-07).
+ * Tohumda editör `ahmet`, Üstad ve koordinatör `serpil`, kuyrukta yazar `zeynep`in iki gönderimi vardır.
+ */
+class ReviewScreensTest extends TestCase
+{
+    protected function setUp(): void
+    {
+        parent::setUp();
+        Clock::freeze(new DateTimeImmutable('2027-03-12T10:00:00+03:00'));
+        $this->app->instance(AiProvider::class, new NoProvider);
+        app(ScreeningService::class)->runDue(50);
+        // Editör rehberin yürürlükteki sürümünü onaylamış olsun.
+        $v = (int) DB::table('publishing_guide_entries')->where('effective_from', '<=', Clock::db())->max('version');
+        DB::table('guide_acknowledgements')->insertOrIgnore(['account_id' => $this->accountId('ahmet'), 'language_code' => 'tr', 'version' => $v]);
+    }
+
+    private function queued(): object
+    {
+        return DB::table('submissions as s')->join('work_parts as p', 'p.id', '=', 's.part_id')
+            ->where('s.status', 'queued_review')->orderBy('s.due_at')->first(['s.id', 'p.work_id', 'p.part_no']);
+    }
+
+    public function test_panel_giris_ve_gorev_ister(): void
+    {
+        $this->get(href('Y-01'))->assertRedirect(href('H-10'));
+        $this->as('zeynep')->get(href('Y-01'))->assertNotFound();
+        $this->as('zeynep')->get(href('Y-12'))->assertNotFound();
+        $this->as('ahmet')->get(href('Y-12'))->assertNotFound();
+        $this->as('zeynep')->post(href('Y-01').'/siradaki')->assertSessionHas('qlm_error');
+    }
+
+    public function test_kuyruk_inceleme_ve_karar_akisi(): void
+    {
+        $this->as('ahmet')->get(href('Y-01'))->assertOk()->assertSee(t('review.queue.title'))->assertSee(t('review.queue.next'));
+        $s = $this->queued();
+        $this->assertNotNull($s);
+        $y02 = href('Y-02', ['submissionId' => $s->id]);
+        $this->as('ahmet')->post($y02.'/al')->assertRedirect($y02);
+        $this->as('ahmet')->get($y02)->assertOk()->assertSee(t('review.inspect.readMore'))->assertSee('data-review-text', false);
+        // Okunmadan karar formu açılmaz, kayıt da reddedilir
+        $y03 = href('Y-03', ['submissionId' => $s->id]);
+        $this->as('ahmet')->get($y03)->assertOk()->assertSee(t('review.decide.readFirst'));
+        $this->as('ahmet')->from($y03)->post($y03, ['outcome' => 'publish', '_form' => 'decide'])
+            ->assertRedirect($y03)->assertSessionHas('qlm_error', t('api.review.readRequired'));
+        // Betik "okundu"yu JSON ile bildirir
+        $this->as('ahmet')->withCredentials()->postJson($y02.'/okundu')->assertOk()->assertJson(['ok' => true]);
+        $this->as('ahmet')->get($y03)->assertOk()->assertSee(t('review.decide.submit'));
+        // Pasaj ekle ve kaldır
+        $this->as('ahmet')->post($y02.'/pasaj', ['start' => 0, 'end' => 5, 'note' => 'Not'])->assertRedirect($y02);
+        $pid = DB::table('submission_passages')->where('submission_id', $s->id)->value('id');
+        $this->assertNotNull($pid);
+        $this->as('ahmet')->post($y02.'/pasaj', ['remove' => $pid])->assertRedirect($y02);
+        $this->assertFalse(DB::table('submission_passages')->where('submission_id', $s->id)->exists());
+        // Eksik alanla düzeltme isteği alan hatasıyla döner
+        $this->as('ahmet')->from($y03)->post($y03, ['outcome' => 'request_changes', '_form' => 'decide'])
+            ->assertRedirect($y03)->assertSessionHas('qlm_fields.reasonCode')->assertSessionHas('qlm_fields.noteToAuthor');
+        $this->as('ahmet')->post($y03, ['outcome' => 'publish'])->assertRedirect(href('Y-01', [], ['karar' => 1]));
+        $this->assertSame('decided', DB::table('submissions')->where('id', $s->id)->value('status'));
+
+        // Yazar denetim durumunu görür; editörün kimliği görünmez
+        $s06 = href('S-06', ['workId' => $s->work_id, 'partNo' => $s->part_no]);
+        $this->as('zeynep')->get($s06)->assertOk()->assertSee(t('studio.review.stage_decided'))->assertDontSee('ahmet');
+        $this->as('ahmet')->get($s06)->assertNotFound();
+        // Yazım düzeltmesi ekranı: önizleme farkı gösterir, gönderim denetime düşer
+        $s07 = href('S-07', ['workId' => $s->work_id, 'partNo' => $s->part_no]);
+        $text = $this->as('zeynep')->get($s07)->assertOk()->assertSee(t('studio.typo.send'))->viewData('v')['publishedText'];
+        $this->as('zeynep')->post($s07, ['text' => $text.' Son.', 'onizle' => '1'])->assertOk()->assertSee(t('studio.typo.diffTitle'));
+    }
+
+    public function test_bir_baskasinin_kilitli_gonderimi_acilmaz(): void
+    {
+        $s = $this->queued();
+        $this->as('ahmet')->post(href('Y-02', ['submissionId' => $s->id]).'/al');
+        DB::table('staff_roles')->insert(['id' => Secrets::uuid(), 'account_id' => $this->accountId('kurul1'), 'role' => 'editor']);
+        $this->as('kurul1')->get(href('Y-02', ['submissionId' => $s->id]))->assertStatus(409);
+        $this->as('ahmet')->get(href('Y-02', ['submissionId' => 'gecersiz']))->assertNotFound();
+    }
+
+    public function test_rehber_ve_gostergeler(): void
+    {
+        $this->as('ahmet')->get(href('Y-10'))->assertOk()->assertSee(t('review.guide.title'))->assertDontSee(t('review.guide.editTitle'));
+        $this->as('serpil')->get(href('Y-10'))->assertOk()->assertSee(t('review.guide.editTitle'));
+        $this->as('serpil')->from(href('Y-10'))->post(href('Y-10'), ['_form' => 'guide', 'code' => 'yanlis', 'title' => 'x', 'body' => 'y'])
+            ->assertRedirect(href('Y-10'))->assertSessionHas('qlm_fields.code');
+        $this->as('serpil')->get(href('Y-12'))->assertOk()->assertSee(t('review.metrics.title'));
+        $csv = $this->as('serpil')->get(href('Y-12').'/disa-aktar');
+        $csv->assertOk()->assertHeader('content-type', 'text/csv; charset=utf-8');
+        $this->assertStringStartsWith('gosterge,deger', $csv->getContent());
+    }
+}

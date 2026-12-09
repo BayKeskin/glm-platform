@@ -1,0 +1,117 @@
+name: PHP
+on:
+  pull_request:
+  push:
+    branches: [main]
+    tags: ["php-v*"]
+  # Var olan bir etiketin paketini (yeniden) üretip sürüme eklemek için: Actions > PHP > Run workflow, etiket: php-v1.0.0
+  workflow_dispatch:
+    inputs:
+      etiket:
+        description: "Paketi üretilecek sürüm etiketi (ör. php-v1.0.0)"
+        required: true
+jobs:
+  test:
+    runs-on: ubuntu-latest
+    strategy:
+      fail-fast: false
+      matrix:
+        db:
+          - { name: mysql, image: "mysql:8.4", connection: mysql }
+          - { name: mariadb, image: "mariadb:11.4", connection: mariadb }
+    services:
+      db:
+        image: ${{ matrix.db.image }}
+        env:
+          MYSQL_ROOT_PASSWORD: kok
+          MARIADB_ROOT_PASSWORD: kok
+          MYSQL_DATABASE: qlm_test
+          MYSQL_USER: qlm
+          MYSQL_PASSWORD: qlm
+        ports: ["3306:3306"]
+        # İkili günlük açık, SUPER yetkisi yok: barındırmadaki gibi. Tetikleyiciler için güven ayarı açık.
+        options: >-
+          --health-cmd "mysqladmin ping -h 127.0.0.1 -pkok || mariadb-admin ping -h 127.0.0.1 -pkok"
+          --health-interval 5s --health-retries 20
+    defaults:
+      run:
+        working-directory: php
+    env:
+      DB_CONNECTION: ${{ matrix.db.connection }}
+      DB_HOST: 127.0.0.1
+      DB_DATABASE: qlm_test
+      DB_USERNAME: qlm
+      DB_PASSWORD: qlm
+    steps:
+      - uses: actions/checkout@v4
+      - uses: shivammathur/setup-php@v2
+        with:
+          php-version: "8.3"
+          extensions: pdo_mysql, mbstring, intl, sodium, openssl, curl, fileinfo, zip
+          coverage: none
+      - name: Tetikleyici yetkisi (barındırma ayarı)
+        run: |
+          mysql -h 127.0.0.1 -uroot -pkok -e "SET GLOBAL log_bin_trust_function_creators = 1;" || true
+      - name: Geri yükleme denemesi için ikinci veritabanı
+        run: |
+          mysql -h 127.0.0.1 -uroot -pkok -e "CREATE DATABASE qlm_test_yedek; GRANT ALL ON qlm_test_yedek.* TO 'qlm'@'%';"
+      - uses: actions/cache@v4
+        with:
+          path: ~/.composer/cache
+          key: composer-${{ hashFiles('php/composer.lock') }}
+      - run: composer install --no-interaction --no-progress --prefer-dist
+      - run: vendor/bin/pint --test
+      - name: Belirteçler güncel mi
+        run: |
+          php scripts/tokens.php
+          git diff --exit-code public/css/tokens.css
+      - name: Ham renk yok (yalnızca belirteç)
+        run: '! grep -nE "#[0-9a-fA-F]{3,8}\b" public/css/*.css --exclude=tokens.css --exclude=fonts.css'
+      - name: Satır içi stil ve betik yok
+        run: '! grep -rnE "style=\"|<script>|<style>" resources/views'
+      - name: Okur ve hakem tarafı yalnızca görünüm kullanır (değişmez kural 2)
+        run: php scripts/mimari.php
+      - name: Sınamalar
+        # Ayarlar ortamdan ve phpunit.xml'den gelir; boş .env, Laravel'in dosya uyarısını susturur.
+        run: touch .env && php artisan test
+  package:
+    needs: test
+    runs-on: ubuntu-latest
+    env:
+      # Etiket itişinde etiketin kendisi, elle çalıştırmada girilen etiket; ikisi de yoksa ara paket.
+      ETIKET: ${{ github.event.inputs.etiket || (github.ref_type == 'tag' && github.ref_name) || '' }}
+    steps:
+      - uses: actions/checkout@v4
+        with:
+          ref: ${{ github.event.inputs.etiket || github.ref }}
+      - uses: shivammathur/setup-php@v2
+        with:
+          php-version: "8.3"
+          extensions: pdo_mysql, mbstring, intl, sodium, openssl, curl, fileinfo, zip
+          coverage: none
+      - name: Paket
+        run: |
+          case "$ETIKET" in
+            php-v*) VER="${ETIKET#php-v}" ;;
+            "") VER="0.0.0-${GITHUB_SHA::7}" ;;
+            *) echo "Etiket php-v ile başlamalı: $ETIKET"; exit 1 ;;
+          esac
+          scripts/php-paket.sh "$VER" dist
+      - uses: actions/upload-artifact@v4
+        with:
+          name: qlm-paket
+          path: dist/*.zip
+      - name: Sürüm yayımla
+        if: startsWith(env.ETIKET, 'php-v')
+        env:
+          GH_TOKEN: ${{ github.token }}
+          GH_REPO: ${{ github.repository }}
+        # Sürüm elle (GitHub arayüzünden) önce açılmışsa zip ona eklenir; yoksa sürüm açılır.
+        run: |
+          if gh release view "$ETIKET" >/dev/null 2>&1; then
+            gh release upload "$ETIKET" dist/*.zip --clobber
+          else
+            gh release create "$ETIKET" dist/*.zip --title "qLm $ETIKET" --notes "Kurulum için zip içindeki KURULUM.md dosyasına bakın."
+          fi
+    permissions:
+      contents: write

@@ -1,9 +1,0 @@
-[Unit]
-Description=qLm haftalık geri yükleme denemesi (en son yedek, ayrı deneme veritabanı)
-After=docker.service qlm-yedek.service
-Requires=docker.service
-
-[Service]
-Type=oneshot
-WorkingDirectory=/opt/qlm
-ExecStart=/opt/qlm/deploy/qlm yedek-dene

@@ -1,0 +1,207 @@
+/* web/components/reader/reader.module.css dosyasından scripts/css-modul.py ile üretildi. */
+/* Okuyucu keşif ve eser sayfaları (O-02 … O-05). Yalnızca belirteç değişkenleri. */
+.r-page {
+  max-width: var(--l-reading-column);
+  margin: 0 auto;
+  padding: var(--s-3) var(--s-3) 72px;
+  box-sizing: border-box;
+  display: flex;
+  flex-direction: column;
+  gap: var(--s-3);
+}
+.r-wide {  max-width: var(--l-reading-column);
+  margin: 0 auto;
+  padding: var(--s-3) var(--s-3) 72px;
+  box-sizing: border-box;
+  display: flex;
+  flex-direction: column;
+  gap: var(--s-3);
+  max-width: var(--l-page-width);
+}
+.r-title {
+  margin: 0;
+  font-family: var(--font-serif);
+  font-weight: 600;
+  font-size: var(--t-title-size);
+  line-height: var(--t-title-line);
+}
+.r-cover {
+  margin: 0;
+  font-family: var(--font-serif);
+  font-weight: 600;
+  letter-spacing: -0.3px;
+  font-size: var(--t-cover-size);
+  line-height: var(--t-cover-line);
+}
+.r-lede {
+  margin: 0;
+  font-family: var(--font-serif);
+  font-style: italic;
+  font-size: var(--t-lede-size);
+  line-height: var(--t-lede-line);
+}
+.r-body {
+  margin: 0;
+  font-family: var(--font-serif);
+  font-size: var(--t-reading-size);
+  line-height: var(--t-reading-line);
+}
+.r-small {
+  margin: 0;
+  font-size: var(--t-ui-size);
+  line-height: var(--t-ui-line);
+  color: var(--c-secondary);
+}
+.r-note {
+  margin: 0;
+  font-family: var(--font-serif);
+  font-style: italic;
+  color: var(--c-secondary);
+}
+.r-section {
+  display: flex;
+  flex-direction: column;
+  gap: var(--s-1);
+  padding-top: var(--s-2);
+  border-top: 1px solid var(--c-line);
+}
+.r-section-title {
+  margin: 0;
+  font-family: var(--font-serif);
+  font-weight: 600;
+  font-size: var(--t-subtitle-size);
+  line-height: var(--t-subtitle-line);
+}
+.r-quote {
+  margin: 0;
+  padding-inline-start: var(--s-2);
+  border-inline-start: 1px solid var(--c-line-strong);
+}
+.r-quote-ref {
+  font-size: var(--t-label-size);
+  line-height: var(--t-label-line);
+  color: var(--c-secondary);
+  font-family: var(--font-sans);
+}
+.r-plain {
+  margin: 0;
+  padding: 0;
+  list-style: none;
+  display: flex;
+  flex-direction: column;
+}
+.r-row {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 0 var(--s-2);
+  align-items: baseline;
+  padding: var(--s-1) 0;
+  border-bottom: 1px solid var(--c-line);
+}
+.r-row-link {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 0 var(--s-2);
+  align-items: baseline;
+  min-height: var(--l-touch);
+  align-content: center;
+  width: 100%;
+  text-decoration: none;
+}
+.r-row-title {
+  font-family: var(--font-serif);
+  font-size: var(--t-subtitle-size);
+  line-height: var(--t-subtitle-line);
+  font-weight: 600;
+}
+.r-rank {
+  min-width: var(--s-3);
+  font-family: var(--font-serif);
+  font-size: var(--t-subtitle-size);
+  color: var(--c-secondary);
+}
+.r-card {
+  display: flex;
+  flex-direction: column;
+  gap: 4px;
+  padding: var(--s-2) 0;
+  border-bottom: 1px solid var(--c-line);
+}
+.r-card-title {
+  font-family: var(--font-serif);
+  font-weight: 600;
+  font-size: var(--t-subtitle-size);
+  line-height: var(--t-subtitle-line);
+  text-decoration: none;
+}
+.r-options {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 0 var(--s-3);
+  align-items: center;
+}
+.r-option {
+  display: inline-flex;
+  align-items: center;
+  min-height: var(--l-touch);
+  font-family: var(--font-serif);
+  font-size: var(--t-ui-size);
+  text-decoration: underline;
+  text-underline-offset: 6px;
+  text-decoration-color: var(--c-line-strong);
+}
+.r-option-on {  display: inline-flex;
+  align-items: center;
+  min-height: var(--l-touch);
+  font-family: var(--font-serif);
+  font-size: var(--t-ui-size);
+  text-decoration: underline;
+  text-underline-offset: 6px;
+  text-decoration-color: var(--c-line-strong);
+  font-weight: 600;
+  text-decoration-color: var(--c-accent);
+  text-decoration-thickness: 2px;
+}
+.r-option-label {
+  font-family: var(--font-sans);
+  font-size: var(--t-label-size);
+  text-transform: uppercase;
+  letter-spacing: 1.2px;
+  color: var(--c-secondary);
+}
+.r-actions {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  gap: var(--s-3);
+}
+.r-date-nav {
+  display: flex;
+  justify-content: space-between;
+  align-items: center;
+  gap: var(--s-2);
+}
+.r-center {
+  text-align: center;
+}
+.r-confirm {
+  display: flex;
+  flex-direction: column;
+  gap: var(--s-1);
+}
+.r-inline {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  gap: var(--s-1) var(--s-3);
+}
+
+/* G2: bölümün görseli ve videosu (içeriğin kendisi; süs değil). Açıklama metni her zaman vardır. */
+.r-figure {
+  margin: var(--s-4) 0;
+}
+.r-figure-img {
+  display: block;
+  max-width: 100%;
+  height: auto;
+}
