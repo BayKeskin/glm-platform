@@ -115,3 +115,86 @@ jobs:
           fi
     permissions:
       contents: write
+  deploy:
+    needs: package
+    if: github.event_name == 'push' && github.ref == 'refs/heads/main'
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/download-artifact@v4
+        with:
+          name: qlm-paket
+          path: dist
+      - name: Paketi aç
+        run: |
+          mkdir -p deploy_stage
+          unzip -q dist/qlm-*.zip -d deploy_stage
+      - name: Sunucuda kalıcı klasörleri ve kurulum notunu hazırla
+        env:
+          FTP_SERVER: ${{ secrets.FTP_SERVER }}
+          FTP_USERNAME: ${{ secrets.FTP_USERNAME }}
+          FTP_PASSWORD: ${{ secrets.FTP_PASSWORD }}
+          FTP_PORT: ${{ secrets.FTP_PORT }}
+        run: |
+          python3 - <<'PY'
+          import ftplib, os
+          ftp = ftplib.FTP()
+          ftp.connect(os.environ['FTP_SERVER'], int(os.environ.get('FTP_PORT') or 21), timeout=30)
+          ftp.login(os.environ['FTP_USERNAME'], os.environ['FTP_PASSWORD'])
+          dirs = [
+              'qlm',
+              'qlm/bootstrap',
+              'qlm/bootstrap/cache',
+              'qlm/storage',
+              'qlm/storage/app',
+              'qlm/storage/app/private',
+              'qlm/storage/app/public',
+              'qlm/storage/app/yedek',
+              'qlm/storage/app/media',
+              'qlm/storage/framework',
+              'qlm/storage/framework/cache',
+              'qlm/storage/framework/cache/data',
+              'qlm/storage/framework/cache/locks',
+              'qlm/storage/framework/sessions',
+              'qlm/storage/framework/testing',
+              'qlm/storage/framework/views',
+              'qlm/storage/logs',
+              'public_html',
+          ]
+          for d in dirs:
+              try:
+                  ftp.mkd(d)
+              except ftplib.error_perm:
+                  pass
+          with open('deploy_stage/KURULUM.md', 'rb') as f:
+              ftp.storbinary('STOR KURULUM.md', f)
+          ftp.quit()
+          PY
+      - name: Uygulamayı FTP ile yükle (qlm/)
+        uses: SamKirkland/FTP-Deploy-Action@v4.3.5
+        with:
+          server: ${{ secrets.FTP_SERVER }}
+          username: ${{ secrets.FTP_USERNAME }}
+          password: ${{ secrets.FTP_PASSWORD }}
+          port: ${{ secrets.FTP_PORT || '21' }}
+          protocol: ftp
+          local-dir: ./deploy_stage/qlm/
+          server-dir: qlm/
+          exclude: |
+            **/.git*
+            **/.git*/**
+            .env
+            .env.*
+            storage/**
+      - name: Web kökünü FTP ile güncelle (public_html/)
+        env:
+          FTP_SERVER: ${{ secrets.FTP_SERVER }}
+          FTP_USERNAME: ${{ secrets.FTP_USERNAME }}
+          FTP_PASSWORD: ${{ secrets.FTP_PASSWORD }}
+          FTP_PORT: ${{ secrets.FTP_PORT }}
+        run: |
+          sudo apt-get update && sudo apt-get install -y --no-install-recommends lftp
+          lftp -u "$FTP_USERNAME","$FTP_PASSWORD" -p "${FTP_PORT:-21}" "$FTP_SERVER" -e "
+            set ftp:ssl-allow no;
+            mirror --reverse --delete --no-perms --parallel=4 deploy_stage/public_html public_html;
+            quit
+          "
