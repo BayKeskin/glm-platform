@@ -118,6 +118,9 @@ jobs:
   deploy:
     needs: package
     if: github.event_name == 'push' && github.ref == 'refs/heads/main'
+    concurrency:
+      group: qlm-deploy-ftp
+      cancel-in-progress: false
     runs-on: ubuntu-latest
     steps:
       - uses: actions/download-artifact@v4
@@ -169,23 +172,7 @@ jobs:
               ftp.storbinary('STOR KURULUM.md', f)
           ftp.quit()
           PY
-      - name: Uygulamayı FTP ile yükle (qlm/)
-        uses: SamKirkland/FTP-Deploy-Action@v4.3.5
-        with:
-          server: ${{ secrets.FTP_SERVER }}
-          username: ${{ secrets.FTP_USERNAME }}
-          password: ${{ secrets.FTP_PASSWORD }}
-          port: ${{ secrets.FTP_PORT || '21' }}
-          protocol: ftp
-          local-dir: ./deploy_stage/qlm/
-          server-dir: qlm/
-          exclude: |
-            **/.git*
-            **/.git*/**
-            .env
-            .env.*
-            storage/**
-      - name: Web kökünü FTP ile güncelle (public_html/)
+      - name: Uygulama ve web kökünü FTP ile dağıt (lftp)
         env:
           FTP_SERVER: ${{ secrets.FTP_SERVER }}
           FTP_USERNAME: ${{ secrets.FTP_USERNAME }}
@@ -195,6 +182,16 @@ jobs:
           sudo apt-get update && sudo apt-get install -y --no-install-recommends lftp
           lftp -u "$FTP_USERNAME","$FTP_PASSWORD" -p "${FTP_PORT:-21}" "$FTP_SERVER" -e "
             set ftp:ssl-allow no;
-            mirror --reverse --delete --no-perms --parallel=4 deploy_stage/public_html public_html;
+            set net:max-retries 3;
+            set net:timeout 30;
+            mirror --reverse --delete --no-perms --parallel=10 \
+              --exclude '^\.git' \
+              --exclude '^\.env$' \
+              --exclude '^\.env\.(local|backup|production)$' \
+              --exclude '^storage/' \
+              --exclude '^bootstrap/cache/.*\.php$' \
+              deploy_stage/qlm qlm;
+            mirror --reverse --delete --no-perms --parallel=4 \
+              deploy_stage/public_html public_html;
             quit
           "
