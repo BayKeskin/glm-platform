@@ -22,6 +22,7 @@ use App\Modules\Review\SecondReviewService;
 use App\Modules\Review\ShiftsService;
 use App\Modules\Works\SubmitService;
 use App\Modules\Works\TranslationService;
+use App\Modules\Works\WorkStartWaitlist;
 use App\Tasks\TaskRunner;
 use Illuminate\Support\Facades\Artisan;
 use Illuminate\Support\Facades\Schedule;
@@ -48,6 +49,12 @@ Schedule::command('qlm:gorev:kilit')->everyMinute()->withoutOverlapping(5);
 Artisan::command('qlm:gorev:veli', fn () => TaskRunner::run('veli', fn () => app(GuardianService::class)->tick()))
     ->purpose('Veli davetlerini hatırlatır, süresi dolan davet ve talepleri kapatır');
 Schedule::command('qlm:gorev:veli')->everyFiveMinutes()->withoutOverlapping(10);
+
+// Eser başlatma bekleme listesi (göç 0007): dilde editör sayısı yeniden yetince bekleyen yazarları davet eder.
+// Tekrar çalıştırılabilir; elle de çalıştırılabilir (php artisan qlm:gorev:eser-daveti).
+Artisan::command('qlm:gorev:eser-daveti', fn () => TaskRunner::run('eser-daveti', fn () => app(WorkStartWaitlist::class)->inviteOpen()))
+    ->purpose('Editör sayısı yeten dillerde bekleme listesindeki yazarları eser başlatmaya davet eder');
+Schedule::command('qlm:gorev:eser-daveti')->everyTenMinutes()->withoutOverlapping(10);
 
 // P5: sezon aşamalarının kendiliğinden geçişi (B7), günlük liste üretimi, koruma vakası yükseltmesi ve süresi dolan yaptırımlar.
 Artisan::command('qlm:gorev:sezon', fn () => TaskRunner::run('sezon', fn () => app(SeasonService::class)->advanceDue()))

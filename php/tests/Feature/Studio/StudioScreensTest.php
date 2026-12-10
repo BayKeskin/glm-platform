@@ -2,6 +2,7 @@
 
 namespace Tests\Feature\Studio;
 
+use App\Support\Clock;
 use Illuminate\Support\Facades\DB;
 use Tests\TestCase;
 
@@ -32,6 +33,32 @@ class StudioScreensTest extends TestCase
     {
         $this->as('serpil')->get(href('S-01'))->assertOk()->assertSee(t('studio.home.worksTitle'));
         $this->as('serpil')->get(href('S-02'))->assertOk()->assertSee(t('studio.wizard.q_genre'));
+    }
+
+    public function test_sihirbaz_pencerede_adim_adim_acilir_ve_ornek_metin_tasir(): void
+    {
+        $this->as('serpil')->get(href('S-02'))->assertOk()
+            ->assertSee('class="s-modal"', false)->assertSee('data-wizard', false)->assertSee('js/wizard.js', false)
+            ->assertSee(t('studio.wizard.q_confirm'))->assertSee('placeholder="'.e(t('studio.wizard.ph_title')).'"', false);
+    }
+
+    public function test_editor_yetmezse_talep_bekleme_listesine_girer_ve_davetle_sihirbaz_dolar(): void
+    {
+        DB::table('staff_roles')->where('role', 'editor')->update(['revoked_at' => Clock::db()]);
+        $msg = t('api.studio.languageWaitlisted', ['language' => 'Türkçe']);
+        $this->as('serpil')->from(href('S-02'))->post(href('S-02'), $this->wizardForm(['title' => 'Bekleyen Ekran Eseri']))
+            ->assertRedirect(href('S-01'))->assertSessionHas('qlm_notice', $msg);
+        $this->assertSame('Eser oluşturma talebiniz alınmıştır. Yeterli editör bulunmadığı için Türkçe yeni eser başlatma geçici olarak durdu. Eser başlatma tekrar açıldığında size bilgi verilecektir.', $msg);
+        $rid = DB::table('work_start_requests')->where('account_id', $this->accountId('serpil'))->value('id');
+        $this->assertNotNull($rid);
+        $this->as('serpil')->get(href('S-01'))->assertOk()->assertSee(t('studio.home.requestsTitle'))->assertSee('Bekleyen Ekran Eseri');
+        // Davet bağlantısı: sihirbaz eski talebin seçimleriyle dolar, onay kutuları boş gelir.
+        $page = $this->as('serpil')->get(href('S-02', [], ['talep' => $rid]))->assertOk()
+            ->assertSee(t('studio.wizard.fromRequest'))->assertSee('value="Bekleyen Ekran Eseri"', false)
+            ->assertSee('name="requestId" value="'.$rid.'"', false)->getContent();
+        $this->assertDoesNotMatchRegularExpression('/name="licenseConsent"[^>]*checked/', $page);
+        // Başkasının talebi doldurmaz.
+        $this->as('ahmet')->get(href('S-02', [], ['talep' => $rid]))->assertOk()->assertDontSee('Bekleyen Ekran Eseri');
     }
 
     public function test_sihirbaz_eksik_onayda_ayni_sayfaya_alan_hatasiyla_doner(): void

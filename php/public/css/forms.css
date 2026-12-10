@@ -22,8 +22,8 @@
 }
 .f-input {
   min-height: var(--l-touch);
-  padding: 0;
-  background: transparent;
+  padding: 0 var(--s-1);
+  background: var(--c-field);
   color: var(--c-ink);
   border: 0;
   border-bottom: var(--l-rule) solid var(--c-line-strong);
@@ -35,9 +35,30 @@
   box-sizing: border-box;
 }
 .f-input:focus-visible,
+.f-area:focus-visible,
 .f-check input:focus-visible {
   outline: var(--l-focus-ring);
   outline-offset: 2px;
+}
+/* Karar (Hocam, 2026-12-10): alanlar zeminden hafif bir ton farkıyla ayrışır; örnek metin soluk yazılır ve
+   alana odaklanınca kaybolur. */
+.f-input::placeholder,
+.f-area::placeholder {
+  color: var(--c-secondary);
+  opacity: 0.6;
+  font-style: italic;
+}
+.f-input:focus::placeholder,
+.f-area:focus::placeholder {
+  color: transparent;
+}
+/* Değiştirilemeyen alan zeminle aynı tonda ve soluk yazılır; düzenlenebilir alan ton farkıyla ayrışır. */
+.f-input:disabled,
+.f-area:disabled {
+  background: transparent;
+  color: var(--c-secondary);
+  -webkit-text-fill-color: var(--c-secondary);
+  border-bottom-style: dashed;
 }
 .f-input[aria-invalid="true"] {
   border-bottom-color: var(--c-red);
@@ -140,7 +161,7 @@
 
 .f-area {  min-height: var(--l-touch);
   padding: 0;
-  background: transparent;
+  background: var(--c-field);
   color: var(--c-ink);
   border: 0;
   border-bottom: var(--l-rule) solid var(--c-line-strong);
@@ -151,7 +172,7 @@
   width: 100%;
   box-sizing: border-box;
   min-height: calc(var(--l-touch) * 2);
-  padding: var(--s-1) 0;
+  padding: var(--s-1);
   resize: vertical;
 }
 .f-scale {

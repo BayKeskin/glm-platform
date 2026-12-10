@@ -36,7 +36,8 @@ class StaffController extends AdminController
     public function invite(Request $r)
     {
         $me = $this->staff($r, 'coordinator', 'ustad');
-        app(InviteService::class)->create($me, $r->input('email'), $r->input('note'));
+        app(InviteService::class)->create($me, $r->input('email'), $r->input('note'), $r->input('role'), $r->input('languageCode'),
+            $r->input('seasonScoped'));
 
         return redirect(href('K-06', [], ['kayit' => 'davet']));
     }

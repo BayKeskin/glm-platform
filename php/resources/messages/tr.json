@@ -430,7 +430,8 @@
       "kind_translation": "Çeviri",
       "kind_critique": "Eleştiri",
       "kind_co_work": "Ortak eser",
-      "kind_connection": "Bağlı uygulamalar"
+      "kind_connection": "Bağlı uygulamalar",
+      "kind_work_start_open": "{language} yeni eser başlatma yeniden açıldı. “{title}” talebinizle eseri başlatabilirsiniz."
     }
   },
   "vote": {
@@ -712,7 +713,13 @@
       "mediaLink": "Görsel ve video yükle",
       "coauthorLink": "Ortak eser davetleri",
       "durum_cekildi": "Eser geri çekildi; okumadan ve listelerden kalktı.",
-      "durum_talep": "Kaldırma talebiniz veri sorumlusuna iletildi; 30 gün içinde sonuçlanır."
+      "durum_talep": "Kaldırma talebiniz veri sorumlusuna iletildi; 30 gün içinde sonuçlanır.",
+      "requestsTitle": "Bekleme listesindeki eser talepleriniz",
+      "request_waiting": "Bekliyor",
+      "request_invited": "Başlatılabilir",
+      "requestLine": "“{title}” ({language})",
+      "requestStart": "Talebimle başlat",
+      "requestsNote": "Yeterli editör bulunduğunda size uygulama içinde ve e-postayla haber veririz; seçimleriniz saklanır."
     },
     "wizard": {
       "metaTitle": "Yeni eser",
@@ -786,8 +793,21 @@
       "nc_award": "Ödül almış eser yarışma dışı açılır; listelere ve ödüle girmez.",
       "nc_limit": "Bu türdeki katılım hakkınızı kullandınız; eser yarışma dışı açılır, listelere ve ödüle girmez.",
       "nc_choose": "Bu eseri yarışma dışı yazmak istiyorum (listelere ve ödüle girmez).",
-      "next": "Devam",
+      "next": "İleri",
       "back": "Geri",
+      "stepName_confirm": "Onay",
+      "q_confirm": "Seçimlerinizi gözden geçirin",
+      "d_confirm": "Bir şeyi değiştirmek isterseniz Geri ile o adıma dönün. Onayladığınızda eser taslak olarak açılır.",
+      "confirmCreate": "Onayla ve eseri başlat",
+      "fromRequest": "Bekleme listesindeki talebiniz yüklendi. Beyan ve izin kutularını yeniden işaretleyip eseri başlatabilirsiniz.",
+      "pickRequired": "Devam etmek için bir seçim yapın.",
+      "fillRequired": "Devam etmek için yıldızlı alanları doldurun.",
+      "checkRequired": "Devam etmek için yıldızlı kutuları işaretleyin.",
+      "summaryNone": "Seçilmedi",
+      "ph_title": "Örnek: Kuyudaki Ses",
+      "ph_synopsis": "Örnek: Köyün eski kuyusundan her gece bir ses yükselir. On iki yaşındaki Defne, sesin kime ait olduğunu bulmaya karar verir.",
+      "ph_estimatedParts": "Örnek: 12",
+      "ph_aiDetail": "Örnek: Bölüm adları için fikir aldım; metni kendim yazdım.",
       "cancel": "Vazgeç",
       "create": "Eseri oluştur",
       "saveDraft": "Taslağı kaydet",
@@ -2028,6 +2048,8 @@
       "name": "Sezon adı",
       "year": "Yıl",
       "appealDays": "İtiraz süresi (gün)",
+      "yearHelp": "Yalnız rakam, dört hane. En erken {min}; oklarla birer yıl ileri gidilir.",
+      "appealDaysHelp": "Yalnız rakam: 1 ile 60 arasında gün sayısı.",
       "seasonTitle": "{year} sezonu",
       "newTitle": "Yeni sezon",
       "newSubmit": "Sezonu oluştur",
@@ -2837,7 +2859,18 @@
       "send": "Davet gönder",
       "email": "E-posta adresi",
       "note": "Not",
-      "noteHelp": "Yalnızca görevliler görür; ör. \"editör adayı\"."
+      "noteHelp": "Yalnızca görevliler görür; ör. \"editör adayı\".",
+      "role": "Görev (isteğe bağlı)",
+      "roleNone": "Görev yok, yalnızca hesap",
+      "roleHelp": "Seçerseniz kişi hesabını açıp onayları verince görev kendiliğinden verilir. Görev kuralları aynen geçerlidir (18 yaş, editör ve hakem aynı sezonda olamaz).",
+      "language": "Görev dili",
+      "languageHelp": "Editörlükte hangi dilin metinlerine bakacağı; boş bırakılırsa bütün diller.",
+      "seasonScoped": "Görev yalnızca bu sezon için",
+      "roleLine": "Görev: {role}",
+      "roleLineLang": "Görev: {role} ({language})",
+      "roleGranted": "Görev verildi",
+      "roleWaiting": "Hesap açılınca verilecek",
+      "roleFailed": "Görev verilemedi: {reason} Görevi aşağıdaki formdan elle verin."
     }
   },
   "judging": {
@@ -3888,7 +3921,8 @@
     "sectionEveryone": "Herkesin Kalemi",
     "sectionAuthors": "Yazarlar Bölümü",
     "sectionLittle": "Küçük Kalemler",
-    "saved": "Kaydedildi."
+    "saved": "Kaydedildi.",
+    "numberRange": "Yalnız rakam: {min} ile {max} arasında."
   },
   "setup": {
     "title": "Kurulum ve güncelleme",
@@ -4056,7 +4090,8 @@
       "resetSubject": "qLm: şifre sıfırlama bağlantısı",
       "resetBody": "Şifrenizi sıfırlamak için bağlantıya gidin ({minutes} dakika geçerli): {link}",
       "inviteSubject": "qLm ekibine davet",
-      "inviteBody": "qLm'e katılmanız için davet edildiniz. Bu adresle hesap açmak için bağlantıyı açın: {link}\n\nDavet {days} gün geçerlidir ve yalnızca bu e-posta adresiyle kullanılabilir. Daveti beklemiyorsanız bu iletiyi yok sayın."
+      "inviteBody": "qLm'e katılmanız için davet edildiniz. Bu adresle hesap açmak için bağlantıyı açın: {link}\n\nDavet {days} gün geçerlidir ve yalnızca bu e-posta adresiyle kullanılabilir. Daveti beklemiyorsanız bu iletiyi yok sayın.",
+      "inviteRoleBody": "qLm ekibine {role} olarak davet edildiniz. Bu adresle hesap açmak için bağlantıyı açın: {link}\n\nHesabınızı açıp onayları verdiğinizde göreviniz kendiliğinden tanımlanır; ardından yeniden giriş yapmanız ve ikinci adım kodunu girmeniz istenir.\n\nDavet {days} gün geçerlidir ve yalnızca bu e-posta adresiyle kullanılabilir. Daveti beklemiyorsanız bu iletiyi yok sayın."
     },
     "pen": {
       "length": "Rumuz {min} ile {max} karakter arasında olmalı. Uzunluğu ayarlayıp yeniden deneyin.",
@@ -4094,7 +4129,9 @@
       "limitInvalid": "Günlük üst sınır 0 ile 50 arasında olmalı. Sayıyı düzeltin.",
       "limitInvalidField": "0 ile 50 arasında bir sayı.",
       "emailSubject": "qLm: yeni bildiriminiz var",
-      "emailBody": "qLm hesabınızda yeni bir bildirim var. Görmek için: {link}"
+      "emailBody": "qLm hesabınızda yeni bir bildirim var. Görmek için: {link}",
+      "workStartSubject": "qLm: {language} yeni eser başlatma yeniden açıldı",
+      "workStartBody": "Merhaba,\n\nYeterli editör bulunduğu için {language} yeni eser başlatma yeniden açıldı. Bekleme listesine aldığımız “{title}” talebinizle eserinizi şimdi başlatabilirsiniz. Seçimleriniz hazır; yalnızca beyan ve izinleri yeniden onaylamanız yeterli:\n{link}\n\nqLm"
     },
     "listAnd": "{head} ve {last}",
     "reader": {
@@ -4171,7 +4208,7 @@
       "levelInvalidField": "Bu düzey seçilemez.",
       "languageInvalid": "Bu dilde eser gönderimi kapalı. Başka bir dil seçin.",
       "languageInvalidField": "Bu dil seçilemez.",
-      "languagePaused": "Bu dilde yeni eser başlatma geçici olarak durdu: yeterli editör yok. Süren eserleriniz etkilenmez; daha sonra yeniden deneyin.",
+      "languageWaitlisted": "Eser oluşturma talebiniz alınmıştır. Yeterli editör bulunmadığı için {language} yeni eser başlatma geçici olarak durdu. Eser başlatma tekrar açıldığında size bilgi verilecektir.",
       "estimatedRequired": "Bölümlü eserde tahmini bölüm sayısı gerekli.",
       "estimatedField": "Bir sayı girin.",
       "noAcceptance": "Yazarlar Bölümü’ne henüz kabul edilmediniz. Herkesin Kalemi’nde eser başlatabilir ya da başvurabilirsiniz.",
@@ -4486,6 +4523,8 @@
       "badTimezoneField": "Tanınmayan saat dilimi.",
       "yearTaken": "Bu yıl için sezon zaten var. Başka bir yıl seçin.",
       "yearTakenField": "Bu yılın sezonu var.",
+      "yearFormat": "Yılı dört haneli rakamla yazın, örneğin {min}. Harf ve işaret kabul edilmez.",
+      "yearRange": "Yıl {min} ile {max} arasında olmalı. Geçmiş yıla sezon açılmaz.",
       "useExtension": "Başlamış sezonun tarihleri doğrudan değişmez. Süreyi uzatmak için gerekçeli uzatma önerin.",
       "stale": "Sezonun dönemi bu arada değişti. Sayfayı yenileyip durumu denetleyin.",
       "announceDraftOnly": "Tema yalnızca hazırlıktaki sezonda ilan edilir. Sezonun durumunu denetleyin.",

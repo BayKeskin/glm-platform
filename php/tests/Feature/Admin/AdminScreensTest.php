@@ -28,6 +28,26 @@ class AdminScreensTest extends AdminCase
         $this->noRawKeys($res->getContent(), 'K-12');
     }
 
+    public function test_k02_yil_alani_bu_yildan_baslar_kilavuz_gosterir_harf_ve_gecmis_yil_reddedilir(): void
+    {
+        Clock::freeze(new \DateTimeImmutable('2027-03-12T10:00:00+03:00'));
+        $k02 = href('K-02');
+        $html = $this->as('serpil')->get($k02)->assertOk()
+            ->assertSee(t('admin.season.yearHelp', ['min' => 2027]))
+            ->assertSee(t('admin.season.appealDaysHelp'))->getContent();
+        // Yeni sezon formu: yıl 2027'den geriye inmez, ilk boş yıl (2029; 2027 ve 2028 dolu) önerilir; oluşturma asıl düğmeyle yapılır
+        $this->assertMatchesRegularExpression('/name="year"[^>]*value="2029"[^>]*min="2027"[^>]*max="2100"/', $html);
+        $this->assertMatchesRegularExpression('/<button[^>]*type="submit"[^>]*>\s*'.preg_quote(t('admin.season.newSubmit'), '/').'/', $html);
+
+        $body = ['_form' => 'new', 'name_tr' => 'Sınama', 'appealDays' => '7'];
+        foreach (['abc' => t('api.season.yearFormat', ['min' => 2027]), '20a8' => t('api.season.yearFormat', ['min' => 2027]),
+            '2026' => t('api.season.yearRange', ['min' => 2027, 'max' => 2100])] as $year => $msg) {
+            $this->as('serpil')->from($k02)->post($k02.'/yeni', [...$body, 'year' => $year])
+                ->assertRedirect($k02)->assertSessionHas('qlm_fields', fn ($f) => ($f['year'] ?? null) === $msg);
+        }
+        $this->assertFalse(DB::table('seasons')->where('season_year', 2026)->where('name_i18n', 'like', '%Sınama%')->exists());
+    }
+
     /** Çevrilmemiş ileti anahtarı ekranda görünmez. */
     private function noRawKeys(string $html, string $code): void
     {

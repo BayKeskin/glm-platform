@@ -6,6 +6,7 @@ use App\Mail\LogMailer;
 use App\Mail\SmtpMailer;
 use App\Modules\Admin\InviteService;
 use App\Modules\Identity\AuthService;
+use App\Modules\Identity\ProfileService;
 use App\Modules\Ops\Backup;
 use App\Modules\Ops\BackupDrill;
 use App\Modules\Ops\FieldRekey;
@@ -77,6 +78,63 @@ class LaunchTest extends AdminCase
         $this->assertSame($v['accountId'], $inv->used_by);
         // Davet tek kullanımlık.
         $this->assertFalse(InviteService::allows($email));
+    }
+
+    public function test_gorevli_davette_hesap_acilinca_gorev_kendiliginden_verilir(): void
+    {
+        config(['qlm.registration' => 'invite']);
+        $coord = $this->account('koord-gorev');
+        $this->give($coord, 'coordinator');
+        $ustad = $this->account('ustad-gorev');
+        $this->give($ustad, 'ustad');
+        // Görev kuralları davette de geçerli: koordinatörlüğü yalnız koordinatör, rol adı listeden.
+        $this->assertSame('forbidden', $this->code(fn () => app(InviteService::class)->create($ustad, 'x-'.substr(Secrets::uuid(), 0, 6).'@sinama.qlm', '', 'coordinator')));
+        $this->assertSame('validation', $this->code(fn () => app(InviteService::class)->create($ustad, 'y-'.substr(Secrets::uuid(), 0, 6).'@sinama.qlm', '', 'kral')));
+
+        $email = 'editor-'.substr(Secrets::uuid(), 0, 6).'@sinama.qlm';
+        app(InviteService::class)->create($ustad, $email, 'editör', 'editor', 'tr', 'on');
+        $this->assertStringContainsString(t('admin.roles.role_editor'), end(LogMailer::$sent)['body']);
+        $r = $this->register($email);
+        $id = app(AuthService::class)->verify($r['challengeId'], $this->lastCode(), null, Secrets::newToken())['accountId'];
+        // Hesap etkin olmadan görev verilmez.
+        $this->assertFalse(DB::table('staff_roles')->where('account_id', $id)->exists());
+        $profile = app(ProfileService::class);
+        $profile->saveProfile($id, ['penName' => 'gorevli'.substr(Secrets::uuid(), 0, 6), 'contentLanguages' => ['tr'],
+            'interestGenres' => [], 'showRealName' => false, 'realName' => null]);
+        $profile->consent($id, array_column($profile->pendingConsents($id)['documents'], 'id'), false);
+        $role = DB::table('staff_roles')->where('account_id', $id)->whereNull('revoked_at')->first();
+        $this->assertSame('editor', $role->role);
+        $this->assertSame('tr', $role->language_code);
+        $this->assertSame($ustad, $role->granted_by);
+        $this->assertNotNull(DB::table('registration_invites')->where('email', $email)->value('role_granted_at'));
+        $this->assertTrue((bool) DB::table('accounts')->where('id', $id)->value('is_noncompeting'));
+        $this->assertSame(1, DB::table('audit_log')->where('action', 'role.grant')->where('subject_id', $id)->count());
+        // Tekrar çağrı ikinci görev açmaz.
+        InviteService::grantPendingRole($id);
+        $this->assertSame(1, DB::table('staff_roles')->where('account_id', $id)->count());
+    }
+
+    public function test_gorevli_davette_kural_engelinde_neden_yazilir(): void
+    {
+        config(['qlm.registration' => 'invite']);
+        $coord = $this->account('koord-engel');
+        $this->give($coord, 'coordinator');
+        $email = 'engel-'.substr(Secrets::uuid(), 0, 6).'@sinama.qlm';
+        app(InviteService::class)->create($coord, $email, '', 'judge', null, 'on');
+        $r = $this->register($email);
+        $id = app(AuthService::class)->verify($r['challengeId'], $this->lastCode(), null, Secrets::newToken())['accountId'];
+        // Hesap açılmadan aynı kişiye aynı sezonda editörlük verilmiş olsun: hakemlik verilemez.
+        DB::table('accounts')->where('id', $id)->update(['status' => 'active']);
+        $this->give($id, 'editor');
+        DB::table('accounts')->where('id', $id)->update(['status' => 'pending_verification']);
+        $profile = app(ProfileService::class);
+        $profile->saveProfile($id, ['penName' => 'engel'.substr(Secrets::uuid(), 0, 6), 'contentLanguages' => ['tr'],
+            'interestGenres' => [], 'showRealName' => false, 'realName' => null]);
+        $profile->consent($id, array_column($profile->pendingConsents($id)['documents'], 'id'), false);
+        $inv = DB::table('registration_invites')->where('email', $email)->first();
+        $this->assertNull($inv->role_granted_at);
+        $this->assertNotNull($inv->role_error);
+        $this->as('serpil')->get(href('K-06'))->assertOk()->assertSee(t('admin.invites.roleLine', ['role' => t('admin.roles.role_judge')]));
     }
 
     public function test_davet_geri_alinir_suresi_dolar_ve_yetki_ister(): void

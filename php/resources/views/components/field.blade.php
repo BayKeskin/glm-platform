@@ -1,11 +1,23 @@
 {{-- Etiketli alan (Field.tsx). Alan altı uyarı ya da yardım metni aria-describedby ile bağlanır. Şifre hiç yeniden doldurulmaz.
      type=text|email|password|number|time|tel|date|textarea|select; select için options = [değer => etiket]. --}}
-@props(['name', 'label', 'type' => 'text', 'value' => null, 'hint' => null, 'help' => null, 'required' => false, 'options' => [], 'autocomplete' => null])
+@props(['name', 'label', 'type' => 'text', 'value' => null, 'hint' => null, 'help' => null, 'required' => false, 'options' => [], 'autocomplete' => null, 'id' => null])
 @php
   $help ??= $hint;
+  // Sayı alanı: tarayıcı harfi sessizce yutar; kullanıcı neden yazamadığını bilsin diye sınırlar yardım metninde söylenir.
+  if ($type === 'number') {
+      $min = $attributes->get('min');
+      $max = $attributes->get('max');
+      if ($help === null && $min !== null && $max !== null && ! $attributes->get('disabled')) {
+          $help = t('ui.numberRange', ['min' => $min, 'max' => $max]);
+      }
+      if (! $attributes->has('inputmode')) {
+          $attributes = $attributes->merge(['inputmode' => in_array($attributes->get('step'), [null, '1'], true) ? 'numeric' : 'decimal']);
+      }
+  }
   $key = str_replace(['[]', '[', ']'], ['', '.', ''], $name);
   $err = (session('qlm_fields') ?? [])[$key] ?? null;
-  $id = 'f-'.preg_replace('/[^a-z0-9]+/i', '-', $name);
+  // Aynı ekranda aynı adlı iki alan varsa (ör. sezon düzenleme ve yeni sezon) etiket doğru alana bağlansın diye id verilir.
+  $id ??= 'f-'.preg_replace('/[^a-z0-9]+/i', '-', $name);
   $note = $err ? $id.'-e' : ($help ? $id.'-h' : null);
   $current = $type === 'password' ? '' : old($key, $value);
 @endphp
