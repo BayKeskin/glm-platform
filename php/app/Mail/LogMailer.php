@@ -12,7 +12,7 @@ class LogMailer implements Mailer
 
     public function send(string $channel, string $to, string $subject, string $body): void
     {
-        if (config('qlm.production')) {
+        if (config('qlm.production') && ! config('qlm.allow_log_mailer')) {
             throw new \RuntimeException('E-posta/SMS göndericisi yapılandırılmadı');
         }
         self::$sent[] = compact('channel', 'to', 'subject', 'body');

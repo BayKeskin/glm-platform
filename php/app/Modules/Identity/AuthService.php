@@ -373,17 +373,22 @@ class AuthService
             return $code('unverified');
         }
         $known = DB::table('devices')->where('account_id', $acc->id)->where('fingerprint_hash', $fp)->value('id');
-        $staff = DB::table('staff_roles')->where('account_id', $acc->id)->whereNull('revoked_at')->exists();
-        // Görevli hesaplarda ikinci adım her girişte; diğerlerinde yalnızca yeni cihazda.
-        if ($staff || $acc->two_factor_enabled) {
-            return $code('second_step');
+        if (config('qlm.login_code', true)) {
+            $staff = DB::table('staff_roles')->where('account_id', $acc->id)->whereNull('revoked_at')->exists();
+            // Görevli hesaplarda ikinci adım her girişte; diğerlerinde yalnızca yeni cihazda.
+            if ($staff || $acc->two_factor_enabled) {
+                return $code('second_step');
+            }
+            if (! $known) {
+                return $code('new_device');
+            }
         }
-        if (! $known) {
-            return $code('new_device');
+        $deviceId = $known ?? $this->touchDevice($acc->id, $deviceKey, $fp);
+        if ($known) {
+            DB::table('devices')->where('id', $known)->update(['last_seen_at' => Clock::db()]);
         }
-        DB::table('devices')->where('id', $known)->update(['last_seen_at' => Clock::db()]);
 
-        return ['result' => 'ok', 'accountId' => $acc->id, 'deviceId' => $known, 'next' => $this->nextStep($acc->id)];
+        return ['result' => 'ok', 'accountId' => $acc->id, 'deviceId' => $deviceId, 'next' => $this->nextStep($acc->id)];
     }
 
     /**

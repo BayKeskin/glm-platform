@@ -48,6 +48,12 @@ return [
     'registration' => env('QLM_REGISTRATION', 'invite'),
     'invite_days' => (int) env('QLM_DAVET_GUN', 14),
 
+    // Girişte e-posta doğrulama kodu (görevli 2. adım ve yeni cihaz). SMTP olmadan çalışmak için 0.
+    'login_code' => env('QLM_LOGIN_CODE', '1') !== '0',
+
+    // SMTP olmadan canlıda LogMailer'ın hata vermeden günlüğe yazmasına izin ver (1).
+    'allow_log_mailer' => env('QLM_ALLOW_LOG_MAILER', '0') === '1',
+
     // OpenID Connect sağlayıcısı (G5): istemciye özel kullanıcı kimliğinin tuzu. Canlıda zorunlu, değişmez (değişirse
     // bütün bağlı uygulamalarda kullanıcılar yeni kişi görünür). Yayıncı adresi APP_URL + /oidc.
     'oidc_pairwise_salt' => env('OIDC_PAIRWISE_SALT', ''),
