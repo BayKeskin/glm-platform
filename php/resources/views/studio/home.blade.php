@@ -16,6 +16,25 @@
 <x-kicker>{{ t('studio.home.kicker') }}</x-kicker>
 <h1 class="s-title">{{ t('studio.home.title') }}</h1>
 @if ($durum ?? null)<p class="s-warn" role="status">{{ t('studio.home.durum_'.$durum) }}</p>@endif
+@if (session('qlm_notice'))<p class="s-warn" role="status">{{ session('qlm_notice') }}</p>@endif
+@if ($requests ?? [])
+  <section class="s-section">
+    <h2 class="s-heading">{{ t('studio.home.requestsTitle') }}</h2>
+    @foreach ($requests as $q)
+      <p class="s-text">
+        @if ($q['status'] === 'invited')
+          <x-status-label kind="green">{{ t('studio.home.request_invited') }}</x-status-label>
+          {{ t('studio.home.requestLine', ['title' => $q['title'], 'language' => $q['language']]) }}
+          <x-text-link :href="href('S-02', [], ['talep' => $q['id']])">{{ t('studio.home.requestStart') }}</x-text-link>
+        @else
+          <x-status-label kind="yellow">{{ t('studio.home.request_waiting') }}</x-status-label>
+          {{ t('studio.home.requestLine', ['title' => $q['title'], 'language' => $q['language']]) }}
+        @endif
+      </p>
+    @endforeach
+    <p class="s-small">{{ t('studio.home.requestsNote') }}</p>
+  </section>
+@endif
 
 @if ($home['firstVisit'])
   <section class="s-section">

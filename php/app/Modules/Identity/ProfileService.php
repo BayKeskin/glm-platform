@@ -2,6 +2,7 @@
 
 namespace App\Modules\Identity;
 
+use App\Modules\Admin\InviteService;
 use App\Support\ApiError;
 use App\Support\Clock;
 use App\Support\FieldCrypto;
@@ -190,6 +191,10 @@ class ProfileService
                 DB::table('accounts')->where('id', $accountId)->where('status', 'pending_verification')->update(['status' => 'active']);
             }
         });
+        // Görevli davetle gelen hesap etkinleşti: davetteki görev şimdi verilir (göç 0008).
+        if ($status === 'pending_verification') {
+            InviteService::grantPendingRole($accountId);
+        }
 
         return $this->auth->nextStep($accountId);
     }

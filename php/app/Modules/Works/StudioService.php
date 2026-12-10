@@ -22,7 +22,7 @@ class StudioService
 
     public const SYNOPSIS_MAX_WORDS = 100;
 
-    public function __construct(private readonly WorksBase $base) {}
+    public function __construct(private readonly WorksBase $base, private readonly WorkStartWaitlist $waitlist) {}
 
     private function parts(array $workIds)
     {
@@ -259,10 +259,6 @@ class StudioService
         if (! $lang) {
             throw ApiError::make(422, 'validation', t('api.studio.languageInvalid'), ['language' => t('api.studio.languageInvalidField')]);
         }
-        // F4: açık dilde editör sayısı ikinin altına düşünce yeni eser başlatma durur; süren eserler devam eder.
-        if (self::languageEditorCount($lang) < self::MIN_LANGUAGE_EDITORS) {
-            throw ApiError::make(409, 'language_paused', t('api.studio.languagePaused'));
-        }
         $serial = $genre->publish_mode === 'serial';
         if ($serial && empty($b['estimatedParts'])) {
             throw ApiError::make(422, 'validation', t('api.studio.estimatedRequired'), ['estimatedParts' => t('api.studio.estimatedField')]);
@@ -298,8 +294,18 @@ class StudioService
             $categoryId = $c->id;
         }
         $pace = $me['age'] >= 14 && $me['age'] < 18 && ($b['pace'] ?? '') === 'alternate' ? 'alternate' : 'daily';
+        $requestId = is_string($b['requestId'] ?? null) && $b['requestId'] !== '' ? $b['requestId'] : null;
+        // F4: açık dilde editör sayısı ikinin altına düşünce yeni eser başlatma durur; süren eserler devam eder.
+        // Karar (Hocam, 2026-12-10): talep reddedilmez, bekleme listesine yazılır; editör sayısı yetince yazar davet edilir.
+        // Denetim en sonda yapılır: listeye yalnızca diğer bütün koşulları sağlayan talep girer.
+        if (self::languageEditorCount($lang) < self::MIN_LANGUAGE_EDITORS) {
+            $rid = $this->waitlist->record($accountId, $lang, $b, $requestId);
+            $name = (string) DB::table('languages')->where('code', $lang)->value('name_native');
 
-        return DB::transaction(function () use ($accountId, $b, $genre, $lang, $serial, $season, $inProgram, $noncompeting, $categoryId, $pace, $docs, $limitError) {
+            throw ApiError::make(409, 'language_waitlisted', t('api.studio.languageWaitlisted', ['language' => $name]), [], ['requestId' => $rid]);
+        }
+
+        return DB::transaction(function () use ($accountId, $b, $genre, $lang, $serial, $season, $inProgram, $noncompeting, $categoryId, $pace, $docs, $limitError, $requestId) {
             // Katılım hakkı hesap kilidi altında yeniden sayılır: eşzamanlı iki sihirbaz aynı hakkı iki kez kullanamaz.
             DB::table('accounts')->where('id', $accountId)->lockForUpdate()->value('id');
             if (! $noncompeting && $inProgram) {
@@ -330,6 +336,7 @@ class StudioService
                 DB::table('content_licenses')->insert(['id' => Secrets::uuid(), 'work_id' => $id, 'kind' => 'question_reuse', 'consent_id' => $licenseConsent, 'granted_at' => $now]);
             }
             DB::table('account_crafts')->insertOrIgnore(['account_id' => $accountId, 'craft_code' => $genre->craft_code, 'rank' => 'candidate']);
+            $this->waitlist->markUsed($accountId, $requestId, $id);
 
             return $id;
         });

@@ -136,7 +136,7 @@ class SeasonService
             'regionCode' => $p->region_code, 'defaultLanguage' => $p->default_language, 'timezone' => $p->timezone],
             'seasons' => $seasons->map(fn ($s) => ['id' => $s->id, 'year' => (int) $s->season_year, 'name' => AdminBase::tr($s->name_i18n),
                 'status' => $s->status])->all(),
-            'selected' => $detail, 'canEdit' => $st['canEdit']];
+            'selected' => $detail, 'canEdit' => $st['canEdit'], 'minYear' => $this->minYear($p), 'maxYear' => self::MAX_YEAR];
     }
 
     public function saveProgram(string $me, array $b): void
@@ -160,10 +160,36 @@ class SeasonService
         });
     }
 
-    /** Gövde: year, name[tr], appealDays, dates[alan] (DateTimeImmutable|null). */
-    private function body(array $b): array
+    /** Sezon yılının üst sınırı (dört hane, önceki denetimle aynı). */
+    private const MAX_YEAR = 2100;
+
+    /** Seçilebilecek en erken yıl: programın saat dilimine göre bu yıl. Geçmiş yıla sezon açılmaz. */
+    private function minYear(object $p): int
     {
-        $out = ['year' => Check::int($b['year'] ?? null, 'year', 2025, 2100), 'name' => Check::text($b['name']['tr'] ?? null, 'name_tr', 1, 120),
+        return (int) Clock::now()->setTimezone(new DateTimeZone($p->timezone))->format('Y');
+    }
+
+    /** Yıl: dört haneli, bu yıldan geçmişe gitmez. $keep varsa (kayıtlı sezonun yılı) o yıl değişmeden kalabilir. */
+    private function year(mixed $v, int $keep = 0): int
+    {
+        $min = $this->minYear($this->base->program());
+        $max = self::MAX_YEAR;
+        $s = is_int($v) ? (string) $v : (is_string($v) ? trim($v) : '');
+        if (! preg_match('/^\d{4}$/', $s)) {
+            throw ApiError::make(422, 'validation', t('api.admin.validation'), ['year' => t('api.season.yearFormat', ['min' => $min])]);
+        }
+        $n = (int) $s;
+        if ($n !== $keep && ($n < $min || $n > $max)) {
+            throw ApiError::make(422, 'validation', t('api.admin.validation'), ['year' => t('api.season.yearRange', ['min' => $min, 'max' => $max])]);
+        }
+
+        return $n;
+    }
+
+    /** Gövde: year, name[tr], appealDays, dates[alan] (DateTimeImmutable|null). */
+    private function body(array $b, int $keepYear = 0): array
+    {
+        $out = ['year' => $this->year($b['year'] ?? null, $keepYear), 'name' => Check::text($b['name']['tr'] ?? null, 'name_tr', 1, 120),
             'appealDays' => Check::int($b['appealDays'] ?? null, 'appealDays', 1, 60), 'dates' => []];
         foreach (array_keys(self::DATE_COLS) as $k) {
             $out['dates'][$k] = $b['dates'][$k] ?? null;
@@ -209,7 +235,7 @@ class SeasonService
     {
         $role = $this->editor($me);
         $s = $this->base->season($seasonId);
-        $v = $this->body($b);
+        $v = $this->body($b, (int) $s->season_year);
         $free = in_array($s->status, ['draft', 'announced'], true);
         if (! $free) {
             // Başlamış sezonda tarih ve yıl değişmez; uzatma ayrı onaylı yoldan yapılır (F1). Dakika duyarlılığında karşılaştırılır.

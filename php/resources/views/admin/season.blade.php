@@ -9,6 +9,12 @@
   $extFields = ['writing_ends_at', 'completion_ends_at', 'reading_ends_at', 'judging_ends_at', 'results_at'];
   $editable = $page['canEdit'] && $sel && in_array($sel['status'], ['draft', 'announced'], true);
   $base = href('K-02');
+  // Yıl alanı: bu yıldan geriye gidilmez; oklar birer yıl ilerler. Yeni sezon için ilk boş yıl önerilir.
+  $minYear = $page['minYear'];
+  $maxYear = $page['maxYear'];
+  $taken = array_column($page['seasons'], 'year');
+  $nextYear = collect(range($minYear, $maxYear))->first(fn ($y) => ! in_array($y, $taken, true)) ?? $minYear;
+  $yearHelp = t('admin.season.yearHelp', ['min' => $minYear]);
 @endphp
 @extends('layouts.app', ['title' => t('admin.season.metaTitle'), 'mainClass' => 's-wide', 'styles' => ['studio', 'admin'], 'noindex' => true])
 @section('content')
@@ -50,8 +56,10 @@
       <input type="hidden" name="seasonId" value="{{ $sel['id'] }}">
       <x-field name="name_tr" :label="t('admin.season.name').' *'" :value="$sel['name']['tr'] ?? ''" :disabled="! $page['canEdit']"/>
       @if (! $editable)<input type="hidden" name="year" value="{{ $sel['year'] }}">@endif
-      <x-field name="year" type="number" :label="t('admin.season.year').' *'" :value="$sel['year']" :disabled="! $editable"/>
-      <x-field name="appealDays" type="number" :label="t('admin.season.appealDays').' *'" :value="$sel['appealDays']" :disabled="! $page['canEdit']"/>
+      <x-field name="year" type="number" :label="t('admin.season.year').' *'" :value="$sel['year']" :disabled="! $editable"
+        :min="min($minYear, $sel['year'])" :max="$maxYear" step="1" :help="$editable ? $yearHelp : null"/>
+      <x-field name="appealDays" type="number" :label="t('admin.season.appealDays').' *'" :value="$sel['appealDays']" :disabled="! $page['canEdit']"
+        min="1" max="60" step="1" :help="$page['canEdit'] ? t('admin.season.appealDaysHelp') : null"/>
       @foreach ($dates as $k)
         @if (! $editable)<input type="hidden" name="{{ $k }}" value="{{ $local($sel['dates'][$k]) }}">@endif
         <x-field :name="$k" type="datetime-local" :label="t('admin.season.date_'.$k).' *'" :value="$local($sel['dates'][$k])" :disabled="! $editable"/>
@@ -102,13 +110,15 @@
 
 @if ($page['canEdit'])
   <section class="s-section">
-    <details class="rv-details" @if(session('qlm_form') === 'new') open @endif>
+    {{-- Karar (Hocam, 2026-12-10): sezon açık bir "Sezonu oluştur" düğmesiyle kurulur. Form kapalı durur; açılınca
+         ekrandaki tek görünür asıl eylem odur. Hiç sezon yoksa form baştan açıktır. --}}
+    <details class="rv-details" @if(session('qlm_form') === 'new' || ! $sel) open @endif>
       <summary>{{ t('admin.season.newTitle') }}</summary>
-      <x-form :action="$base.'/yeni'" name="new" :submit="t('admin.season.newSubmit')" submit-as-link>
-        <x-field name="year" type="number" :label="t('admin.season.year').' *'"/>
-        <x-field name="name_tr" :label="t('admin.season.name').' *'"/>
-        <x-field name="appealDays" type="number" :label="t('admin.season.appealDays').' *'" value="7"/>
-        @foreach ($dates as $k)<x-field :name="$k" type="datetime-local" :label="t('admin.season.date_'.$k).' *'"/>@endforeach
+      <x-form :action="$base.'/yeni'" name="new" :submit="t('admin.season.newSubmit')">
+        <x-field name="year" id="f-new-year" type="number" :label="t('admin.season.year').' *'" :value="$nextYear" :min="$minYear" :max="$maxYear" step="1" :help="$yearHelp"/>
+        <x-field name="name_tr" id="f-new-name" :label="t('admin.season.name').' *'"/>
+        <x-field name="appealDays" id="f-new-appealDays" type="number" :label="t('admin.season.appealDays').' *'" value="7" min="1" max="60" step="1" :help="t('admin.season.appealDaysHelp')"/>
+        @foreach ($dates as $k)<x-field :name="$k" :id="'f-new-'.$k" type="datetime-local" :label="t('admin.season.date_'.$k).' *'"/>@endforeach
       </x-form>
     </details>
   </section>
@@ -117,7 +127,7 @@
 <section class="s-section">
   <h2 class="s-heading">{{ t('admin.season.programTitle') }}</h2>
   <x-form :action="$base.'/program'" name="program" :submit="$page['canEdit'] ? t('admin.season.programSave') : null" submit-as-link>
-    <x-field name="name_tr" :label="t('admin.season.programName').' *'" :value="$p['name']['tr'] ?? ''" :disabled="! $page['canEdit']"/>
+    <x-field name="name_tr" id="f-program-name" :label="t('admin.season.programName').' *'" :value="$p['name']['tr'] ?? ''" :disabled="! $page['canEdit']"/>
     <x-field name="shortName" :label="t('admin.season.programShort')" :value="$p['slug']" disabled/>
     <x-field name="organizer" :label="t('admin.season.organizer').' *'" :value="$p['organizer']" :disabled="! $page['canEdit']"/>
     <x-field name="regionCode" :label="t('admin.season.region')" :value="$p['regionCode'] ?? ''" maxlength="2" :disabled="! $page['canEdit']"/>

@@ -46,6 +46,8 @@ class NotifyService
             $kind === 'connection' => href('H-17'),
             $kind === 'guardian_request' => ($p['to'] ?? null) === 'V-03' ? href('V-03') : href('H-05'),
             $kind === 'announcement' => href('O-01'),
+            // Bekleme listesindeki eser talebi: sihirbaz eski talebin seçimleriyle açılır (WorkStartWaitlist).
+            $kind === 'work_start_open' && isset($p['requestId']) => href('S-02', [], ['talep' => $p['requestId']]),
             default => null,
         };
     }
@@ -240,7 +242,12 @@ class NotifyService
                 Log::info("bildirim push → {$n->account_id} · {$n->kind}");
             } else {
                 $to = DB::table('accounts')->where('id', $n->account_id)->value('email');
-                if ($to) {
+                if ($to && $n->kind === 'work_start_open') {
+                    $p = self::strings($n->payload);
+                    $this->mailer->send('email', $to, t('api.notify.workStartSubject', ['language' => $p['language'] ?? '']),
+                        t('api.notify.workStartBody', ['language' => $p['language'] ?? '', 'title' => $p['title'] ?? '',
+                            'link' => url((string) self::target($n->kind, $p))]));
+                } elseif ($to) {
                     $this->mailer->send('email', $to, t('api.notify.emailSubject'), t('api.notify.emailBody', ['link' => url(href('O-13'))]));
                 }
             }

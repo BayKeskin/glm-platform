@@ -9,6 +9,7 @@ use App\Modules\Works\ReviewStatusService;
 use App\Modules\Works\StudioService;
 use App\Modules\Works\SubmitService;
 use App\Modules\Works\WorksBase;
+use App\Modules\Works\WorkStartWaitlist;
 use App\Support\ApiError;
 use App\Support\Fmt;
 use App\Support\Secrets;
@@ -25,7 +26,8 @@ class StudioController extends Controller
 {
     public function __construct(private readonly StudioService $studio, private readonly DraftService $drafts,
         private readonly SubmitService $submits, private readonly CalendarService $calendars,
-        private readonly WorksBase $base, private readonly ReviewStatusService $status) {}
+        private readonly WorksBase $base, private readonly ReviewStatusService $status,
+        private readonly WorkStartWaitlist $waitlist) {}
 
     private static function workId(string $id): string
     {
@@ -62,42 +64,68 @@ class StudioController extends Controller
         $durum = $r->query('durum');
 
         return $this->page($r, 'studio.home', ['home' => $this->studio->home($s->accountId),
-            'durum' => in_array($durum, ['cekildi', 'talep'], true) ? $durum : null]);
+            'durum' => in_array($durum, ['cekildi', 'talep'], true) ? $durum : null,
+            'requests' => $this->waitlist->open($s->accountId)]);
     }
 
     // ------------------------------------------------------------------ S-02
     public function wizard(Request $r)
     {
         $s = $this->requireMember($r);
+        // Bekleme listesinden gelen davet: sihirbaz eski talebin seçimleriyle dolar (onaylar boş gelir).
+        $requestId = is_string($r->query('talep')) ? $r->query('talep') : null;
+        $prefill = session()->hasOldInput() ? null : $this->waitlist->prefill($s->accountId, $requestId);
+        if ($prefill !== null) {
+            $old = [];
+            foreach ($prefill as $k => $v) {
+                $old[$k] = match (true) {
+                    $k === 'priorAward' => $v ? 'yes' : 'no',
+                    is_bool($v) => $v ? 'on' : null,
+                    default => $v === null ? null : (string) $v,
+                };
+            }
+            // Yalnızca bu istek için: sonraki sayfaya taşınmaz.
+            session()->now('_old_input', array_filter($old, fn ($v) => $v !== null));
+        }
 
-        return $this->page($r, 'studio.wizard', ['o' => $this->studio->options($s->accountId)]);
+        return $this->page($r, 'studio.wizard', ['o' => $this->studio->options($s->accountId),
+            'requestId' => $prefill !== null ? $requestId : (is_string(old('requestId')) ? old('requestId') : null)]);
     }
 
     public function create(Request $r)
     {
         $s = $this->requireMember($r);
         $ep = trim((string) $r->input('estimatedParts', ''));
-        $id = $this->studio->create($s->accountId, [
-            'section' => (string) $r->input('section', ''),
-            'genre' => (string) $r->input('genre', ''),
-            'level' => (string) $r->input('level', ''),
-            'language' => (string) $r->input('language', ''),
-            'title' => mb_substr((string) $r->input('title', ''), 0, 1000),
-            'synopsis' => mb_substr((string) $r->input('synopsis', ''), 0, 5000),
-            'estimatedParts' => $ep === '' ? null : (ctype_digit($ep) ? (int) $ep : -1),
-            'pace' => $r->input('pace') === 'alternate' ? 'alternate' : 'daily',
-            'aiSpellcheck' => self::on($r, 'aiSpellcheck'),
-            'aiIdeation' => self::on($r, 'aiIdeation'),
-            'aiOther' => self::on($r, 'aiOther'),
-            'aiGenerated' => self::on($r, 'aiGenerated'),
-            'aiDetail' => mb_substr((string) $r->input('aiDetail', ''), 0, 2000),
-            'priorAward' => $r->input('priorAward') === 'yes',
-            'originalConfirmed' => self::on($r, 'originalConfirmed'),
-            'licenseConsent' => self::on($r, 'licenseConsent'),
-            'rulesConsent' => self::on($r, 'rulesConsent'),
-            'questionReuse' => self::on($r, 'questionReuse'),
-            'noncompeting' => self::on($r, 'noncompeting'),
-        ]);
+        try {
+            $id = $this->studio->create($s->accountId, [
+                'section' => (string) $r->input('section', ''),
+                'genre' => (string) $r->input('genre', ''),
+                'level' => (string) $r->input('level', ''),
+                'language' => (string) $r->input('language', ''),
+                'title' => mb_substr((string) $r->input('title', ''), 0, 1000),
+                'synopsis' => mb_substr((string) $r->input('synopsis', ''), 0, 5000),
+                'estimatedParts' => $ep === '' ? null : (ctype_digit($ep) ? (int) $ep : -1),
+                'pace' => $r->input('pace') === 'alternate' ? 'alternate' : 'daily',
+                'aiSpellcheck' => self::on($r, 'aiSpellcheck'),
+                'aiIdeation' => self::on($r, 'aiIdeation'),
+                'aiOther' => self::on($r, 'aiOther'),
+                'aiGenerated' => self::on($r, 'aiGenerated'),
+                'aiDetail' => mb_substr((string) $r->input('aiDetail', ''), 0, 2000),
+                'priorAward' => $r->input('priorAward') === 'yes',
+                'originalConfirmed' => self::on($r, 'originalConfirmed'),
+                'licenseConsent' => self::on($r, 'licenseConsent'),
+                'rulesConsent' => self::on($r, 'rulesConsent'),
+                'questionReuse' => self::on($r, 'questionReuse'),
+                'noncompeting' => self::on($r, 'noncompeting'),
+                'requestId' => Secrets::isUuid((string) $r->input('requestId', '')) ? (string) $r->input('requestId') : null,
+            ]);
+        } catch (ApiError $e) {
+            // Dilde yeterli editör yok: talep bekleme listesine yazıldı; bu bir hata değil, bilgilendirmedir.
+            if ($e->errorCode === 'language_waitlisted') {
+                return redirect(href('S-01'))->with('qlm_notice', $e->getMessage());
+            }
+            throw $e;
+        }
 
         return redirect(href('S-04', ['workId' => $id, 'partNo' => 1]));
     }

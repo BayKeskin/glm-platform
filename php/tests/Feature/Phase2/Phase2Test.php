@@ -2,17 +2,21 @@
 
 namespace Tests\Feature\Phase2;
 
+use App\Mail\LogMailer;
 use App\Modules\Admin\AnalyticsService;
 use App\Modules\Admin\LanguagesService;
 use App\Modules\Admin\TeachersAdminService;
 use App\Modules\Community\WorkshopService;
 use App\Modules\Judging\AnthologyAdminService;
+use App\Modules\Notify\NotifyService;
 use App\Modules\Review\ApplicationsBoardService;
 use App\Modules\Review\SecondReviewService;
 use App\Modules\Review\ShiftsService;
 use App\Modules\Works\AnthologyService;
 use App\Modules\Works\ApplicationsService;
 use App\Modules\Works\StudioService;
+use App\Modules\Works\WorkStartWaitlist;
+use App\Support\ApiError;
 use App\Support\Clock;
 use App\Support\Secrets;
 use Illuminate\Database\QueryException;
@@ -109,7 +113,63 @@ class Phase2Test extends AdminCase
         $this->assertSame(1, StudioService::languageEditorCount('tr'));
         $body = ['section' => 'everyone', 'genre' => 'story', 'level' => 'high', 'language' => 'tr', 'title' => 'Durgun dil',
             'synopsis' => 'Kısa bir tanıtım.', 'estimatedParts' => 10, 'originalConfirmed' => true, 'licenseConsent' => true, 'rulesConsent' => true];
-        $this->assertSame('language_paused', $this->code(fn () => app(StudioService::class)->create($this->account('dil-yazar'), $body)));
+        $author = $this->account('dil-yazar');
+        // Karar (Hocam, 2026-12-10): talep reddedilmez, bekleme listesine yazılır; aynı dilde ikinci deneme yeni satır açmaz.
+        $this->assertSame('language_waitlisted', $this->code(fn () => app(StudioService::class)->create($author, $body)));
+        $this->assertSame('language_waitlisted', $this->code(fn () => app(StudioService::class)->create($author, [...$body, 'title' => 'Durgun dil 2'])));
+        $rows = DB::table('work_start_requests')->where('account_id', $author)->get();
+        $this->assertCount(1, $rows);
+        $this->assertSame('waiting', $rows[0]->status);
+        $payload = json_decode($rows[0]->payload, true);
+        $this->assertSame('Durgun dil 2', $payload['title']);
+        // Onaylar saklanmaz; yazar davetle döndüğünde yeniden verir.
+        $this->assertArrayNotHasKey('licenseConsent', $payload);
+        $this->assertSame(0, DB::table('works')->where('author_account_id', $author)->count());
+        try {
+            app(StudioService::class)->create($author, $body);
+        } catch (ApiError $e) {
+            $this->assertStringContainsString('Türkçe yeni eser başlatma geçici olarak durdu', $e->getMessage());
+        }
+    }
+
+    public function test_editor_sayisi_yetince_bekleyen_talep_bir_kez_davet_edilir_ve_talepten_eser_baslar(): void
+    {
+        $elif = $this->accountId('elif');
+        DB::table('staff_roles')->where('account_id', $elif)->where('role', 'editor')->update(['revoked_at' => Clock::db()]);
+        $author = $this->account('bekleyen-yazar');
+        $body = ['section' => 'everyone', 'genre' => 'story', 'level' => 'high', 'language' => 'tr', 'title' => 'Bekleyen eser',
+            'synopsis' => 'Kısa bir tanıtım.', 'estimatedParts' => 10, 'originalConfirmed' => true, 'licenseConsent' => true, 'rulesConsent' => true];
+        $this->code(fn () => app(StudioService::class)->create($author, $body));
+        $rid = DB::table('work_start_requests')->where('account_id', $author)->value('id');
+        $w = app(WorkStartWaitlist::class);
+        // Editör yetmezken davet gitmez.
+        $this->assertSame(0, $w->inviteOpen());
+        $this->assertSame('waiting', DB::table('work_start_requests')->where('id', $rid)->value('status'));
+
+        DB::table('staff_roles')->where('account_id', $elif)->where('role', 'editor')->update(['revoked_at' => null]);
+        $this->assertSame(1, $w->inviteOpen());
+        // Tekrar çalıştırılabilir: ikinci çağrı yeni davet üretmez.
+        $this->assertSame(0, $w->inviteOpen());
+        $this->assertSame('invited', DB::table('work_start_requests')->where('id', $rid)->value('status'));
+        $notes = DB::table('notifications')->where('account_id', $author)->where('kind', WorkStartWaitlist::KIND)->get();
+        $this->assertEqualsCanonicalizing(['in_app', 'email'], $notes->pluck('channel')->all());
+
+        // E-posta kuyruktan Mailer ile gider; bağlantı sihirbazı eski taleple açar.
+        LogMailer::$sent = [];
+        app(NotifyService::class)->dispatchDue();
+        $mail = collect(LogMailer::$sent)->firstWhere('to', DB::table('accounts')->where('id', $author)->value('email'));
+        $this->assertNotNull($mail);
+        $this->assertStringContainsString('Türkçe', $mail['subject']);
+        $this->assertStringContainsString('talep='.$rid, $mail['body']);
+        $this->assertStringContainsString('Bekleyen eser', $mail['body']);
+        $this->assertSame(['title' => 'Bekleyen eser'], array_intersect_key($w->prefill($author, $rid), ['title' => 1]));
+        $this->assertNull($w->prefill($this->accountId('serpil'), $rid));
+
+        $workId = app(StudioService::class)->create($author, [...$body, 'requestId' => $rid]);
+        $row = DB::table('work_start_requests')->where('id', $rid)->first();
+        $this->assertSame('used', $row->status);
+        $this->assertSame($workId, $row->work_id);
+        $this->assertNull($w->prefill($author, $rid));
     }
 
     // ------------------------------------------------------------------ F10
