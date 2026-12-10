@@ -64,6 +64,8 @@
     "csrf": "Sayfanın süresi doldu. Sayfayı yenileyip yeniden deneyin.",
     "invalid": "Gönderilen bilgilerde bir sorun var. Alanları gözden geçirip yeniden deneyin.",
     "internal": "Bir sorun oluştu. Biraz sonra yeniden deneyin.",
+    "migrationPending": "Site güncelleniyor; veritabanı güncellemesi henüz tamamlanmadı. Birkaç dakika sonra yeniden deneyin.",
+    "migrationPendingStaff": "Bekleyen veritabanı güncellemesi: {files}. /kurulum sayfasında kurulum anahtarıyla girip \"Göçleri uygula\"ya basın.",
     "http400": "Gönderilen bilgilerde bir sorun var. Alanları gözden geçirip yeniden deneyin.",
     "http401": "Bu işlem için giriş yapmanız gerekiyor. Giriş yapıp yeniden deneyin.",
     "http403": "Bu sayfayı görme yetkiniz yok. Yetkiniz olması gerekiyorsa yöneticinize yazın.",
