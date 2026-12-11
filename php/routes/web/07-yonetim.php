@@ -46,7 +46,7 @@ foreach (['/ver' => 'grant', '/kaldir' => 'revoke', '/dogrula' => 'verify', '/ya
 }
 
 Route::get(Screens::pattern('K-21'), [S::class, 'invitesPage'])->name('K-21');
-foreach (['/gonder' => 'invite', '/geri-al' => 'inviteRevoke'] as $s => $m) {
+foreach (['/gonder' => 'invite', '/geri-al' => 'inviteRevoke', '/hesap-ac' => 'inviteOpenDirect', '/sifre-baglantisi' => 'invitePasswordLink'] as $s => $m) {
     $post('K-21', $s, [S::class, $m]);
 }
 

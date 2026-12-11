@@ -114,6 +114,88 @@ class LaunchTest extends AdminCase
         $this->assertSame(1, DB::table('staff_roles')->where('account_id', $id)->count());
     }
 
+    public function test_e_postasiz_hesap_acma_gorev_verir_ve_elden_sifre_baglantisi_uretir(): void
+    {
+        config(['qlm.registration' => 'invite']);
+        $ustad = $this->account('ustad-eposuz');
+        $this->give($ustad, 'ustad');
+        $reader = $this->account('okur-eposuz');
+        $email = 'eposuz-'.substr(Secrets::uuid(), 0, 6).'@sinama.qlm';
+        app(InviteService::class)->create($ustad, $email, '', 'editor', 'tr', 'on');
+        $inv = DB::table('registration_invites')->where('email', $email)->value('id');
+        $sent = count(LogMailer::$sent);
+        $pen = 'eposuz'.substr(Secrets::uuid(), 0, 6);
+
+        // Yetki, yaş ve rumuz kuralları.
+        $svc = app(InviteService::class);
+        $this->assertSame('forbidden', $this->code(fn () => $svc->openDirect($reader, $inv, $pen, '1980-01-01')));
+        $this->assertSame('minor_account', $this->code(fn () => $svc->openDirect($ustad, $inv, $pen, Clock::now()->modify('-16 years')->format('Y-m-d'))));
+        $this->assertSame('validation', $this->code(fn () => $svc->openDirect($ustad, $inv, $pen, '1980-02-31')));
+        $this->assertSame('validation', $this->code(fn () => $svc->openDirect($ustad, $inv, 'a b!', '1980-01-01')));
+        $this->assertFalse(DB::table('accounts')->where('email', $email)->exists());
+
+        $out = $svc->openDirect($ustad, $inv, $pen, '1980-01-01');
+        $acc = DB::table('accounts')->where('email', $email)->first();
+        $this->assertSame('active', $acc->status);
+        $this->assertNull($acc->password_hash);
+        $this->assertTrue((bool) $acc->is_noncompeting);
+        $role = DB::table('staff_roles')->where('account_id', $acc->id)->whereNull('revoked_at')->first();
+        $this->assertSame('editor', $role->role);
+        $this->assertSame('tr', $role->language_code);
+        $this->assertSame($ustad, $role->granted_by);
+        $row = DB::table('registration_invites')->where('id', $inv)->first();
+        $this->assertSame($acc->id, $row->used_by);
+        $this->assertNotNull($row->role_granted_at);
+        $this->assertSame(1, DB::table('audit_log')->where('action', 'invite.open_direct')->where('subject_id', $acc->id)->count());
+        // Hiç e-posta gitmez; bağlantı yalnız görevliye döner.
+        $this->assertCount($sent, LogMailer::$sent);
+        $this->assertSame('invite_closed', $this->code(fn () => $svc->openDirect($ustad, $inv, $pen.'x', '1980-01-01')));
+
+        // Yeni bağlantı eskisini kapatır; şifre belirlenince bağlantı üretilemez, kişi giriş yapar.
+        $again = $svc->passwordLink($ustad, $inv);
+        parse_str((string) parse_url($out['link'], PHP_URL_QUERY), $q1);
+        parse_str((string) parse_url($again['link'], PHP_URL_QUERY), $q2);
+        $this->assertSame('link_expired', $this->code(fn () => app(AuthService::class)->confirmPasswordReset($q1['bag'], 'uzun-bir-sifre-123')));
+        app(AuthService::class)->confirmPasswordReset($q2['bag'], 'uzun-bir-sifre-123');
+        $this->assertSame('password_set', $this->code(fn () => $svc->passwordLink($ustad, $inv)));
+        $login = app(AuthService::class)->login($email, 'uzun-bir-sifre-123', Secrets::newToken());
+        $this->assertContains($login['result'], ['ok', 'code']);
+    }
+
+    public function test_e_postasiz_hesap_acmada_gorev_engeli_hesabi_da_acmaz(): void
+    {
+        config(['qlm.registration' => 'invite']);
+        $coord = $this->account('koord-eposuz');
+        $this->give($coord, 'coordinator');
+        $email = 'eposuz-u-'.substr(Secrets::uuid(), 0, 6).'@sinama.qlm';
+        // Üstad koordinatörlük davet edemez; koordinatörün daveti Üstad'ın elinde kural engeline takılır.
+        app(InviteService::class)->create($coord, $email, '', 'coordinator', null, 'on');
+        $inv = DB::table('registration_invites')->where('email', $email)->value('id');
+        $ustad = $this->account('ustad-eposuz2');
+        $this->give($ustad, 'ustad');
+        $this->assertSame('forbidden', $this->code(fn () => app(InviteService::class)->openDirect($ustad, $inv, 'eposuzk'.substr(Secrets::uuid(), 0, 4), '1980-01-01')));
+        $this->assertFalse(DB::table('accounts')->where('email', $email)->exists());
+        $this->assertNull(DB::table('registration_invites')->where('id', $inv)->value('used_at'));
+    }
+
+    public function test_e_postasiz_hesap_acma_ekrandan_baglantiyi_bir_kez_gosterir(): void
+    {
+        config(['qlm.registration' => 'invite']);
+        $email = 'eposuz-e-'.substr(Secrets::uuid(), 0, 6).'@sinama.qlm';
+        $this->as('serpil')->post(href('K-21').'/gonder', ['email' => $email, 'role' => 'editor', 'languageCode' => 'tr', 'seasonScoped' => 'on'])->assertRedirect();
+        $id = DB::table('registration_invites')->where('email', $email)->value('id');
+        $this->as('serpil')->get(href('K-21'))->assertOk()->assertSee(t('admin.invites.directSubmit'));
+        $pen = 'eposuze'.substr(Secrets::uuid(), 0, 4);
+        $res = $this->as('serpil')->post(href('K-21').'/hesap-ac', ['inviteId' => $id, 'penName' => $pen, 'birthDate' => '1979-03-04']);
+        $res->assertRedirect(href('K-21'));
+        $flash = session('qlm_handover');
+        // Oturum JSON olarak saklanır: yalnız düz değerler.
+        $this->assertSame($flash, json_decode(json_encode($flash), true));
+        $page = $this->as('serpil')->withSession(['qlm_handover' => $flash])->get(href('K-21'))->assertOk();
+        $page->assertSee(t('admin.invites.handoverTitle', ['pen' => $pen]))->assertSee('/sifre?bag=', false);
+        $this->as('serpil')->get(href('K-21'))->assertSee(t('admin.invites.newLink'));
+    }
+
     public function test_gorevli_davette_kural_engelinde_neden_yazilir(): void
     {
         config(['qlm.registration' => 'invite']);

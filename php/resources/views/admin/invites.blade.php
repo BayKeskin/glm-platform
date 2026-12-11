@@ -11,6 +11,17 @@
 @section('content')
 @include('admin.crumbs', ['title' => t('admin.invites.title')])
 <p class="s-small">{{ $invites['inviteOnly'] ? t('admin.invites.modeInvite', ['days' => $invites['days']]) : t('admin.invites.modeOpen') }}</p>
+@if ($h = session('qlm_handover'))
+  {{-- Elden şifre bağlantısı yalnızca bu yanıtta bir kez görünür; günlüğe ve e-postaya yazılmaz. --}}
+  <x-notice kind="ok" :title="t('admin.invites.handoverTitle', ['pen' => $h['penName']])">
+    <p class="s-text">{{ t('admin.invites.handoverBody', ['until' => \App\Support\Fmt::dateTime(\App\Support\Clock::parse($h['expiresAt']), 'd MMMM y HH:mm')]) }}</p>
+    <div class="f-field">
+      <label for="f-handover" class="f-label">{{ t('admin.invites.handoverLink') }}</label>
+      <input id="f-handover" type="text" class="f-input" value="{{ $h['link'] }}" readonly aria-describedby="f-handover-h">
+      <p id="f-handover-h" class="f-help">{{ t('admin.invites.handoverHelp') }}</p>
+    </div>
+  </x-notice>
+@endif
 <section class="s-section">
   <h2 class="s-heading">{{ t('admin.invites.newTitle') }}</h2>
   <x-form :action="$base.'/gonder'" name="invite" :submit="t('admin.invites.send')">
@@ -38,7 +49,17 @@
               @elseif ($i['state'] === 'open' || $i['state'] === 'used')<x-status-label kind="yellow">{{ t('admin.invites.roleWaiting') }}</x-status-label>@endif
             </span>
           @endif
+          @if ($i['needsPassword'])
+            <span class="s-small">{{ t('admin.invites.noPassword', ['pen' => $i['usedPenName'] ?? '—']) }}</span>
+            <x-post-link :action="$base.'/sifre-baglantisi'" :fields="['inviteId' => $i['id']]">{{ t('admin.invites.newLink') }}</x-post-link>
+          @endif
           @if ($i['state'] === 'open')
+            <x-form :action="$base.'/hesap-ac'" :name="'direct-'.$i['id']" :submit="t('admin.invites.directSubmit')" :submitAsLink="true">
+              <input type="hidden" name="inviteId" value="{{ $i['id'] }}">
+              <p class="s-small">{{ t('admin.invites.directHelp') }}</p>
+              <x-field name="penName" :id="'f-pen-'.$i['id']" :label="t('admin.invites.directPen').' *'" maxlength="60" autocomplete="off"/>
+              <x-field name="birthDate" type="date" :id="'f-birth-'.$i['id']" :label="t('admin.invites.directBirth').' *'"/>
+            </x-form>
             <x-confirm-action :action="$base.'/geri-al'" :label="t('admin.invites.revoke')" :consequence="t('admin.invites.revokeConsequence', ['email' => $i['email']])" :confirm="t('admin.invites.revokeConfirm')" :cancel="t('admin.cancel')">
               <input type="hidden" name="inviteId" value="{{ $i['id'] }}">
             </x-confirm-action>

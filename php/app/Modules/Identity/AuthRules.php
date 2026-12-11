@@ -18,6 +18,9 @@ final class AuthRules
 
     public const RESET_LINK_TTL = 1800;
 
+    /** Görevlinin elden verdiği şifre belirleme bağlantısı (e-postasız hesap açma): 24 saat. */
+    public const HANDOVER_LINK_TTL = 86400;
+
     /** Hatalı girişte bekleme: ilk 5 hatadan sonra 30 sn, her yeni hatada iki katı; en çok 15 dk. */
     public const LOGIN_FREE_FAILURES = 5;
 
