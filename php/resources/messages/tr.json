@@ -36,9 +36,9 @@
     "colNote_readers_discovery": "az okunan, çok beğenilen",
     "colNote_random": "her okura farklı",
     "colEmpty": "Bugün bu köşede eser yok.",
-    "empty": "Henüz onaylanmış {noun} bulunmamaktadır.",
+    "empty": "Henüz yayınlamaya uygun veya onaylanmış bir eser bulunmamaktadır. Haydi sen de sarıl klavyeye/kaleme. Güzel eserler ortaya çıkmasına destek ol.",
     "emptyPeriod": "Yazım dönemi {date} tarihine kadar sürüyor. Gönderilen her eser, yayın denetiminden geçtikten sonra burada yer alır.",
-    "emptyCta": "İlk yazan siz olun",
+    "emptyCta": "İlk yazan sen ol",
     "footer": "Bu sayfa nasıl düzenlenir: kapaktaki eser, seçtiğiniz kategoride günün listesinin birincisidir; hiçbir eser elle öne çıkarılmaz. Yeni Eserler ilk yedi gününü yaşayan eserlerden, Okurların Keşfi az okunduğu hâlde yüksek beğeni alanlardan, rastgele öneri ise her okur için ayrı seçilir."
   },
   "section": {

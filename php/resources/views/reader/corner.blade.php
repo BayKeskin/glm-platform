@@ -26,10 +26,8 @@
   </nav>
 @endunless
 @if ($p['empty'])
-  <section class="r-section">
-    <p class="r-body">{{ t('home.empty', ['noun' => $noun]) }}</p>
-    @if ($p['empty']['writingEndsAt'])<p class="r-note">{{ t('home.emptyPeriod', ['date' => Fmt::day($p['empty']['writingEndsAt'], 'd MMMM')]) }}</p>@endif
-  </section>
+  <x-empty-state :href="href('S-02')" :cta="t('home.emptyCta')"
+    :note="$p['empty']['writingEndsAt'] ? t('home.emptyPeriod', ['date' => Fmt::day($p['empty']['writingEndsAt'], 'd MMMM')]) : null">{{ t('home.empty') }}</x-empty-state>
 @else
   <section>
     @if ($c['childLayout'])<p class="r-note">{{ t('cornerPage.childNote') }}</p>@endif

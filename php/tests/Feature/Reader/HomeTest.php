@@ -52,7 +52,7 @@ class HomeTest extends TestCase
     {
         $i = $this->issue('tefrika');
         $this->get('/')->assertOk()->assertSee($i['cover']['title'])->assertSee('Günün İlk 10’u', false);
-        $this->get('/?corner=siir')->assertOk()->assertSee('Henüz onaylanmış şiir bulunmamaktadır.');
+        $this->get('/?corner=siir')->assertOk()->assertSee('Henüz yayınlamaya uygun veya onaylanmış bir eser bulunmamaktadır.')->assertSee('İlk yazan sen ol');
         $this->as('serpil')->get('/')->assertOk();
     }
 }

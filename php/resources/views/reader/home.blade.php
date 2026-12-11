@@ -13,16 +13,9 @@
 
 @if ($issue['empty'])
   @php $e = $issue['empty']; @endphp
-  <section class="home-empty">
-    <x-kicker>{{ $cat['genreName'] }} · {{ $cat['levelName'] }}</x-kicker>
-    <p class="home-empty-text">{{ t('home.empty', ['noun' => t('genreNoun.'.$e['genre'])]) }}</p>
-    @if ($e['writingEndsAt'])
-      <p class="home-empty-note">{{ t('home.emptyPeriod', ['date' => \App\Support\Fmt::day($e['writingEndsAt'], 'd MMMM')]) }}</p>
-    @endif
-    {{-- "İlk yazan siz olun" eser başlatma sihirbazına gider (S-02); giriş yoksa giriş ekranına yönlenir. --}}
-    <div><x-text-link :href="href('S-02')">{{ t('home.emptyCta') }}</x-text-link></div>
-    @include('reader.partials.corners', ['empty' => true])
-  </section>
+  <x-empty-state :href="href('S-02')" :cta="t('home.emptyCta')"
+    :note="$e['writingEndsAt'] ? t('home.emptyPeriod', ['date' => \App\Support\Fmt::day($e['writingEndsAt'], 'd MMMM')]) : null">{{ t('home.empty') }}</x-empty-state>
+  <div class="home-empty-corners">@include('reader.partials.corners', ['empty' => true])</div>
 @elseif ($cat['childLayout'])
   {{-- Çocuk kategorileri: kapak ve numaralı liste yok; ilk 3 eser eşit büyüklükte, sırasız. --}}
   <section class="home-child">
