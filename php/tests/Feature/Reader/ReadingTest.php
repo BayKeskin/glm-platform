@@ -35,6 +35,14 @@ class ReadingTest extends TestCase
         $this->get(href('O-06', ['workId' => $w->work_id, 'partNo' => 9999]))->assertNotFound();
     }
 
+    public function test_menu_akordiyon_tek_grup_acik_kosheler_ile_baslar(): void
+    {
+        $html = $this->get(href('O-01'))->assertOk()->getContent();
+        $this->assertGreaterThanOrEqual(4, substr_count($html, 'name="hdr-menu"'));
+        $this->assertSame(1, preg_match_all('/<details class="hdr-acc" name="hdr-menu"\s+open\s*>/', $html));
+        $this->assertMatchesRegularExpression('/name="hdr-menu"\s+open\s*>\s*<summary class="hdr-acc-head">'.preg_quote(t('ui.groupCorners'), '/').'</', $html);
+    }
+
     public function test_yayimlanmamis_bolum_okunamaz(): void
     {
         $draft = DB::table('work_parts')->where('status', '!=', 'published')->first(['work_id', 'part_no']);
