@@ -3,6 +3,7 @@
 use App\Http\Middleware\ResolveSession;
 use App\Http\Middleware\SecurityHeaders;
 use App\Support\ApiError;
+use App\Support\ErrorPage;
 use Illuminate\Foundation\Application;
 use Illuminate\Foundation\Configuration\Exceptions;
 use Illuminate\Foundation\Configuration\Middleware;
@@ -42,7 +43,7 @@ return Application::configure(basePath: dirname(__DIR__))
                 return redirect(href('H-10'));
             }
             if ($r->isMethod('GET') || $r->isMethod('HEAD')) {
-                return response()->view('errors.page', ['status' => $e->status, 'message' => $e->getMessage(), 'viewer' => null], $e->status);
+                return response()->view('errors.page', ['status' => $e->status, 'message' => $e->getMessage(), 'viewer' => ErrorPage::viewer($r)], $e->status);
             }
 
             // Form gönderimi: aynı sayfaya, formun üstünde iki cümlelik hata ve alan hatalarıyla.
@@ -71,18 +72,29 @@ return Application::configure(basePath: dirname(__DIR__))
                     return response()->json(['error' => ['code' => $status === 404 ? 'not_found' : 'error', 'message' => t('error.http'.$status)]], $status);
                 }
 
-                return response()->view('errors.page', ['status' => $status, 'message' => t('error.http'.$status), 'viewer' => null], $status);
+                return response()->view('errors.page', ['status' => $status, 'message' => t('error.http'.$status), 'viewer' => ErrorPage::viewer($r)], $status);
             }
             if (config('app.debug')) {
                 return null;
             }
-            // Beklenmeyen hata: olay numarası verilir, ayrıntı yalnızca günlükte.
+            // Beklenmeyen hata: olay numarası verilir, ayrıntı yalnızca günlükte (storage/logs, "olay <numara>").
             $incident = substr(bin2hex(random_bytes(4)), 0, 8);
             Log::error("olay {$incident}", ['exception' => $e]);
-            if ($r->is('v1/*') || $r->expectsJson()) {
-                return response()->json(['error' => ['code' => 'internal', 'message' => t('error.internal'), 'incident' => $incident]], 500);
+            // Yeni kod yüklenmiş ama göçler uygulanmamışsa: 503 ve anlaşılır uyarı.
+            $pending = ErrorPage::pendingMigrations($e);
+            if ($pending !== []) {
+                Log::warning("olay {$incident}: uygulanmamış göç var", ['pending' => $pending]);
             }
+            $status = $pending !== [] ? 503 : 500;
+            $message = t($pending !== [] ? 'error.migrationPending' : 'error.internal');
+            if ($r->is('v1/*') || $r->expectsJson()) {
+                return response()->json(['error' => ['code' => $pending !== [] ? 'migration_pending' : 'internal', 'message' => $message, 'incident' => $incident]], $status);
+            }
+            // Hata sayfası oturumu kapatmaz: giriş yapan kişi üst çubukta görünmeye devam eder.
+            $viewer = ErrorPage::viewer($r);
+            $hint = $pending !== [] && $viewer && $viewer->has('ustad', 'coordinator')
+                ? t('error.migrationPendingStaff', ['files' => implode(', ', $pending)]) : null;
 
-            return response()->view('errors.page', ['status' => 500, 'message' => t('error.internal'), 'incident' => $incident, 'viewer' => null], 500);
+            return response()->view('errors.page', ['status' => $status, 'message' => $message, 'hint' => $hint, 'incident' => $incident, 'viewer' => $viewer], $status);
         });
     })->create();
