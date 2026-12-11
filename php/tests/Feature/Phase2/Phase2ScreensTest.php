@@ -146,4 +146,15 @@ class Phase2ScreensTest extends TestCase
         $this->fresh()->as('serpil')->post(href('K-07').'/bolge-ac', ['code' => 'ZX'])->assertRedirect();
         $this->assertTrue((bool) DB::table('regions')->where('code', 'ZX')->value('is_open'));
     }
+
+    public function test_kapali_bolge_duzenlenirken_kurallari_forma_dolar(): void
+    {
+        DB::table('regions')->insertOrIgnore(['code' => 'ZY', 'name_i18n' => '{"tr":"Dolu Bölge"}', 'default_timezone' => 'Europe/Istanbul',
+            'default_language' => 'tr', 'min_account_age' => 10, 'guardian_until_age' => 18, 'pen_name_required_until_age' => 14,
+            'full_vote_min_age' => 14, 'verification_channels' => '["email"]', 'data_residency' => 'tr', 'is_open' => false]);
+        $this->as('serpil')->get(href('K-07'))->assertOk()->assertSee(href('K-07', [], ['bolge' => 'ZY']), false);
+        $this->get(href('K-07', [], ['bolge' => 'ZY']))->assertOk()
+            ->assertSee('value="Dolu Bölge"', false)->assertSee('name="minAccountAge" class="f-input" value="10"', false)
+            ->assertSee('name="penNameRequiredUntilAge" class="f-input" value="14"', false);
+    }
 }

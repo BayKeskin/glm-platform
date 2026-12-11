@@ -223,7 +223,7 @@
       "consentField": "Bu metni onaylamanız gerekiyor."
     },
     "notice": {
-      "closed": "qLm şimdilik ülkenizde açık değil. Aşağıya adresinizi bırakırsanız açıldığında haber veririz.",
+      "closed": "qLm {country} için henüz hesap açmıyor. Aşağıya adresinizi bırakırsanız açıldığında haber veririz.",
       "saved": "Kaydedildi.",
       "resent": "Yeni kod gönderildi.",
       "sent": "Bu adres kayıtlıysa bağlantı gönderildi. Bağlantı 30 dakika geçerlidir.",
@@ -247,7 +247,8 @@
       "login": "Giriş yap",
       "browse": "Hesap açmadan göz at",
       "closedTitle": "Ülkeniz henüz açık değilse",
-      "closedBody": "qLm şimdilik Türkiye’de açık. Ülkeniz açıldığında haber vermemizi isterseniz adresinizi bırakın.",
+      "closedBody": "qLm şimdilik şu ülkelerde açık: {open}. Ülkeniz açıldığında haber vermemizi isterseniz adresinizi bırakın.",
+      "closedBodyNone": "qLm henüz hiçbir ülkede hesap açmıyor; açılış hazırlığı sürüyor. Açıldığında haber vermemizi isterseniz adresinizi bırakın.",
       "email": "E-posta",
       "notify": "Açılınca haber ver"
     },
@@ -3433,6 +3434,7 @@
       "legalOn": "Hukuk incelemesi: {at}.",
       "legalMissing": "Hukuk incelemesi girilmedi; bölge açılamaz.",
       "openRegion": "Bölgeyi aç",
+      "editRegion": "Düzenle",
       "addRegion": "Bölge ekle ya da düzenle",
       "regionCode": "Bölge kodu (ISO, ör. DE)",
       "timezone": "Saat dilimi",

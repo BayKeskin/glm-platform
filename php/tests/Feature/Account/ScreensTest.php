@@ -36,6 +36,19 @@ class ScreensTest extends TestCase
         $this->as('serpil')->get(href('H-13'))->assertOk();
     }
 
+    public function test_kapali_ulke_uyarisi_ulkeyi_ve_acik_ulkeleri_soyler(): void
+    {
+        DB::table('regions')->insertOrIgnore(['code' => 'ZQ', 'name_i18n' => '{"tr":"Kapalıstan"}', 'default_timezone' => 'Europe/Istanbul',
+            'default_language' => 'tr', 'min_account_age' => 13, 'guardian_until_age' => 18, 'pen_name_required_until_age' => 18,
+            'full_vote_min_age' => 16, 'verification_channels' => '["email"]', 'is_open' => false]);
+        $open = DB::table('regions')->where('is_open', true)->pluck('code');
+        $this->get(href('H-01'))->assertOk()->assertSee($open->isEmpty() ? t('account.welcome.closedBodyNone') : 'şu ülkelerde açık');
+        $this->from(href('H-01'))->post(href('H-01'), ['language' => 'tr', 'country' => 'ZQ'])->assertRedirect(href('H-01'));
+        $this->get(href('H-01'))->assertSee('qLm Kapalıstan için henüz hesap açmıyor');
+        DB::table('regions')->update(['is_open' => false]);
+        $this->get(href('H-01'))->assertSee(t('account.welcome.closedBodyNone'));
+    }
+
     public function test_kayit_akisi_formlarla(): void
     {
         $email = 'ekran-'.substr(Secrets::uuid(), 0, 6).'@sinama.qlm';
