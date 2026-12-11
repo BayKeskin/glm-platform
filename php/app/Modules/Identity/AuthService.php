@@ -7,6 +7,7 @@ use App\Modules\Admin\InviteService;
 use App\Modules\Reader\ReaderBase;
 use App\Support\ApiError;
 use App\Support\Clock;
+use App\Support\DefaultLanguage;
 use App\Support\Secrets;
 use Illuminate\Database\UniqueConstraintViolationException;
 use Illuminate\Support\Facades\DB;
@@ -22,7 +23,7 @@ class AuthService
     // ------------------------------------------------------------------ H-01
     public function regions(): array
     {
-        $lang = config('qlm.default_language');
+        $lang = DefaultLanguage::code();
         $regions = DB::table('regions')->orderBy('code')->get();
         $languages = DB::table('languages')->where('ui_enabled', true)->get(['code', 'name_native']);
         $theme = DB::table('themes')->where('language_code', $lang)->whereNotNull('approved_at')

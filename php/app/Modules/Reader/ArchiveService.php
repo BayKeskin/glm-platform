@@ -4,6 +4,7 @@ namespace App\Modules\Reader;
 
 use App\Support\ApiError;
 use App\Support\Clock;
+use App\Support\DefaultLanguage;
 use App\Support\Secrets;
 use Illuminate\Support\Facades\DB;
 
@@ -29,7 +30,7 @@ class ArchiveService
         if (! $s) {
             return ['seasons' => $list, 'selected' => null];
         }
-        $theme = DB::table('themes')->where('season_id', $s->id)->where('language_code', config('qlm.default_language', 'tr'))->first(['title', 'body']);
+        $theme = DB::table('themes')->where('season_id', $s->id)->where('language_code', DefaultLanguage::code())->first(['title', 'body']);
         $cats = DB::table('categories')->where('season_id', $s->id)->where('is_open', true)->orderBy('genre_code')->orderBy('level_code')
             ->get(['id', 'genre_code', 'level_code', 'section']);
         $awards = DB::table('reader_awards')->where('season_id', $s->id)

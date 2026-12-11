@@ -358,3 +358,100 @@ button {
   margin: 0;
   color: var(--c-secondary);
 }
+
+/* Görsel dil, 2026-12-10/11 (Hocam; tuval): düğmeler hap, durum etiketleri renkli zeminli hap, bildirimler renkli
+   zeminli ve içinde simgeli kutu: bilgi sarı (i), uyarı ve hata kırmızı (!), başarı yeşil (✓). Renk tek başına anlam
+   taşımaz: kutunun başında ekran okuyucuya türü söylenir (x-notice). */
+.q-primary,
+.q-danger-fill {
+  min-height: 46px;
+  padding: 0 26px;
+  border-radius: var(--l-pill);
+  font-weight: 600;
+}
+.q-danger-fill {
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  background: var(--c-red);
+  color: var(--c-on-icon);
+  border: 0;
+  font-family: var(--font-sans);
+  cursor: pointer;
+}
+.q-danger-fill:hover {
+  filter: brightness(1.08);
+}
+.q-status {
+  display: inline-flex;
+  align-items: center;
+  padding: 3px 10px;
+  border-radius: var(--l-pill);
+  background: var(--c-tint-secondary);
+  letter-spacing: 0.6px;
+  text-transform: none;
+  font-weight: 600;
+  white-space: nowrap;
+}
+.q-status[data-kind="green"] {
+  background: var(--c-tint-green);
+}
+.q-status[data-kind="yellow"] {
+  background: var(--c-tint-yellow);
+}
+.q-status[data-kind="red"] {
+  background: var(--c-tint-red);
+}
+.q-status[data-kind="accent"] {
+  background: var(--c-tint-accent);
+}
+.q-note {
+  display: flex;
+  gap: 12px;
+  align-items: flex-start;
+  margin: 0;
+  padding: 14px var(--s-2);
+  border-radius: var(--l-radius-note);
+  border: var(--l-rule) solid var(--c-info-line);
+  background: var(--c-info-bg);
+  font-family: var(--font-sans);
+  font-size: var(--t-ui-size);
+  line-height: var(--t-ui-line);
+  color: var(--c-ink);
+}
+.q-note::before {
+  content: "i";
+  flex: 0 0 var(--l-status-dot);
+  height: var(--l-status-dot);
+  border-radius: 50%;
+  background: var(--c-info-icon);
+  color: var(--c-on-icon);
+  font-weight: 700;
+  line-height: var(--l-status-dot);
+  text-align: center;
+}
+.q-note[data-kind="warn"] {
+  border-color: var(--c-warn-line);
+  background: var(--c-warn-bg);
+}
+.q-note[data-kind="warn"]::before {
+  content: "!";
+  background: var(--c-warn-icon);
+}
+.q-note[data-kind="ok"] {
+  border-color: var(--c-ok-line);
+  background: var(--c-ok-bg);
+}
+.q-note[data-kind="ok"]::before {
+  content: "\2713";
+  background: var(--c-ok-icon);
+}
+.q-note-body {
+  flex: 1 1 auto;
+  min-width: 0;
+  padding-top: 1px;
+}
+.q-note-title {
+  display: block;
+  font-weight: 600;
+}

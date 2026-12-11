@@ -3,6 +3,7 @@
 namespace App\Modules\Reader;
 
 use App\Support\Clock;
+use App\Support\DefaultLanguage;
 use App\Support\Taxonomy;
 use App\View\Prose;
 use Illuminate\Support\Facades\DB;
@@ -20,7 +21,7 @@ class HomeService
      */
     public function issue(array $q, ?string $viewerId, ?string $lang = null): array
     {
-        $lang ??= config('qlm.default_language');
+        $lang ??= DefaultLanguage::code();
         // Yaşa göre kısıtlı düzey adresle de istenemez (O-03, O-04, O-05 ile aynı kural).
         $this->base->requireLevel($q['level'], $viewerId);
         $genre = Taxonomy::CORNER_GENRE[$q['corner']];

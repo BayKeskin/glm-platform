@@ -380,3 +380,10 @@ Ayrıntılı adımlar `docs/canliya-cikis.md`. Barındırma sağlayıcısı hen�
 ## Boş sayfa (Hocam, 2026-12-11)
 
 - **Yayında eser yokken ana sayfa (O-01) ve köşe sayfası (O-03) aynı boş durumu gösterir** (`<x-empty-state>`): ortada, dört yandan ferah boşlukla 100 px bekleme simgesi (kum saati, çizgi), altında Hocam'ın metni ("Henüz yayınlamaya uygun veya onaylanmış bir eser bulunmamaktadır. Haydi sen de sarıl klavyeye/kaleme. Güzel eserler ortaya çıkmasına destek ol."), varsa yazım dönemi notu ve "İlk yazan sen ol" bağlantısı (S-02). Ana sayfada köşeler bloğu altında kalır. Tasarım sekmesindeki "Simge ve çizim eklenmez" ve türe göre "Henüz onaylanmış hikâye…" metninin yerini alır; hitap "siz olun"dan "sen ol"a döndü.
+
+## Dil ve bölge yönetimi, ortak görsel dil (Hocam, 2026-12-11)
+
+- **K-07 tablo ve pencere:** diller ve bölgeler tabloda listelenir (satırda Düzenle, Sil, Varsayılan yap, Bölgeyi aç). Ekle/düzenle formları listenin üstünde betiksiz pencere olarak açılır (`?dil=yeni|<kod>`, `?bolge=yeni|<KOD>`); tuvalde K-07D ve K-07B. Dil açılış şartları dil penceresine taşındı.
+- **Silme:** "Sil" önce sonucu yazan pencereyi açar (`?sil-dil=`, `?sil-bolge=`, tuvalde K-07S). Kullanım veritabanındaki yabancı anahtarlardan sayılır (kullanıcı, eser, bölge, başka kayıt); kullanımdaki dil ya da bölge, varsayılan dil ve açık bölge silinmez, neden sayılarla söylenir. Silme denetim kaydına yazılır.
+- **Varsayılan dil:** `languages.is_default` (göç 0010); yalnızca arayüzü açık dil seçilir. Kodda `App\Support\DefaultLanguage::code()`; işaretli dil yoksa `config('qlm.default_language')`.
+- **Ortak görsel dil koda geçti:** hap düğmeler, renkli zeminli hap durum etiketleri, `<x-notice kind="info|warn|ok">` (sarı i, kırmızı !, yeşil ✓), alanlar ince kenarlı 10 px köşeli; hatalı alan kırmızı çerçeve ve simgeli kırmızı satır, form üstü hata kırmızı kutu, başarı yeşil kutu. Renkler `tokens.json`'da (açık, koyu, sepya).

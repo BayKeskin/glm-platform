@@ -4,6 +4,7 @@ namespace App\Modules\Works;
 
 use App\Support\ApiError;
 use App\Support\Clock;
+use App\Support\DefaultLanguage;
 use App\Support\DocText;
 use App\Support\Secrets;
 use App\Support\Taxonomy;
@@ -53,7 +54,7 @@ class StudioService
             $firstVisit = true;
             $crafts = $this->crafts($accountId);
         }
-        $lang = config('qlm.default_language');
+        $lang = DefaultLanguage::code();
         $ranks = $crafts->map(fn ($c) => ['craft' => $c->code,
             'title' => (json_decode($c->rank_titles_i18n, true)[$lang][$c->rank] ?? '')])->all();
 
@@ -169,7 +170,7 @@ class StudioService
     {
         $acc = DB::table('accounts')->where('id', $accountId)->first(['region_code', 'ui_language']);
         $rows = DB::table('legal_documents')->whereIn('kind', ['content_license', 'contest_rules'])
-            ->whereIn('language_code', [$acc->ui_language, config('qlm.default_language')])
+            ->whereIn('language_code', [$acc->ui_language, DefaultLanguage::code()])
             ->where(fn ($q) => $q->whereNull('region_code')->orWhere('region_code', $acc->region_code))
             ->where('effective_from', '<=', Clock::db())->orderByDesc('effective_from')
             ->get(['id', 'kind', 'language_code', 'region_code']);

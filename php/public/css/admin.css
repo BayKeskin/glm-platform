@@ -82,3 +82,43 @@
   align-items: center;
   gap: var(--s-2);
 }
+
+/* K-07 dil ve bölge yönetimi (tuval K-07, K-07D, K-07B, K-07S): tablo, satır sonunda eylemler; pencere formları. */
+.ad-k07 {
+  display: flex;
+  flex-direction: column;
+  gap: var(--s-2);
+}
+.ad-scroll {
+  overflow-x: auto;
+}
+.ad-k07-table {
+  min-width: calc(var(--l-reading-column) - var(--s-4));
+}
+.ad-k07-table td {
+  vertical-align: middle;
+}
+.ad-k07-acts {
+  white-space: nowrap;
+}
+.ad-k07-acts > * + * {
+  margin-inline-start: var(--s-2);
+}
+.ad-k07-checks {
+  border-top: var(--l-rule) solid var(--c-ink);
+}
+.ad-k07-check {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  gap: var(--s-1) var(--s-2);
+  min-height: var(--l-touch);
+  padding-block: var(--s-1);
+  border-bottom: var(--l-rule) solid var(--c-line);
+}
+.ad-k07-check > .s-text {
+  flex: 1 1 auto;
+}
+.ad-k07-modal .f-row > .f-field {
+  flex: 1 1 calc(var(--s-6) + var(--s-5));
+}

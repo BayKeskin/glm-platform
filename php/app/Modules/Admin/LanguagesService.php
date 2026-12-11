@@ -6,7 +6,9 @@ use App\Modules\Reader\ReaderBase;
 use App\Modules\Works\StudioService;
 use App\Support\ApiError;
 use App\Support\Clock;
+use App\Support\DefaultLanguage;
 use DateTimeZone;
+use Illuminate\Database\QueryException;
 use Illuminate\Support\Facades\DB;
 
 /**
@@ -14,6 +16,10 @@ use Illuminate\Support\Facades\DB;
  * aydınlatma metni o dilde yürürlükte. İçerik dili: arayüzde açık, en az iki editör, onaylı rehber, ön tarama
  * sınaması, hukuki metinler ve arama yapılandırması. Bölge: hukuk incelemesi tarihi girilmeden açılmaz; açık bölgenin
  * yaş eşikleri bu ekrandan değiştirilmez. Her yazma denetim kaydına düşer.
+ *
+ * 2026-12-11 (Hocam): varsayılan dil seçilir (yalnızca arayüzü açık diller); dil ve bölge silinebilir, ama kullanımdaki
+ * kayıt silinmez: veritabanındaki yabancı anahtarlar sayılır (kullanıcı, eser, bölge, diğer) ve neye bağlı olduğu söylenir.
+ * Varsayılan dil ve açık bölge silinmez.
  */
 class LanguagesService
 {
@@ -46,24 +52,63 @@ class LanguagesService
         ];
     }
 
+    /** @var array<string, list<array{0: string, 1: string}>> Tabloya bağlanan yabancı anahtarlar (tablo, sütun). */
+    private static array $refs = [];
+
+    /** @return list<array{0: string, 1: string}> */
+    private static function references(string $table): array
+    {
+        return self::$refs[$table] ??= DB::table('information_schema.KEY_COLUMN_USAGE')
+            ->whereRaw('TABLE_SCHEMA = DATABASE()')->where('REFERENCED_TABLE_NAME', $table)
+            ->orderBy('TABLE_NAME')->get(['TABLE_NAME as t', 'COLUMN_NAME as c'])
+            ->map(fn ($r) => [(string) $r->t, (string) $r->c])->all();
+    }
+
+    /**
+     * Dili ya da bölgeyi kullanan kayıtlar: users (hesaplar), works (eserler), regions (bölgeler), other (geri kalan).
+     *
+     * @return array{users: int, works: int, regions: int, other: int, total: int}
+     */
+    public static function usage(string $table, string $code): array
+    {
+        $u = ['users' => 0, 'works' => 0, 'regions' => 0, 'other' => 0];
+        foreach (self::references($table) as [$t, $c]) {
+            $n = DB::table($t)->where($c, $code)->count();
+            $k = match ($t) {
+                'accounts' => 'users',
+                'works' => 'works',
+                'regions' => 'regions',
+                default => 'other',
+            };
+            $u[$k] += $n;
+        }
+
+        return [...$u, 'total' => array_sum($u)];
+    }
+
     public function page(string $me): array
     {
         $this->coord($me);
+        $default = DefaultLanguage::code();
         $languages = [];
         foreach (DB::table('languages')->orderBy('code')->get() as $l) {
             $c = $this->checks($l);
             $languages[] = ['code' => $l->code, 'name' => $l->name_native, 'direction' => $l->direction, 'uiEnabled' => (bool) $l->ui_enabled,
                 'contentEnabled' => (bool) $l->content_enabled, 'searchConfig' => $l->search_config, 'wordCountMode' => $l->word_count_mode,
-                'uiChecks' => $c['ui'], 'contentChecks' => $c['content'],
+                'uiChecks' => $c['ui'], 'contentChecks' => $c['content'], 'isDefault' => $l->code === $default,
+                'usage' => self::usage('languages', $l->code),
                 'lowEditors' => $l->content_enabled && $c['editors'] < StudioService::MIN_LANGUAGE_EDITORS];
         }
+        $names = array_column($languages, 'name', 'code');
 
-        return ['languages' => $languages, 'regions' => DB::table('regions')->orderBy('code')->get()->map(fn ($r) => ['code' => $r->code,
+        return ['languages' => $languages, 'defaultLanguage' => $default, 'regions' => DB::table('regions')->orderBy('code')->get()->map(fn ($r) => ['code' => $r->code,
             'name' => ReaderBase::i18n($r->name_i18n), 'timezone' => $r->default_timezone, 'defaultLanguage' => $r->default_language,
+            'defaultLanguageName' => $names[$r->default_language] ?? $r->default_language,
             'minAccountAge' => (int) $r->min_account_age, 'guardianUntilAge' => (int) $r->guardian_until_age,
             'penNameRequiredUntilAge' => (int) $r->pen_name_required_until_age, 'fullVoteMinAge' => (int) $r->full_vote_min_age,
             'channels' => json_decode((string) $r->verification_channels, true) ?: [], 'dataResidency' => $r->data_residency,
-            'legalReviewedAt' => Clock::parse($r->legal_reviewed_at), 'isOpen' => (bool) $r->is_open])->all()];
+            'legalReviewedAt' => Clock::parse($r->legal_reviewed_at), 'isOpen' => (bool) $r->is_open,
+            'usage' => self::usage('regions', $r->code)])->all()];
     }
 
     /** Gövde: code, name, direction, searchConfig, wordCountMode. */
@@ -77,14 +122,108 @@ class LanguagesService
         $v = ['name_native' => Check::text($b['name'] ?? null, 'name', 2, 60), 'direction' => Check::enum($b['direction'] ?? null, 'direction', ['ltr', 'rtl']),
             'search_config' => Check::optText($b['searchConfig'] ?? null, 'searchConfig', 60),
             'word_count_mode' => Check::enum($b['wordCountMode'] ?? null, 'wordCountMode', ['space', 'segmenter'])];
-        DB::transaction(function () use ($me, $role, $code, $v) {
+        DB::transaction(function () use ($me, $role, $code, $v, $b) {
             $old = DB::table('languages')->where('code', $code)->lockForUpdate()->first();
             if ($old?->content_enabled && $old->direction !== $v['direction']) {
                 throw ApiError::make(409, 'language_open', t('api.languages.directionLocked'));
             }
             DB::table('languages')->upsert([['code' => $code, ...$v]], ['code'], array_keys($v));
             AdminBase::audit($me, $role, 'language.save', 'language', null, ['old' => $old ? (array) $old : null, 'new' => ['code' => $code, ...$v], 'reason' => $code]);
+            if (Check::bool($b['isDefault'] ?? null) && $code !== DefaultLanguage::code()) {
+                $this->makeDefault($me, $role, $code, 'isDefault');
+            }
         });
+    }
+
+    /** Varsayılan dil: yalnızca arayüzü açık dil. Eski varsayılanın işareti kalkar; denetim kaydına yazılır. */
+    public function setDefault(string $me, string $code): void
+    {
+        $role = $this->coord($me);
+        DB::transaction(fn () => $this->makeDefault($me, $role, $code));
+    }
+
+    private function makeDefault(string $me, string $role, string $code, string $field = 'page'): void
+    {
+        $l = DB::table('languages')->where('code', $code)->lockForUpdate()->first() ?? throw ApiError::notFound();
+        if (! $l->ui_enabled) {
+            throw ApiError::make(409, 'default_ui_closed', t('api.languages.defaultUiClosed', ['name' => $l->name_native]),
+                $field === 'page' ? [] : [$field => t('api.languages.defaultUiClosedField')]);
+        }
+        $old = DefaultLanguage::code();
+        DB::table('languages')->where('is_default', true)->update(['is_default' => false]);
+        DB::table('languages')->where('code', $code)->update(['is_default' => true]);
+        DefaultLanguage::forget();
+        AdminBase::audit($me, $role, 'language.default', 'language', null, ['old' => ['code' => $old], 'new' => ['code' => $code], 'reason' => $code]);
+    }
+
+    /** Kullanılmayan dil silinir. Varsayılan dil ve herhangi bir kayda bağlı dil silinmez; neye bağlı olduğu söylenir. */
+    public function deleteLanguage(string $me, string $code): string
+    {
+        $role = $this->coord($me);
+
+        return DB::transaction(function () use ($me, $role, $code) {
+            $l = DB::table('languages')->where('code', $code)->lockForUpdate()->first() ?? throw ApiError::notFound();
+            if ($l->code === DefaultLanguage::code()) {
+                throw ApiError::make(409, 'language_default', t('api.languages.deleteDefault', ['name' => $l->name_native]));
+            }
+            $u = self::usage('languages', $l->code);
+            if ($u['total'] > 0) {
+                throw ApiError::make(409, 'language_in_use', t('api.languages.deleteInUse', ['name' => $l->name_native, 'uses' => self::usageText($u)]));
+            }
+            self::deleteRow('languages', $l->code, $l->name_native);
+            AdminBase::audit($me, $role, 'language.delete', 'language', null, ['old' => (array) $l, 'reason' => $l->code]);
+
+            return (string) $l->name_native;
+        });
+    }
+
+    /** Kullanılmayan kapalı bölge silinir. Açık bölge ve hesap, kurum, program ya da yasal metne bağlı bölge silinmez. */
+    public function deleteRegion(string $me, string $code): string
+    {
+        $role = $this->coord($me);
+
+        return DB::transaction(function () use ($me, $role, $code) {
+            $r = DB::table('regions')->where('code', $code)->lockForUpdate()->first() ?? throw ApiError::notFound();
+            $name = ReaderBase::i18n($r->name_i18n);
+            if ($r->is_open) {
+                throw ApiError::make(409, 'region_open', t('api.languages.deleteOpenRegion', ['name' => $name]));
+            }
+            $u = self::usage('regions', $r->code);
+            if ($u['total'] > 0) {
+                throw ApiError::make(409, 'region_in_use', t('api.languages.deleteInUse', ['name' => $name, 'uses' => self::usageText($u)]));
+            }
+            self::deleteRow('regions', $r->code, $name);
+            AdminBase::audit($me, $role, 'region.delete', 'region', null, ['old' => (array) $r, 'reason' => $r->code]);
+
+            return $name;
+        });
+    }
+
+    /** Sayım ile silme arasında başka bir kayıt bağlanırsa yabancı anahtar silmeyi durdurur; aynı açıklama döner. */
+    private static function deleteRow(string $table, string $code, string $name): void
+    {
+        try {
+            DB::table($table)->where('code', $code)->delete();
+        } catch (QueryException) {
+            throw ApiError::make(409, 'in_use', t('api.languages.deleteInUse', ['name' => $name, 'uses' => self::usageText(self::usage($table, $code))]));
+        }
+    }
+
+    /** "214 kullanıcı, 38 eser ve 2 başka kayıt" biçiminde kullanım cümlesi. */
+    public static function usageText(array $u): string
+    {
+        $parts = [];
+        foreach (['users', 'works', 'regions', 'other'] as $k) {
+            if (($u[$k] ?? 0) > 0) {
+                $parts[] = t('faz2.languages.use_'.$k, ['n' => $u[$k]]);
+            }
+        }
+        if (! $parts) {
+            return t('faz2.languages.unused');
+        }
+        $last = array_pop($parts);
+
+        return $parts ? implode(', ', $parts).' '.t('faz2.languages.and').' '.$last : $last;
     }
 
     private function language(string $code): object

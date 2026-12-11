@@ -216,3 +216,122 @@
   overflow-wrap: anywhere;
   user-select: all;
 }
+
+/* Görsel dil, 2026-12-10/11 (Hocam; tuval "Uyarilar" ve K-07): alan ayrı tonda, ince kenarlı, 10 px köşe; etiket
+   cümle düzeninde. Eksik ya da yanlış alan kırmızı çerçeve ve altında simgeli kırmızı satır; formun üstünde kırmızı
+   özet kutusu; başarı yeşil kutu. Yukarıdaki eski alt çizgili biçimin yerini alır. */
+.f-label {
+  font-size: var(--t-ui-size);
+  line-height: var(--t-ui-line);
+  letter-spacing: 0;
+  text-transform: none;
+  font-weight: 600;
+  color: var(--c-ink);
+}
+.f-input,
+.f-area {
+  padding: 0 var(--s-2);
+  border: var(--l-rule) solid var(--c-field-line);
+  border-radius: var(--l-radius-field);
+  font-family: var(--font-sans);
+  font-size: var(--t-ui-size);
+  transition: border-color var(--m-fast), background-color var(--m-fast);
+}
+.f-area {
+  padding: var(--s-1) var(--s-2);
+  font-family: var(--font-serif);
+  font-size: var(--t-reading-size);
+}
+.f-input:hover,
+.f-area:hover {
+  border-color: var(--c-line-strong);
+}
+.f-input:focus,
+.f-area:focus {
+  border-color: var(--c-accent);
+  background: var(--c-dialog);
+}
+.f-input:disabled,
+.f-area:disabled {
+  border-style: dashed;
+}
+.f-input[aria-invalid="true"],
+.f-area[aria-invalid="true"] {
+  border: 1.5px solid var(--c-warn-icon);
+  background: var(--c-warn-bg);
+}
+.f-error,
+.f-alert,
+.f-notice,
+.q-note {
+  display: flex;
+  gap: var(--s-1);
+  align-items: flex-start;
+  font-family: var(--font-sans);
+  font-style: normal;
+  color: var(--c-ink);
+}
+.f-error {
+  padding: 6px 10px;
+  border-radius: var(--l-radius-field);
+  background: var(--c-warn-bg);
+  color: var(--c-warn-text);
+  font-size: var(--t-ui-size);
+  line-height: var(--t-ui-line);
+  font-weight: 500;
+}
+.f-error::before {
+  content: "!";
+  flex: 0 0 var(--l-field-error-dot);
+  height: var(--l-field-error-dot);
+  margin-top: 2px;
+  border-radius: 50%;
+  background: var(--c-warn-icon);
+  color: var(--c-on-icon);
+  font-size: var(--t-label-size);
+  line-height: var(--l-field-error-dot);
+  font-weight: 700;
+  text-align: center;
+}
+.f-alert,
+.f-notice {
+  padding: 14px var(--s-2);
+  border-radius: var(--l-radius-note);
+  font-size: var(--t-ui-size);
+  line-height: var(--t-ui-line);
+}
+.f-alert {
+  background: var(--c-warn-bg);
+  border: var(--l-rule) solid var(--c-warn-line);
+}
+.f-notice {
+  background: var(--c-ok-bg);
+  border: var(--l-rule) solid var(--c-ok-line);
+}
+.f-alert::before,
+.f-notice::before {
+  flex: 0 0 var(--l-status-dot);
+  height: var(--l-status-dot);
+  border-radius: 50%;
+  color: var(--c-on-icon);
+  font-size: var(--t-ui-size);
+  line-height: var(--l-status-dot);
+  font-weight: 700;
+  text-align: center;
+}
+.f-alert::before {
+  content: "!";
+  background: var(--c-warn-icon);
+}
+.f-notice::before {
+  content: "\2713";
+  background: var(--c-ok-icon);
+}
+.f-check input {
+  accent-color: var(--c-accent);
+}
+.f-check {
+  font-family: var(--font-sans);
+  font-size: var(--t-ui-size);
+  line-height: var(--t-ui-line);
+}

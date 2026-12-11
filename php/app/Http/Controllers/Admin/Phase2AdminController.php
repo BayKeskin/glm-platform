@@ -27,40 +27,79 @@ class Phase2AdminController extends AdminController
     }
 
     // ------------------------------------------------------------------ K-07
+    /**
+     * Liste ve üstünde açılan pencereler (Hocam, 2026-12-11): ?dil=yeni|<kod> dil formu, ?bolge=yeni|<KOD> bölge formu,
+     * ?sil-dil=<kod> ve ?sil-bolge=<KOD> silme onayı. Pencere betiksiz çalışır; "Vazgeç" listeye döner.
+     */
     public function languagesPage(Request $r)
     {
         $d = $this->langs()->page($this->staff($r, 'coordinator'));
-        // ?bolge=TR: kapalı bölgenin kayıtlı kuralları forma dolar; hukuk tarihi girilirken yaş kuralları varsayılana dönmesin.
-        $code = strtoupper(mb_substr((string) $r->query('bolge', ''), 0, 2));
-        $edit = collect($d['regions'])->first(fn ($x) => $x['code'] === $code && ! $x['isOpen']);
+        $q = fn (string $k, int $len) => mb_substr(trim((string) $r->query($k, '')), 0, $len);
+        $lang = fn (string $c) => collect($d['languages'])->first(fn ($x) => $x['code'] === $c);
+        $region = fn (string $c) => collect($d['regions'])->first(fn ($x) => $x['code'] === strtoupper($c));
+        $modal = null;
+        if (($c = $q('dil', 20)) !== '') {
+            $item = $c === 'yeni' ? null : ($lang($c) ?? abort(404));
+            $modal = ['kind' => 'language', 'item' => $item];
+        } elseif (($c = $q('bolge', 4)) !== '') {
+            // Açık bölgenin kuralları bu ekrandan değiştirilmez; pencere yalnız kapalı bölge için açılır.
+            $item = $c === 'yeni' ? null : $region($c);
+            if ($c !== 'yeni' && (! $item || $item['isOpen'])) {
+                abort(404);
+            }
+            $modal = ['kind' => 'region', 'item' => $item];
+        } elseif (($c = $q('sil-dil', 20)) !== '') {
+            $modal = ['kind' => 'deleteLanguage', 'item' => $lang($c) ?? abort(404)];
+        } elseif (($c = $q('sil-bolge', 4)) !== '') {
+            $modal = ['kind' => 'deleteRegion', 'item' => $region($c) ?? abort(404)];
+        }
 
-        return $this->page($r, 'admin.languages', ['d' => $d, 'edit' => $edit, 'saved' => $r->query('kayit')]);
+        return $this->page($r, 'admin.languages', ['d' => $d, 'modal' => $modal,
+            'timezones' => \DateTimeZone::listIdentifiers()]);
     }
 
-    private function backToLanguages()
+    private function backToLanguages(?string $notice = null, array $query = [])
     {
-        return redirect(href('K-07', [], ['kayit' => 1]));
+        return redirect(href('K-07', [], $query))->with('k07_notice', $notice);
     }
 
     public function languageSave(Request $r)
     {
-        $this->langs()->saveLanguage($this->staff($r, 'coordinator'), $r->only(['code', 'name', 'direction', 'searchConfig', 'wordCountMode']));
+        $b = $r->only(['code', 'name', 'direction', 'searchConfig', 'wordCountMode', 'isDefault']);
+        $this->langs()->saveLanguage($this->staff($r, 'coordinator'), $b);
 
-        return $this->backToLanguages();
+        return $this->backToLanguages(t('faz2.languages.savedLanguage', ['name' => trim((string) ($b['name'] ?? ''))]));
+    }
+
+    public function languageDefault(Request $r)
+    {
+        $code = (string) $r->input('code');
+        $this->langs()->setDefault($this->staff($r, 'coordinator'), $code);
+
+        return $this->backToLanguages(t('faz2.languages.savedDefault'));
+    }
+
+    public function languageDelete(Request $r)
+    {
+        $name = $this->langs()->deleteLanguage($this->staff($r, 'coordinator'), (string) $r->input('code'));
+
+        return $this->backToLanguages(t('faz2.languages.deletedLanguage', ['name' => $name]));
     }
 
     public function languageCheck(Request $r)
     {
-        $this->langs()->check($this->staff($r, 'coordinator'), (string) $r->input('code'), ['check' => $r->input('check'), 'note' => $r->input('note')]);
+        $code = (string) $r->input('code');
+        $this->langs()->check($this->staff($r, 'coordinator'), $code, ['check' => $r->input('check'), 'note' => $r->input('note')]);
 
-        return $this->backToLanguages();
+        return $this->backToLanguages(t('faz2.languages.savedCheck'), ['dil' => $code]);
     }
 
     public function languageOpen(Request $r)
     {
-        $this->langs()->open($this->staff($r, 'coordinator'), (string) $r->input('code'), (string) $r->input('target'));
+        $code = (string) $r->input('code');
+        $this->langs()->open($this->staff($r, 'coordinator'), $code, (string) $r->input('target'));
 
-        return $this->backToLanguages();
+        return $this->backToLanguages(t('faz2.languages.opened'));
     }
 
     public function regionSave(Request $r)
@@ -68,14 +107,21 @@ class Phase2AdminController extends AdminController
         $this->langs()->saveRegion($this->staff($r, 'coordinator'), [...$r->only(['code', 'name', 'timezone', 'defaultLanguage', 'minAccountAge',
             'guardianUntilAge', 'penNameRequiredUntilAge', 'fullVoteMinAge', 'dataResidency', 'legalReviewedAt']), 'channels' => (array) $r->input('channels', [])]);
 
-        return $this->backToLanguages();
+        return $this->backToLanguages(t('faz2.languages.savedRegion', ['name' => trim((string) $r->input('name'))]));
     }
 
     public function regionOpen(Request $r)
     {
         $this->langs()->openRegion($this->staff($r, 'coordinator'), (string) $r->input('code'));
 
-        return $this->backToLanguages();
+        return $this->backToLanguages(t('faz2.languages.regionOpened'));
+    }
+
+    public function regionDelete(Request $r)
+    {
+        $name = $this->langs()->deleteRegion($this->staff($r, 'coordinator'), (string) $r->input('code'));
+
+        return $this->backToLanguages(t('faz2.languages.deletedRegion', ['name' => $name]));
     }
 
     // ------------------------------------------------------------------ K-16

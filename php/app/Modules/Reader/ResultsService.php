@@ -4,6 +4,7 @@ namespace App\Modules\Reader;
 
 use App\Modules\Admin\AdminRules;
 use App\Support\Clock;
+use App\Support\DefaultLanguage;
 use Illuminate\Support\Facades\DB;
 
 /**
@@ -20,7 +21,7 @@ class ResultsService
     public function page(?int $year, ?string $categoryId): array
     {
         $seasons = DB::table('seasons as s')->join('programs as p', 'p.id', '=', 's.program_id')
-            ->leftJoin('themes as t', fn ($j) => $j->on('t.season_id', '=', 's.id')->where('t.language_code', config('qlm.default_language', 'tr')))
+            ->leftJoin('themes as t', fn ($j) => $j->on('t.season_id', '=', 's.id')->where('t.language_code', DefaultLanguage::code()))
             ->where('p.slug', config('qlm.default_program'))->whereIn('s.status', ['judging', 'results', 'archived'])->orderByDesc('s.season_year')
             ->get(['s.id', 's.season_year', 's.status', 's.appeal_days', 's.rules', 't.title']);
         $list = $seasons->map(fn ($s) => ['year' => (int) $s->season_year, 'theme' => $s->title])->all();

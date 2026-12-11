@@ -10,6 +10,7 @@ use App\Modules\Notify\NotifyService;
 use App\Modules\Reader\ReaderBase;
 use App\Support\ApiError;
 use App\Support\Clock;
+use App\Support\DefaultLanguage;
 use App\Support\DocText;
 use App\Support\FieldCrypto;
 use App\Support\Secrets;
@@ -171,7 +172,7 @@ class LittlePensService
             $workId = Secrets::uuid();
             DB::table('works')->insert(['id' => $workId, 'author_account_id' => $me, 'submitted_by_account_id' => $me,
                 'institution_id' => $teacher?->institution_id, 'season_id' => null, 'category_id' => null, 'genre_code' => $genre,
-                'level_code' => 'primary', 'section' => 'little_pens', 'language_code' => config('qlm.default_language', 'tr'), 'is_serial' => false,
+                'level_code' => 'primary', 'section' => 'little_pens', 'language_code' => DefaultLanguage::code(), 'is_serial' => false,
                 'title' => $title, 'is_noncompeting' => true, 'listed' => false]);
             $partId = Secrets::uuid();
             DB::table('work_parts')->insert(['id' => $partId, 'work_id' => $workId, 'part_no' => 1, 'is_final' => true,
@@ -214,7 +215,7 @@ class LittlePensService
         $rules = $this->base->currentSeason()['rules'] ?? [];
         $at = Clock::now();
         DB::table('submissions')->insert(['id' => Secrets::uuid(), 'part_id' => $partId, 'revision_id' => $rev, 'kind' => $kind,
-            'language_code' => config('qlm.default_language', 'tr'), 'required_specialty' => 'pedagogy', 'submitted_at' => Clock::db($at),
+            'language_code' => DefaultLanguage::code(), 'required_specialty' => 'pedagogy', 'submitted_at' => Clock::db($at),
             'target_at' => Clock::db($at->modify('+'.(int) ($rules['reviewTargetHours'] ?? 6).' hours')),
             'due_at' => Clock::db($at->modify('+'.(int) ($rules['reviewDueHours'] ?? 24).' hours'))]);
         DB::table('work_parts')->where('id', $partId)->update(['status' => 'submitted', 'first_submitted_at' => Clock::db($at), 'draft_body' => null]);

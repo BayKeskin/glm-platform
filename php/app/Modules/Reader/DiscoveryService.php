@@ -3,6 +3,7 @@
 namespace App\Modules\Reader;
 
 use App\Support\Clock;
+use App\Support\DefaultLanguage;
 use App\Support\Taxonomy;
 use Illuminate\Support\Facades\DB;
 
@@ -13,7 +14,7 @@ class DiscoveryService
 
     public function theme(?string $lang = null): array
     {
-        $lang ??= config('qlm.default_language');
+        $lang ??= DefaultLanguage::code();
         $season = $this->base->season();
         $empty = ['seasonYear' => $season ? (int) $season->season_year : 0, 'seasonName' => '', 'title' => '', 'body' => '',
             'language' => $lang, 'isFallbackLanguage' => false, 'resources' => [], 'calendar' => array_fill_keys(

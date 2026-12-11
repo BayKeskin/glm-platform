@@ -3,6 +3,7 @@
 namespace Tests\Feature\Phase2;
 
 use App\Support\Clock;
+use App\Support\DefaultLanguage;
 use App\Support\Secrets;
 use Illuminate\Support\Facades\DB;
 use Tests\TestCase;
@@ -138,7 +139,7 @@ class Phase2ScreensTest extends TestCase
     {
         $this->as('serpil')->post(href('K-07').'/bolge', ['code' => 'ZX', 'name' => 'Form Bölgesi', 'timezone' => 'Europe/Berlin', 'defaultLanguage' => 'tr',
             'minAccountAge' => '13', 'guardianUntilAge' => '16', 'penNameRequiredUntilAge' => '16', 'fullVoteMinAge' => '16', 'channels' => ['email'],
-            'dataResidency' => 'eu'])->assertRedirect(href('K-07', [], ['kayit' => 1]));
+            'dataResidency' => 'eu'])->assertRedirect(href('K-07'));
         $this->assertFalse((bool) DB::table('regions')->where('code', 'ZX')->value('is_open'));
         DB::table('regions')->where('code', 'ZX')->update(['legal_reviewed_at' => Clock::db()]);
         $this->fresh()->as('ahmet')->post(href('K-07').'/bolge-ac', ['code' => 'ZX'])->assertRedirect();
@@ -156,5 +157,59 @@ class Phase2ScreensTest extends TestCase
         $this->get(href('K-07', [], ['bolge' => 'ZY']))->assertOk()
             ->assertSee('value="Dolu Bölge"', false)->assertSee('name="minAccountAge" class="f-input" value="10"', false)
             ->assertSee('name="penNameRequiredUntilAge" class="f-input" value="14"', false);
+    }
+
+    public function test_dil_ve_bolge_tabloda_listelenir_formlar_pencerede_acilir(): void
+    {
+        $this->as('serpil')->get(href('K-07'))->assertOk()
+            ->assertSee('<table', false)->assertSee(href('K-07', [], ['dil' => 'en']), false)->assertSee(href('K-07', [], ['sil-dil' => 'ar']), false)
+            ->assertSee(t('faz2.languages.isDefault'))->assertDontSee('aria-modal', false);
+        $this->get(href('K-07', [], ['dil' => 'yeni']))->assertOk()->assertSee('aria-modal="true"', false)->assertSee(t('faz2.languages.newLanguage'));
+        $this->get(href('K-07', [], ['dil' => 'en']))->assertOk()->assertSee(t('faz2.languages.editLanguage', ['name' => 'English']))
+            ->assertSee('name="code" value="en"', false);
+        $this->get(href('K-07', [], ['bolge' => 'yeni']))->assertOk()->assertSee('<option value="Europe/Berlin"', false);
+        $this->get(href('K-07', [], ['dil' => 'yok']))->assertNotFound();
+    }
+
+    public function test_varsayilan_dil_yalniz_arayuzu_acik_dilden_secilir(): void
+    {
+        $this->as('serpil')->post(href('K-07').'/varsayilan', ['code' => 'ar'])->assertRedirect();
+        $this->assertSame('tr', DefaultLanguage::code());
+        DB::table('languages')->where('code', 'en')->update(['ui_enabled' => true]);
+        $this->fresh()->as('serpil')->post(href('K-07').'/varsayilan', ['code' => 'en'])->assertRedirect(href('K-07'));
+        $this->assertSame(['en'], DB::table('languages')->where('is_default', true)->pluck('code')->all());
+        DefaultLanguage::forget();
+        $this->assertSame('en', DefaultLanguage::code());
+        $this->assertSame(1, DB::table('audit_log')->where('action', 'language.default')->count());
+    }
+
+    public function test_kullanimdaki_dil_ve_bolge_silinmez_bos_olan_silinir(): void
+    {
+        $this->as('serpil')->get(href('K-07', [], ['sil-dil' => 'tr']))->assertOk()
+            ->assertSee(t('faz2.languages.cannotDeleteTitle', ['name' => 'Türkçe']))->assertDontSee('/dil-sil', false);
+        $this->post(href('K-07').'/dil-sil', ['code' => 'tr'])->assertRedirect();
+        $this->assertTrue(DB::table('languages')->where('code', 'tr')->exists());
+
+        DB::table('languages')->insert(['code' => 'xq', 'name_native' => 'Deneme Dili', 'direction' => 'ltr']);
+        DB::table('regions')->insert(['code' => 'ZQ', 'name_i18n' => '{"tr":"Deneme Bölgesi"}', 'default_timezone' => 'Europe/Berlin',
+            'default_language' => 'xq', 'min_account_age' => 13, 'guardian_until_age' => 16, 'pen_name_required_until_age' => 16,
+            'full_vote_min_age' => 16, 'verification_channels' => '["email"]', 'data_residency' => 'eu', 'is_open' => false]);
+        $this->fresh()->as('serpil')->get(href('K-07', [], ['sil-dil' => 'xq']))->assertOk()
+            ->assertSee(t('faz2.languages.inUseLanguage', ['name' => 'Deneme Dili', 'uses' => t('faz2.languages.use_regions', ['n' => 1])]));
+        $this->post(href('K-07').'/dil-sil', ['code' => 'xq'])->assertRedirect();
+        $this->assertTrue(DB::table('languages')->where('code', 'xq')->exists());
+
+        $this->fresh()->as('serpil')->get(href('K-07', [], ['sil-bolge' => 'ZQ']))->assertOk()->assertSee('/bolge-sil', false);
+        $this->post(href('K-07').'/bolge-sil', ['code' => 'ZQ'])->assertRedirect(href('K-07'));
+        $this->fresh()->as('serpil')->post(href('K-07').'/dil-sil', ['code' => 'xq'])->assertRedirect(href('K-07'));
+        $this->assertFalse(DB::table('regions')->where('code', 'ZQ')->exists());
+        $this->assertFalse(DB::table('languages')->where('code', 'xq')->exists());
+        $this->assertSame(2, DB::table('audit_log')->whereIn('action', ['language.delete', 'region.delete'])->count());
+
+        $open = DB::table('regions')->where('is_open', true)->value('code');
+        $this->fresh()->as('serpil')->post(href('K-07').'/bolge-sil', ['code' => $open])->assertRedirect();
+        $this->assertTrue(DB::table('regions')->where('code', $open)->exists());
+        $this->fresh()->as('ahmet')->post(href('K-07').'/dil-sil', ['code' => 'ar'])->assertRedirect();
+        $this->assertTrue(DB::table('languages')->where('code', 'ar')->exists());
     }
 }

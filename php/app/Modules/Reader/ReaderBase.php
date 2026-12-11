@@ -4,6 +4,7 @@ namespace App\Modules\Reader;
 
 use App\Support\ApiError;
 use App\Support\Clock;
+use App\Support\DefaultLanguage;
 use App\Support\Secrets;
 use App\Support\Taxonomy;
 use DateTimeZone;
@@ -30,9 +31,9 @@ class ReaderBase
     public static function i18n(mixed $v, ?string $lang = null): string
     {
         $m = is_string($v) ? (json_decode($v, true) ?: []) : (array) ($v ?? []);
-        $lang ??= config('qlm.default_language');
+        $lang ??= DefaultLanguage::code();
 
-        return (string) ($m[$lang] ?? $m[config('qlm.default_language')] ?? (array_values($m)[0] ?? ''));
+        return (string) ($m[$lang] ?? $m[DefaultLanguage::code()] ?? (array_values($m)[0] ?? ''));
     }
 
     /** Programın saat dilimine göre gün (YYYY-MM-DD). */
