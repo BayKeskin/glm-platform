@@ -17,7 +17,7 @@
 </x-form>
 <section class="r-section">
   <h2 class="r-small">{{ t('account.welcome.closedTitle') }}</h2>
-  <p class="r-small">{{ t('account.welcome.closedBody') }}</p>
+  <p class="r-small">{{ $openNames !== '' ? t('account.welcome.closedBody', ['open' => $openNames]) : t('account.welcome.closedBodyNone') }}</p>
   <x-form :action="href('H-01').'/bekleme-listesi'" name="waitlist">
     <x-field name="email" type="email" :label="t('account.welcome.email')" autocomplete="email" />
     <x-slot:secondary><x-text-link submit>{{ t('account.welcome.notify') }}</x-text-link></x-slot:secondary>

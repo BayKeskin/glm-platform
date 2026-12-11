@@ -53,25 +53,29 @@
         @if (! $r['isOpen'] && $r['legalReviewedAt'])
           <x-post-link :action="$base.'/bolge-ac'" :fields="['code' => $r['code']]">{{ t($p.'openRegion') }}</x-post-link>
         @endif
+        @if (! $r['isOpen'])
+          <x-text-link :href="href('K-07', [], ['bolge' => $r['code']]).'#f-region-code'">{{ t($p.'editRegion') }}</x-text-link>
+        @endif
       </li>
     @endforeach
   </ul>
   <h3 class="s-heading">{{ t($p.'addRegion') }}</h3>
+  @php($e = $edit)
   <x-form :action="$base.'/bolge'" name="region" :submit="t($p.'saveRegion')" submit-as-link>
-    <x-field name="code" :label="t($p.'regionCode').' *'" maxlength="2"/>
-    <x-field name="name" :label="t($p.'name').' *'" maxlength="80"/>
-    <x-field name="timezone" :label="t($p.'timezone').' *'" value="Europe/Istanbul" maxlength="60"/>
-    <x-field name="defaultLanguage" :label="t($p.'defaultLanguage')" value="tr" maxlength="10"/>
-    <x-field name="minAccountAge" type="number" :label="t($p.'minAccountAge').' *'" value="13" min="6" max="21"/>
-    <x-field name="guardianUntilAge" type="number" :label="t($p.'guardianUntilAge').' *'" value="18" min="6" max="21"/>
-    <x-field name="penNameRequiredUntilAge" type="number" :label="t($p.'penNameUntil').' *'" value="18" min="6" max="21"/>
-    <x-field name="fullVoteMinAge" type="number" :label="t($p.'fullVoteAge').' *'" value="16" min="6" max="21"/>
+    <x-field name="code" id="f-region-code" :label="t($p.'regionCode').' *'" maxlength="2" :value="$e['code'] ?? null"/>
+    <x-field name="name" :label="t($p.'name').' *'" maxlength="80" :value="$e['name'] ?? null"/>
+    <x-field name="timezone" :label="t($p.'timezone').' *'" :value="$e['timezone'] ?? 'Europe/Istanbul'" maxlength="60"/>
+    <x-field name="defaultLanguage" :label="t($p.'defaultLanguage')" :value="$e['defaultLanguage'] ?? 'tr'" maxlength="10"/>
+    <x-field name="minAccountAge" type="number" :label="t($p.'minAccountAge').' *'" :value="$e['minAccountAge'] ?? 13" min="6" max="21"/>
+    <x-field name="guardianUntilAge" type="number" :label="t($p.'guardianUntilAge').' *'" :value="$e['guardianUntilAge'] ?? 18" min="6" max="21"/>
+    <x-field name="penNameRequiredUntilAge" type="number" :label="t($p.'penNameUntil').' *'" :value="$e['penNameRequiredUntilAge'] ?? 18" min="6" max="21"/>
+    <x-field name="fullVoteMinAge" type="number" :label="t($p.'fullVoteAge').' *'" :value="$e['fullVoteMinAge'] ?? 16" min="6" max="21"/>
     <x-group name="channels" :legend="t($p.'channels').' *'">
-      <x-check name="channels[]" value="email" :label="t($p.'ch_email')" :checked="true"/>
-      <x-check name="channels[]" value="phone" :label="t($p.'ch_phone')"/>
+      <x-check name="channels[]" value="email" :label="t($p.'ch_email')" :checked="$e ? in_array('email', $e['channels'], true) : true"/>
+      <x-check name="channels[]" value="phone" :label="t($p.'ch_phone')" :checked="$e && in_array('phone', $e['channels'], true)"/>
     </x-group>
-    <x-field name="dataResidency" :label="t($p.'residency').' *'" maxlength="40"/>
-    <x-field name="legalReviewedAt" type="date" :label="t($p.'legalReviewedAt')"/>
+    <x-field name="dataResidency" :label="t($p.'residency').' *'" maxlength="40" :value="$e['dataResidency'] ?? null"/>
+    <x-field name="legalReviewedAt" type="date" :label="t($p.'legalReviewedAt')" :value="($e['legalReviewedAt'] ?? null)?->format('Y-m-d')"/>
   </x-form>
 </section>
 @endsection

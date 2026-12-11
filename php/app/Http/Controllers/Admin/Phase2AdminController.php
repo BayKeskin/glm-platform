@@ -29,7 +29,12 @@ class Phase2AdminController extends AdminController
     // ------------------------------------------------------------------ K-07
     public function languagesPage(Request $r)
     {
-        return $this->page($r, 'admin.languages', ['d' => $this->langs()->page($this->staff($r, 'coordinator')), 'saved' => $r->query('kayit')]);
+        $d = $this->langs()->page($this->staff($r, 'coordinator'));
+        // ?bolge=TR: kapalı bölgenin kayıtlı kuralları forma dolar; hukuk tarihi girilirken yaş kuralları varsayılana dönmesin.
+        $code = strtoupper(mb_substr((string) $r->query('bolge', ''), 0, 2));
+        $edit = collect($d['regions'])->first(fn ($x) => $x['code'] === $code && ! $x['isOpen']);
+
+        return $this->page($r, 'admin.languages', ['d' => $d, 'edit' => $edit, 'saved' => $r->query('kayit')]);
     }
 
     private function backToLanguages()

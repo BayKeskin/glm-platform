@@ -20,8 +20,10 @@ class AuthController extends Controller
     public function welcome(Request $r)
     {
         $data = $this->auth->regions();
+        $open = collect($data['regions'])->where('isOpen', true)->pluck('name');
 
         return $this->page($r, 'account.welcome', [
+            'openNames' => $open->implode(', '),
             'data' => $data,
             'lang' => Flow::language($r) ?? ($data['languages'][0]['code'] ?? 'tr'),
             'country' => $r->cookie('qlm_region') ?: (collect($data['regions'])->firstWhere('isOpen', true)['code'] ?? 'TR'),
@@ -39,7 +41,7 @@ class AuthController extends Controller
         }
         Flow::setWelcome(collect($this->auth->regions()['languages'])->contains('code', $lang) ? $lang : null, $country);
         if (! $region['isOpen']) {
-            return back()->withInput()->with('qlm_notice', t('account.notice.closed'))->with('qlm_form', 'welcome');
+            return back()->withInput()->with('qlm_notice', t('account.notice.closed', ['country' => $region['name']]))->with('qlm_form', 'welcome');
         }
 
         return redirect(href('H-02'));
