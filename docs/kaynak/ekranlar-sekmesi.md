@@ -797,11 +797,11 @@ Eylemler: Kaydet; Kilitle (geri alınamaz, ikinci onay); Kamuya açık açıklam
 Durumlar: Kilitliyse salt okunur ve "dönem boyunca değiştirilemez" notu.
 
 K-06 Roller ve görevler (Faz 1)
-Gösterilen: Görevliler: kişi, görev, kapsam, uzmanlık, başlangıç ve bitiş, iki adımlı doğrulama durumu; bekleyen öğretmen ve kurum doğrulamaları; dallarda Üstad atamaları.
+Gösterilen: Tanımlı roller ve her rolde kaç kişi olduğu; görevliler: kişi, görev, kapsam, uzmanlık alanları, başlangıç ve bitiş, iki adımlı doğrulama durumu; bekleyen öğretmen ve kurum doğrulamaları; dallarda Üstad atamaları.
 
-Sorulan: Hesap* (arama); görev*; program, sezon, dil, dal kapsamı; uzmanlıklar; süre; görevden almada gerekçe*.
+Sorulan: Yeni rol adı*; hesap* (rumuz); rol* (tanımlı rollerden); program, sezon, dil, dal kapsamı; uzmanlık alanları (etiket, öneriyle); süre; görevden almada gerekçe*.
 
-Eylemler: Görev ver; Görevden al; Öğretmeni ya da kurumu doğrula; Hesabı yarışma dışı işaretle (neden*).
+Eylemler: Rol ekle (Üstad ya da koordinatör); Görev ver; Görevden al; Öğretmeni ya da kurumu doğrula; Hesabı yarışma dışı işaretle (neden*).
 
 Durumlar: Editör ve hakem çakışmasında engel; kişinin yarışan eseri varsa uyarı; son koordinatör kaldırılamaz.
 
@@ -930,3 +930,12 @@ Sorulan: Yeni uygulama: ad*, tür*, yönlendirme adresleri (web ve mobilde*; yal
 Eylemler: Uygulamayı kaydet (sır bir kez gösterilir); Anahtar üret (bir kez gösterilir); Anahtarı iptal et; Askıya al; Etkinleştir.
 
 Durumlar: Yalnızca Üstad; her işlem denetim kaydına yazılır; sır ve anahtar sayfadan ayrılınca bir daha gösterilmez; 18 yaş altına açma için hukuk onayı notu; askıdaki uygulamanın anahtarları ve jetonları geçersiz.
+
+K-21 Ekibe davet (Faz 1)
+Gösterilen: Kayıt kipi (yalnızca davetle ya da herkese açık) ve davetin geçerlilik süresi; gönderilen davetler: adres, not, davet eden, tarih, son gün, durum (açık, kullanıldı, geri alındı, süresi doldu); davetle verilecek rol ve verilip verilmediği.
+
+Sorulan: E-posta adresi*; not; rol (tanımlı rollerden, isteğe bağlı); rol dili; rol yalnızca bu sezon için.
+
+Eylemler: Davet gönder; Daveti geri al.
+
+Durumlar: Hesabı olan adrese davet gönderilmez; aynı adrese yeni davet eskisinin yerine geçer; Üstad ve koordinatör rolünü yalnızca koordinatör verir; rol hesap açılınca bütün görev kurallarıyla verilir, verilemezse nedeni görünür ve rol K-06'dan elle verilir.

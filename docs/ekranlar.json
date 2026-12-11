@@ -889,5 +889,14 @@
   "route": "/yonetim/uygulamalar",
   "canvas": "K20.dc.html",
   "slice": 13
+ },
+ {
+  "code": "K-21",
+  "title": "Ekibe davet",
+  "phase": 1,
+  "group": "yonetim",
+  "route": "/yonetim/ekip-daveti",
+  "canvas": "K21.dc.html",
+  "slice": 8
  }
 ]

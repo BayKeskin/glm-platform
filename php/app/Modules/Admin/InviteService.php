@@ -11,7 +11,7 @@ use Illuminate\Support\Facades\DB;
 
 /**
  * Ekip davetleri (P9, göç 0006). İlk açılış yalnızca ekibe: QLM_REGISTRATION=invite iken kayıt (H-02) yalnızca
- * geçerli daveti olan e-posta adresiyle başlar. Daveti Üstad ya da koordinatör K-06'da verir; her davet ve geri alma
+ * geçerli daveti olan e-posta adresiyle başlar. Daveti Üstad ya da koordinatör K-21'de verir; her davet ve geri alma
  * denetim kaydına yazılır (değişmez kural 8). Davet tek kullanımlıktır: adres doğrulanınca kapanır.
  */
 class InviteService
@@ -40,7 +40,7 @@ class InviteService
 
     /**
      * Görevli davet (göç 0008): hesap etkinleşince (onaylar verilince) davetteki görev, daveti gönderenin adına ve
-     * RolesService'in bütün kurallarıyla verilir. Verilemezse neden davete yazılır (K-06'da görünür). Tekrar
+     * RolesService'in bütün kurallarıyla verilir. Verilemezse neden davete yazılır (K-21'de görünür). Tekrar
      * çağrılabilir: görev verilmiş ya da hata yazılmış davet yeniden denenmez.
      */
     public static function grantPendingRole(string $accountId): void

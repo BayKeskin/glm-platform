@@ -23,7 +23,7 @@ ROUTES = {
  'K-01':'/yonetim','K-02':'/yonetim/sezon','K-03':'/yonetim/tema','K-04':'/yonetim/kategoriler','K-05':'/yonetim/kurallar','K-06':'/yonetim/roller',
  'K-07':'/yonetim/dil-bolge','K-08':'/yonetim/liste-denetimi','K-09':'/yonetim/hakem-turu','K-10':'/yonetim/sonuclar','K-11':'/yonetim/oduller',
  'K-12':'/yonetim/koruma','K-13':'/yonetim/veri-talepleri','K-14':'/yonetim/yaptirimlar','K-15':'/yonetim/denetim-kaydi','K-16':'/yonetim/analiz',
- 'K-17':'/yonetim/hukuki-metinler','K-18':'/yonetim/atolyeler','K-19':'/yonetim/kaynaklar','K-20':'/yonetim/uygulamalar',
+ 'K-17':'/yonetim/hukuki-metinler','K-18':'/yonetim/atolyeler','K-19':'/yonetim/kaynaklar','K-20':'/yonetim/uygulamalar','K-21':'/yonetim/ekip-daveti',
 }
 GROUP = {'H':'hesap','O':'okuyucu','S':'studyo','V':'veli','Y':'yayin','J':'hakem','K':'yonetim'}
 SPECIAL = {'O-01':'Main','O-06':'Bolum','S-04':'Editor'}
@@ -36,7 +36,7 @@ SLICES = {
  5:['Y-01','Y-02','Y-03','Y-12','S-06','S-07','Y-10'],
  6:['H-04','H-05','H-06','H-07','H-14','H-15','V-01','V-03'],
  7:['Y-04','Y-05','Y-06','Y-07','Y-08','S-09','S-10','S-11','S-15'],
- 8:['K-01','K-02','K-03','K-04','K-05','K-06','K-08','K-17','K-19'],
+ 8:['K-01','K-02','K-03','K-04','K-05','K-06','K-08','K-17','K-19','K-21'],
  9:['K-12','K-13','K-14','K-15'],
  10:['J-01','J-02','J-03','J-04','J-05','K-09','K-10','K-11','S-13','O-15'],
  11:['O-14','O-16','O-17','O-18','S-12','S-14','V-02','V-04','V-05','Y-09','Y-11','Y-13','K-07','K-16','K-18'],
@@ -60,7 +60,7 @@ for b in blocks[1:]:
     fz = int(re.search(r'Faz (\d)', phase).group(1))
     screens.append(dict(code=code, title=title, phase=fz, phaseNote=phase, group=GROUP[code[0]],
         route=ROUTES[code], canvas=f"{SPECIAL.get(code, code.replace('-',''))}.dc.html", slice=slice_of[code], **{k.lower():v for k,v in fields.items()}, extra=extra))
-assert len(screens)==99, len(screens)
+assert len(screens)==100, len(screens)
 assert set(slice_of)==set(s['code'] for s in screens)
 out=sys.argv[2]
 json.dump([{k:s[k] for k in ('code','title','phase','group','route','canvas','slice')} for s in screens], open(out+'/docs/ekranlar.json','w'), ensure_ascii=False, indent=1)

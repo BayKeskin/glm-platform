@@ -3,7 +3,7 @@
   $when = fn ($x) => \App\Support\Fmt::dateTime($x);
   $target = ['overdue' => href('Y-12'), 'empty_category' => href('K-04'), 'fraud' => href('K-08'), 'list_failed' => href('K-08'), 'data_deadline' => href('K-13')];
   $links = ['K-02' => ['coordinator', 'ustad'], 'K-03' => ['coordinator', 'ustad', 'board_member'], 'K-04' => ['coordinator', 'ustad'],
-    'K-05' => ['coordinator', 'ustad'], 'K-06' => ['coordinator', 'ustad'], 'K-08' => ['coordinator', 'ustad', 'data_officer'],
+    'K-05' => ['coordinator', 'ustad'], 'K-06' => ['coordinator', 'ustad'], 'K-21' => ['coordinator', 'ustad'], 'K-08' => ['coordinator', 'ustad', 'data_officer'],
     'K-12' => ['safeguarding_officer'], 'K-13' => ['coordinator', 'ustad', 'legal_officer', 'data_officer'],
     'K-14' => ['coordinator', 'ustad', 'data_officer', 'legal_officer'], 'K-15' => ['coordinator', 'ustad', 'data_officer', 'legal_officer'],
     'K-17' => ['coordinator', 'ustad', 'legal_officer'], 'K-19' => ['coordinator', 'ustad', 'board_member'],
