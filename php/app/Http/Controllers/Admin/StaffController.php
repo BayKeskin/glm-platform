@@ -7,6 +7,7 @@ use App\Modules\Admin\InviteService;
 use App\Modules\Admin\RolesService;
 use App\Modules\Admin\TeachersAdminService;
 use App\Modules\Ranking\ListAuditService;
+use App\Support\Clock;
 use Illuminate\Http\Request;
 
 /** Yönetim paneli, P5: roller ve görevler (K-06), ekibe davet (K-21), liste denetimi ve hile incelemesi (K-08). */
@@ -57,6 +58,29 @@ class StaffController extends AdminController
         app(InviteService::class)->revoke($me, $r->input('inviteId'));
 
         return redirect(href('K-21', [], ['kayit' => 'davet-iptal']));
+    }
+
+    /** E-postasız hesap açma: şifre bağlantısı yalnız bu yanıtta, bir kez gösterilir (oturumda tek seferlik). */
+    public function inviteOpenDirect(Request $r)
+    {
+        $me = $this->staff($r, 'coordinator', 'ustad');
+        $out = app(InviteService::class)->openDirect($me, $r->input('inviteId'), $r->input('penName'), $r->input('birthDate'));
+
+        return redirect(href('K-21'))->with('qlm_handover', self::handover($out));
+    }
+
+    /** Oturuma düz değerler yazılır (oturum JSON olarak saklanır; tarih nesnesi korunmaz). */
+    private static function handover(array $out): array
+    {
+        return ['penName' => $out['penName'], 'link' => $out['link'], 'expiresAt' => Clock::db($out['expiresAt'])];
+    }
+
+    public function invitePasswordLink(Request $r)
+    {
+        $me = $this->staff($r, 'coordinator', 'ustad');
+        $out = app(InviteService::class)->passwordLink($me, $r->input('inviteId'));
+
+        return redirect(href('K-21'))->with('qlm_handover', self::handover($out));
     }
 
     /** Öğretmen doğrulaması (A6): onay, ret, sona erdirme. */

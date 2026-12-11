@@ -456,6 +456,25 @@ class AuthService
             t('api.mail.resetBody', ['minutes' => intdiv(AuthRules::RESET_LINK_TTL, 60), 'link' => url(href('H-11', [], ['bag' => $token]))]));
     }
 
+    /**
+     * Elden verilecek şifre belirleme bağlantısı (e-postasız hesap açma). E-posta gitmez: bağlantıyı yalnızca onu
+     * üreten görevli bir kez görür ve kişiye kendisi iletir. Hesabın önceki kullanılmamış bağlantıları kapanır.
+     *
+     * @return array{link:string, expiresAt:\DateTimeImmutable}
+     */
+    public function issueHandoverLink(string $accountId): array
+    {
+        $now = Clock::now();
+        DB::table('password_resets')->where('account_id', $accountId)->whereNull('used_at')->where('expires_at', '>', Clock::db($now))
+            ->update(['expires_at' => Clock::db($now)]);
+        $token = Secrets::newToken();
+        $until = $now->modify('+'.AuthRules::HANDOVER_LINK_TTL.' seconds');
+        DB::table('password_resets')->insert(['id' => Secrets::uuid(), 'account_id' => $accountId, 'token_hash' => Secrets::sha256($token),
+            'expires_at' => Clock::db($until), 'created_at' => Clock::db($now)]);
+
+        return ['link' => url(href('H-11', [], ['bag' => $token])), 'expiresAt' => $until];
+    }
+
     public function confirmPasswordReset(string $token, string $password): void
     {
         $r = DB::table('password_resets')->where('token_hash', Secrets::sha256($token))->whereNull('used_at')

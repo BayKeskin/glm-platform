@@ -2886,7 +2886,17 @@
       "roleLineLang": "Rol: {role} ({language})",
       "roleGranted": "Rol verildi",
       "roleWaiting": "Hesap açılınca verilecek",
-      "roleFailed": "Rol verilemedi: {reason} Rolü Roller sayfasından elle verin."
+      "roleFailed": "Rol verilemedi: {reason} Rolü Roller sayfasından elle verin.",
+      "directHelp": "E-posta gitmeden hesabı şimdi açın: kişiyi tanıdığınızı ve adresin ona ait olduğunu siz onaylarsınız. Rol varsa hemen verilir; şifre bağlantısını kişiye siz iletirsiniz.",
+      "directPen": "Rumuz",
+      "directBirth": "Doğum tarihi",
+      "directSubmit": "Hesabı e-postasız aç",
+      "handoverTitle": "{pen} hesabı hazır.",
+      "handoverBody": "Aşağıdaki bağlantıyı kişiye güvenli bir yoldan iletin; kişi bağlantıyla şifresini belirleyip giriş yapar. Bağlantı tek kullanımlıktır ve {until} tarihine kadar geçerlidir.",
+      "handoverLink": "Şifre belirleme bağlantısı",
+      "handoverHelp": "Bu bağlantı yalnızca şimdi gösterilir. Kaybolursa davet satırından yenisini üretin.",
+      "noPassword": "{pen} henüz şifre belirlemedi.",
+      "newLink": "Yeni şifre bağlantısı üret"
     }
   },
   "judging": {
@@ -5060,7 +5070,12 @@
       "noteLong": "Not çok uzun. En çok 200 karakter yazın.",
       "noteLongField": "En çok 200 karakter.",
       "hasAccount": "Bu adresle açılmış bir hesap var. Davet gerekmez; kişi doğrudan giriş yapabilir.",
-      "closed": "Bu davet artık açık değil. Sayfayı yenileyip listeye bakın."
+      "closed": "Bu davet artık açık değil. Sayfayı yenileyip listeye bakın.",
+      "birthInvalid": "Doğum tarihi geçerli değil. Tarihi YYYY-AA-GG biçiminde yazın.",
+      "birthInvalidField": "Geçerli bir tarih yazın.",
+      "directMinor": "18 yaşından küçük hesap e-postasız açılmaz. Kişi kendisi kayıt olmalı; veli onayı bu yolla alınır.",
+      "directMinorField": "18 yaşından büyük olmalı.",
+      "passwordSet": "Bu hesabın sahibi şifresini belirlemiş ya da hesap açık değil. Kişi giriş sayfasından girebilir."
     },
     "boot": {
       "email": "İlk Üstad'ın e-posta adresi geçerli değil. Adresi düzeltip yeniden deneyin.",
