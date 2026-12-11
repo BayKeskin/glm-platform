@@ -134,7 +134,7 @@ class LaunchTest extends AdminCase
         $inv = DB::table('registration_invites')->where('email', $email)->first();
         $this->assertNull($inv->role_granted_at);
         $this->assertNotNull($inv->role_error);
-        $this->as('serpil')->get(href('K-06'))->assertOk()->assertSee(t('admin.invites.roleLine', ['role' => t('admin.roles.role_judge')]));
+        $this->as('serpil')->get(href('K-21'))->assertOk()->assertSee(t('admin.invites.roleLine', ['role' => t('admin.roles.role_judge')]));
     }
 
     public function test_davet_geri_alinir_suresi_dolar_ve_yetki_ister(): void
@@ -168,12 +168,12 @@ class LaunchTest extends AdminCase
     {
         config(['qlm.registration' => 'invite']);
         $this->get(href('O-01'))->assertHeader('X-Robots-Tag', 'noindex, nofollow');
-        $this->as('serpil')->get(href('K-06'))->assertOk()->assertSee(t('admin.invites.title'));
+        $this->as('serpil')->get(href('K-21'))->assertOk()->assertSee(t('admin.invites.title'));
         $email = 'ekran-'.substr(Secrets::uuid(), 0, 6).'@sinama.qlm';
-        $this->as('serpil')->post(href('K-06').'/davet', ['email' => $email, 'note' => 'hakem'])->assertRedirect();
-        $this->as('serpil')->get(href('K-06'))->assertSee($email);
+        $this->as('serpil')->post(href('K-21').'/gonder', ['email' => $email, 'note' => 'hakem'])->assertRedirect();
+        $this->as('serpil')->get(href('K-21'))->assertSee($email);
         $id = DB::table('registration_invites')->where('email', $email)->value('id');
-        $this->as('serpil')->post(href('K-06').'/davet-iptal', ['inviteId' => $id])->assertRedirect();
+        $this->as('serpil')->post(href('K-21').'/geri-al', ['inviteId' => $id])->assertRedirect();
         $this->assertNotNull(DB::table('registration_invites')->where('id', $id)->value('revoked_at'));
         config(['qlm.registration' => 'open']);
         $this->get(href('O-01'))->assertHeaderMissing('X-Robots-Tag');

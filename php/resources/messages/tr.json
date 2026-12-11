@@ -2006,6 +2006,7 @@
     "screen_K-04": "Kategoriler",
     "screen_K-05": "Kurallar ve formül",
     "screen_K-06": "Roller",
+    "screen_K-21": "Ekibe Davet",
     "screen_K-08": "Liste denetimi",
     "screen_K-17": "Hukuki metinler",
     "screen_K-19": "Dinî kaynaklar",
@@ -2249,14 +2250,14 @@
       "role_mentor": "Yol gösterici",
       "role_translator_reviewer": "Çeviri gözden geçiren",
       "definitionsTitle": "Tanımlı roller",
-      "definitionsIntro": "Görev verirken ve ekip davetinde rol bu listeden seçilir. Üstad ve koordinatör yeni rol ekleyebilir; sonradan eklenen rol bir ad olarak görünür, kod içi bir yetki taşımaz.",
+      "definitionsIntro": "Görev verirken ve ekibe davette rol bu listeden seçilir. Üstad ve koordinatör yeni rol ekleyebilir; sonradan eklenen rol bir ad olarak görünür, kod içi bir yetki taşımaz.",
       "people": "{n, plural, =0 {henüz kimse yok} other {# kişi}}",
       "custom": "sonradan eklendi",
       "defineName": "Yeni rolün adı",
       "defineHelp": "Örnek: Kitap Tasarımcısı. Aynı adla ikinci rol eklenmez.",
       "defineSubmit": "Rolü ekle",
       "rolePick": "Rol seçin",
-      "grantIntro": "Hesabı olan kişiye rumuzuyla rol verilir. Hesabı olmayan kişiyi aşağıdaki ekip davetiyle çağırın.",
+      "grantIntro": "Hesabı olan kişiye rumuzuyla rol verilir. Hesabı olmayan kişiyi davetle çağırın:",
       "languageHelp": "Editörlükte hangi dilin metinlerine bakacağı.",
       "newTag": "Yeni etiket olarak ekle: {name}"
     },
@@ -2855,7 +2856,10 @@
     "screen_K-20": "Uygulamalar ve dış anahtarlar",
     "saved": "Değişiklik kaydedildi.",
     "invites": {
-      "title": "Ekip daveti",
+      "metaTitle": "Ekibe Davet",
+      "title": "Ekibe Davet",
+      "newTitle": "Yeni davet",
+      "listTitle": "Gönderilen davetler",
       "modeInvite": "Kayıt yalnızca davetle açık. Davet {days} gün geçerlidir ve yalnızca davet edilen adresle kullanılır.",
       "modeOpen": "Kayıt herkese açık; davet gerekmez.",
       "line": "{by} davet etti, {at}; son gün {until}",
@@ -2873,7 +2877,7 @@
       "noteHelp": "Yalnızca görevliler görür; ör. \"editör adayı\".",
       "role": "Rol (isteğe bağlı)",
       "roleNone": "Rol yok, yalnızca hesap",
-      "roleHelp": "Liste yukarıdaki Roller bölümünden gelir. Seçerseniz kişi hesabını açıp onayları verince rol kendiliğinden verilir; rol kuralları aynen geçerlidir (18 yaş, editör ve hakem aynı sezonda olamaz).",
+      "roleHelp": "Liste Roller sayfasındaki tanımlı rollerden gelir. Seçerseniz kişi hesabını açıp onayları verince rol kendiliğinden verilir; rol kuralları aynen geçerlidir (18 yaş, editör ve hakem aynı sezonda olamaz).",
       "language": "Rol dili",
       "languageHelp": "Editörlükte hangi dilin metinlerine bakacağı; boş bırakılırsa bütün diller.",
       "seasonScoped": "Rol yalnızca bu sezon için",
@@ -2881,7 +2885,7 @@
       "roleLineLang": "Rol: {role} ({language})",
       "roleGranted": "Rol verildi",
       "roleWaiting": "Hesap açılınca verilecek",
-      "roleFailed": "Rol verilemedi: {reason} Rolü yukarıdaki formdan elle verin."
+      "roleFailed": "Rol verilemedi: {reason} Rolü Roller sayfasından elle verin."
     }
   },
   "judging": {

@@ -41,8 +41,13 @@ $post('K-05', '/kaydet', [A::class, 'rulesSave']);
 $post('K-05', '/kilit', [A::class, 'rulesLock']);
 
 Route::get(Screens::pattern('K-06'), [S::class, 'rolesPage'])->name('K-06');
-foreach (['/ver' => 'grant', '/kaldir' => 'revoke', '/dogrula' => 'verify', '/yarisma-disi' => 'noncompeting', '/ogretmen' => 'teacher', '/davet' => 'invite', '/davet-iptal' => 'inviteRevoke', '/rol-ekle' => 'defineRole'] as $s => $m) {
+foreach (['/ver' => 'grant', '/kaldir' => 'revoke', '/dogrula' => 'verify', '/yarisma-disi' => 'noncompeting', '/ogretmen' => 'teacher', '/rol-ekle' => 'defineRole'] as $s => $m) {
     $post('K-06', $s, [S::class, $m]);
+}
+
+Route::get(Screens::pattern('K-21'), [S::class, 'invitesPage'])->name('K-21');
+foreach (['/gonder' => 'invite', '/geri-al' => 'inviteRevoke'] as $s => $m) {
+    $post('K-21', $s, [S::class, $m]);
 }
 
 Route::get(Screens::pattern('K-08'), [S::class, 'listsPage'])->name('K-08');

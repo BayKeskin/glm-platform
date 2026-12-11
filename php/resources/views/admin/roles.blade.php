@@ -1,5 +1,5 @@
-{{-- K-06 Roller ve görevler. Sıra (Hocam, 2026-12-11): önce rol tanımları, sonra kayıtlı hesaba rol verme, sonra ekip daveti;
-     ardından görevliler, doğrulama bekleyenler, öğretmenler. Rol seçimi yalnızca tanımlı rollerden (göç 0009). --}}
+{{-- K-06 Roller ve görevler. Sıra (Hocam, 2026-12-11): önce rol tanımları, sonra kayıtlı hesaba rol verme;
+     ardından görevliler. Ekibe davet ayrı sayfada (K-21), doğrulama bekleyenler, öğretmenler. Rol seçimi yalnızca tanımlı rollerden (göç 0009). --}}
 @php
   $date = fn ($x) => \App\Support\Fmt::dateTime($x, 'd MMMM y');
   $roleNames = collect($d['definitions'])->mapWithKeys(fn ($x) => [$x['code'] => $x['name']])->all();
@@ -28,7 +28,7 @@
 </section>
 <section class="s-section">
   <h2 class="s-heading">{{ t('admin.roles.grantTitle') }}</h2>
-  <p class="s-small">{{ t('admin.roles.grantIntro') }}</p>
+  <p class="s-small">{{ t('admin.roles.grantIntro') }} <x-text-link :href="href('K-21')">{{ t('admin.screen_K-21') }}</x-text-link></p>
   <x-form :action="$base.'/ver'" name="grant" :submit="t('admin.roles.grant')">
     <x-field name="penName" :label="t('admin.roles.penName').' *'" maxlength="60"/>
     <x-field name="role" type="select" :label="t('admin.roles.role').' *'" :options="['' => t('admin.roles.rolePick')] + $roleOptions"/>
@@ -39,43 +39,6 @@
     <x-check name="seasonScoped" :label="t('admin.roles.seasonScoped')" :checked="true"/>
     <x-field name="validUntil" type="datetime-local" :label="t('admin.roles.validUntil')"/>
     <x-check name="moveWorksOutOfContest" :label="t('admin.roles.moveWorks')"/>
-  </x-form>
-</section>
-<section class="s-section">
-  <h2 class="s-heading">{{ t('admin.invites.title') }}</h2>
-  <p class="s-small">{{ $invites['inviteOnly'] ? t('admin.invites.modeInvite', ['days' => $invites['days']]) : t('admin.invites.modeOpen') }}</p>
-  @if ($invites['items'])
-    <ul class="ad-plain">
-      @foreach ($invites['items'] as $i)
-        <li class="ad-item">
-          <span class="s-text">{{ $i['email'] }}@if ($i['note']) · {{ $i['note'] }}@endif</span>
-          <span class="s-small">{{ t('admin.invites.line', ['by' => $i['by'] ?? '—', 'at' => $date($i['createdAt']), 'until' => $date($i['expiresAt'])]) }}
-            <x-status-label :kind="$i['state'] === 'used' ? 'green' : ($i['state'] === 'open' ? 'yellow' : 'secondary')">{{ t('admin.invites.state_'.$i['state']) }}</x-status-label></span>
-          @if ($i['role'])
-            <span class="s-small">{{ $i['roleLanguage'] ? t('admin.invites.roleLineLang', ['role' => $roleName($i['role']), 'language' => $i['roleLanguage']]) : t('admin.invites.roleLine', ['role' => $roleName($i['role'])]) }}
-              @if ($i['roleGranted'])<x-status-label kind="green">{{ t('admin.invites.roleGranted') }}</x-status-label>
-              @elseif ($i['roleError'])<x-status-label kind="red">{{ t('admin.invites.roleFailed', ['reason' => $i['roleError']]) }}</x-status-label>
-              @elseif ($i['state'] === 'open' || $i['state'] === 'used')<x-status-label kind="yellow">{{ t('admin.invites.roleWaiting') }}</x-status-label>@endif
-            </span>
-          @endif
-          @if ($i['state'] === 'open')
-            <x-confirm-action :action="$base.'/davet-iptal'" :label="t('admin.invites.revoke')" :consequence="t('admin.invites.revokeConsequence', ['email' => $i['email']])" :confirm="t('admin.invites.revokeConfirm')" :cancel="t('admin.cancel')">
-              <input type="hidden" name="inviteId" value="{{ $i['id'] }}">
-            </x-confirm-action>
-          @endif
-        </li>
-      @endforeach
-    </ul>
-  @else
-    <p class="s-small">{{ t('admin.invites.empty') }}</p>
-  @endif
-  <x-form :action="$base.'/davet'" name="invite" :submit="t('admin.invites.send')" submit-as-link>
-    <x-field name="email" type="email" :label="t('admin.invites.email').' *'" maxlength="191" autocomplete="off"/>
-    <x-field name="note" :label="t('admin.invites.note')" :help="t('admin.invites.noteHelp')" maxlength="200"/>
-    <x-field name="role" type="select" :label="t('admin.invites.role')" :help="t('admin.invites.roleHelp')"
-      :options="['' => t('admin.invites.roleNone')] + $roleOptions"/>
-    <x-field name="languageCode" :label="t('admin.invites.language')" :help="t('admin.invites.languageHelp')" value="tr" maxlength="8"/>
-    <x-check name="seasonScoped" :label="t('admin.invites.seasonScoped')" :checked="true"/>
   </x-form>
 </section>
 <section class="s-section">

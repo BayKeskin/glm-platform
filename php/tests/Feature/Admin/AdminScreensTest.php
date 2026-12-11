@@ -7,10 +7,10 @@ use App\Support\Clock;
 use App\Support\Secrets;
 use Illuminate\Support\Facades\DB;
 
-/** Yönetim ekranları (K-01…K-06, K-08, K-12…K-15, K-17, K-19): görev ister, görevliye açılır. */
+/** Yönetim ekranları (K-01…K-06, K-08, K-12…K-15, K-17, K-19, K-21): görev ister, görevliye açılır. */
 class AdminScreensTest extends AdminCase
 {
-    private const CODES = ['K-01', 'K-02', 'K-03', 'K-04', 'K-05', 'K-06', 'K-08', 'K-12', 'K-13', 'K-14', 'K-15', 'K-17', 'K-19'];
+    private const CODES = ['K-01', 'K-02', 'K-03', 'K-04', 'K-05', 'K-06', 'K-08', 'K-12', 'K-13', 'K-14', 'K-15', 'K-17', 'K-19', 'K-21'];
 
     public function test_yonetim_ekranlari_gorevliye_acilir(): void
     {
@@ -114,10 +114,15 @@ class AdminScreensTest extends AdminCase
         $this->as('serpil')->get($k06)->assertOk()->assertSee($this->pen($u).': Kitap Tasarımcısı')->assertSee('Pedagoji, Çocuk Edebiyatı');
         $this->assertSame('Kitap Tasarımcısı', app(IdentityService::class)->viewer($u)->title);
 
-        // Ekip davetinde de rol tanımlı listeden gelir
-        $this->as('serpil')->post($k06.'/davet', ['email' => 'tasarim@example.org', 'role' => $code, 'seasonScoped' => 'on', '_form' => 'invite'])->assertRedirect();
+        // Ekibe davet ayrı sayfadır (K-21); yönetim ana sayfasında iki ayrı bağlantı, rol orada da tanımlı listeden gelir
+        $k21 = href('K-21');
+        $this->as('serpil')->get(href('K-01'))->assertOk()->assertSee('href="'.$k06.'"', false)->assertSee('href="'.$k21.'"', false)
+            ->assertSee(t('admin.screen_K-21'));
+        $this->as('serpil')->get($k06)->assertOk()->assertDontSee('name="email"', false);
+        $this->as('serpil')->get($k21)->assertOk()->assertSee('name="email"', false)->assertSee('Kitap Tasarımcısı')->assertDontSee('name="penName"', false);
+        $this->as('serpil')->post($k21.'/gonder', ['email' => 'tasarim@example.org', 'role' => $code, 'seasonScoped' => 'on', '_form' => 'invite'])->assertRedirect();
         $this->assertSame($code, DB::table('registration_invites')->where('email', 'tasarim@example.org')->value('role'));
-        $this->as('serpil')->from($k06)->post($k06.'/davet', ['email' => 'yok@example.org', 'role' => 'yok_boyle', '_form' => 'invite'])->assertSessionHas('qlm_error');
+        $this->as('serpil')->from($k21)->post($k21.'/gonder', ['email' => 'yok@example.org', 'role' => 'yok_boyle', '_form' => 'invite'])->assertSessionHas('qlm_error');
     }
 
     public function test_k12_koruma_vakasi_ustlenilir_gerekcesiz_kapanmaz_ve_onbellege_alinmaz(): void

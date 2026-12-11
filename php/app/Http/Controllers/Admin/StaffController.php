@@ -9,7 +9,7 @@ use App\Modules\Admin\TeachersAdminService;
 use App\Modules\Ranking\ListAuditService;
 use Illuminate\Http\Request;
 
-/** Yönetim paneli, P5: roller ve görevler (K-06), liste denetimi ve hile incelemesi (K-08). */
+/** Yönetim paneli, P5: roller ve görevler (K-06), ekibe davet (K-21), liste denetimi ve hile incelemesi (K-08). */
 class StaffController extends AdminController
 {
     private function roles(): RolesService
@@ -28,7 +28,16 @@ class StaffController extends AdminController
         $me = $this->staff($r, 'coordinator', 'ustad');
 
         return $this->page($r, 'admin.roles', ['d' => $this->roles()->page($me), 'teachers' => app(TeachersAdminService::class)->page($me),
-            'invites' => app(InviteService::class)->page($me),
+            'saved' => $r->query('kayit')]);
+    }
+
+    // ------------------------------------------------------------------ K-21
+    /** Ekibe davet (Hocam, 2026-12-11): K-06'dan ayrı sayfa; rol tanımlı rollerden seçilir. */
+    public function invitesPage(Request $r)
+    {
+        $me = $this->staff($r, 'coordinator', 'ustad');
+
+        return $this->page($r, 'admin.invites', ['d' => $this->roles()->page($me), 'invites' => app(InviteService::class)->page($me),
             'saved' => $r->query('kayit')]);
     }
 
@@ -39,7 +48,7 @@ class StaffController extends AdminController
         app(InviteService::class)->create($me, $r->input('email'), $r->input('note'), $r->input('role'), $r->input('languageCode'),
             $r->input('seasonScoped'));
 
-        return redirect(href('K-06', [], ['kayit' => 'davet']));
+        return redirect(href('K-21', [], ['kayit' => 'davet']));
     }
 
     public function inviteRevoke(Request $r)
@@ -47,7 +56,7 @@ class StaffController extends AdminController
         $me = $this->staff($r, 'coordinator', 'ustad');
         app(InviteService::class)->revoke($me, $r->input('inviteId'));
 
-        return redirect(href('K-06', [], ['kayit' => 'davet-iptal']));
+        return redirect(href('K-21', [], ['kayit' => 'davet-iptal']));
     }
 
     /** Öğretmen doğrulaması (A6): onay, ret, sona erdirme. */
