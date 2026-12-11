@@ -29,13 +29,17 @@ class IdentityService extends ViewerResolver
         }
         $lang = $a->ui_language;
         $isMinor = AuthService::age($a->birth_date) < AuthRules::ADULT_AGE;
-        $roles = array_values(array_unique(DB::table('staff_roles')->where('account_id', $accountId)->whereNull('revoked_at')->pluck('role')->all()));
-        usort($roles, fn ($x, $y) => array_search($x, Taxonomy::ROLE_PRIORITY, true) <=> array_search($y, Taxonomy::ROLE_PRIORITY, true));
+        // Unvan adı tanımlı rolden gelir (göç 0009); sonradan eklenen roller kod içi sıranın ardından gelir.
+        $roleNames = DB::table('staff_roles as sr')->join('role_definitions as d', 'd.code', '=', 'sr.role')->where('sr.account_id', $accountId)
+            ->whereNull('sr.revoked_at')->orderBy('d.sort_order')->pluck('d.name', 'sr.role')->all();
+        $roles = array_keys($roleNames);
+        $rank = fn ($r) => ($i = array_search($r, Taxonomy::ROLE_PRIORITY, true)) === false ? PHP_INT_MAX : $i;
+        usort($roles, fn ($x, $y) => $rank($x) <=> $rank($y));
         $crafts = DB::table('account_crafts')->join('crafts', 'crafts.code', '=', 'account_crafts.craft_code')
             ->where('account_crafts.account_id', $accountId)->get(['account_crafts.rank', 'crafts.rank_titles_i18n']);
         $craftTitles = $crafts->map(fn ($c) => (json_decode($c->rank_titles_i18n, true)[$lang] ?? [])[$c->rank] ?? '')->filter()->values()->all();
         $hasWorks = DB::table('works')->where('author_account_id', $accountId)->exists();
-        $titles = [...array_map(fn ($r) => t("api.roles.{$r}"), $roles), ...$craftTitles];
+        $titles = [...array_map(fn ($r) => $roleNames[$r], $roles), ...$craftTitles];
         // Veli: bağı hesaba işlenmiş ya da davetin gittiği adres bu hesabın (doğrulanmış) adresi.
         $contacts = array_values(array_filter([$a->email, $a->phone]));
         $guardian = DB::table('guardian_links')->where('status', 'approved')->where('child_account_id', '!=', $accountId)

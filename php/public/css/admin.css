@@ -49,3 +49,36 @@
 .ad-inline {
   display: inline;
 }
+/* K-06 etiket alanı önerileri (tags.js): alanın hemen altında düz liste; kutu ve dolgu yok, seçili öneri altı çizili. */
+.ad-tags {
+  list-style: none;
+  margin: 0;
+  padding: 0;
+  border-bottom: var(--l-rule) solid var(--c-line);
+}
+.ad-tags [role="option"] {
+  display: flex;
+  align-items: center;
+  min-height: var(--l-touch);
+  padding-inline: var(--s-1);
+  cursor: pointer;
+  color: var(--c-ink);
+}
+.ad-tags [aria-selected="true"] {
+  color: var(--c-accent);
+  text-decoration: underline;
+}
+.ad-defs {
+  list-style: none;
+  margin: 0;
+  padding: 0;
+  column-width: calc(var(--s-6) * 2.5);
+  column-gap: var(--s-4);
+}
+.ad-defs > li {
+  break-inside: avoid;
+  min-height: var(--l-touch);
+  display: flex;
+  align-items: center;
+  gap: var(--s-2);
+}

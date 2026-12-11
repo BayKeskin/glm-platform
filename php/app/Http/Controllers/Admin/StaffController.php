@@ -60,12 +60,20 @@ class StaffController extends AdminController
         return redirect(href('K-06', [], ['kayit' => 'ogretmen']));
     }
 
+    /** Yeni rol tanımı: görev ve davette seçilebilir olur. */
+    public function defineRole(Request $r)
+    {
+        $me = $this->staff($r, 'coordinator', 'ustad');
+        $this->roles()->define($me, $r->input('roleName'));
+
+        return redirect(href('K-06', [], ['kayit' => 'rol']));
+    }
+
     public function grant(Request $r)
     {
         $me = $this->staff($r, 'coordinator', 'ustad');
-        $specs = array_values(array_filter(array_map('trim', explode(',', (string) $r->input('specialties', '')))));
         $this->roles()->grant($me, ['penName' => $r->input('penName'), 'role' => $r->input('role'), 'languageCode' => $r->input('languageCode'),
-            'craftCode' => $r->input('craftCode'), 'specialties' => $specs, 'seasonScoped' => $r->input('seasonScoped') === 'on',
+            'specialties' => (string) $r->input('specialties', ''), 'seasonScoped' => $r->input('seasonScoped') === 'on',
             'validUntil' => Check::optDateTime($r->input('validUntil'), 'validUntil', $this->programTz()),
             'moveWorksOutOfContest' => $r->input('moveWorksOutOfContest') === 'on']);
 
