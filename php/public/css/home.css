@@ -206,23 +206,9 @@
   gap: var(--s-4);
   padding: var(--s-4) 0 48px;
 }
-.home-empty {
-  display: flex;
-  flex-direction: column;
-  gap: var(--s-2);
-  padding: 72px 0 96px;
+.home-empty-corners {
   max-width: 34em;
-}
-.home-empty-note {
-  margin: 0;
-  color: var(--c-secondary);
-}
-.home-empty-text {
-  margin: 0;
-  font-family: var(--font-serif);
-  font-style: italic;
-  font-size: 28px;
-  line-height: 38px;
+  margin: 0 auto var(--s-5);
 }
 .home-footer {
   margin-top: 56px;

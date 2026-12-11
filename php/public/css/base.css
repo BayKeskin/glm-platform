@@ -317,3 +317,44 @@ button {
 .q-confirm-body {
   margin: var(--s-1) 0;
 }
+
+/* Boş durum (x-empty-state): ortada, dört yandan ferah; simge, metin, bağlantı. */
+.q-empty {
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  gap: var(--s-2);
+  margin: 0 auto;
+  padding: var(--s-6) var(--s-3);
+  max-width: 34em;
+  text-align: center;
+}
+.q-empty-icon {
+  width: var(--l-empty-icon);
+  height: var(--l-empty-icon);
+  margin-bottom: var(--s-1);
+  fill: none;
+  stroke: var(--c-secondary);
+  stroke-width: 2;
+  stroke-linecap: round;
+  stroke-linejoin: round;
+}
+.q-empty-sand {
+  fill: var(--c-line-strong);
+  stroke: none;
+}
+.q-empty-stream {
+  stroke: var(--c-line-strong);
+  stroke-dasharray: 2 4;
+}
+.q-empty-text {
+  margin: 0;
+  font-family: var(--font-serif);
+  font-style: italic;
+  font-size: var(--t-subtitle-size);
+  line-height: var(--t-subtitle-line);
+}
+.q-empty-note {
+  margin: 0;
+  color: var(--c-secondary);
+}

@@ -26,6 +26,7 @@ class ReadingTest extends TestCase
         $this->get(href('O-03', ['corner' => 'tefrika']))->assertOk();
         $this->get(href('O-03', ['corner' => 'tefrika'], ['sort' => 'today']))->assertOk();
         $this->get(href('O-03', ['corner' => 'yok']))->assertNotFound();
+        $this->get(href('O-03', ['corner' => 'siir']))->assertOk()->assertSee('Henüz yayınlamaya uygun veya onaylanmış bir eser bulunmamaktadır.')->assertSee('İlk yazan sen ol')->assertSee('q-empty-icon', false);
         $this->get(href('O-04', ['date' => '2027-03-12']))->assertOk()->assertSee('Saatçinin Çırağı');
         $this->get(href('O-04', ['date' => '2027-02-30']))->assertNotFound();
         $this->get(href('O-05', ['workId' => $w->work_id]))->assertOk();
