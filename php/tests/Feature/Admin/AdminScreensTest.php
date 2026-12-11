@@ -2,6 +2,7 @@
 
 namespace Tests\Feature\Admin;
 
+use App\Modules\Identity\IdentityService;
 use App\Support\Clock;
 use App\Support\Secrets;
 use Illuminate\Support\Facades\DB;
@@ -68,6 +69,55 @@ class AdminScreensTest extends AdminCase
             ->assertRedirect(href('K-06', [], ['kayit' => 'gorev']));
         $this->assertTrue(DB::table('staff_roles')->where('account_id', $u)->where('role', 'editor')->whereNull('revoked_at')->exists());
         $this->as('serpil')->get(href('K-06', [], ['kayit' => 'gorev']))->assertOk()->assertSee($this->pen($u))->assertSee(t('admin.saved'));
+    }
+
+    public function test_k06_roller_tanimlidir_ustad_yeni_rol_ekler_uzmanlik_alanlari_etiket_olur(): void
+    {
+        $k06 = href('K-06');
+        // Başlangıç rolleri göçle gelir; ekranda Roller bölümünde görünür, eski ikili alan (uzmanlık alanı + uzmanlıklar) yok
+        $html = $this->as('serpil')->get($k06)->assertOk()->assertSee(t('admin.roles.definitionsTitle'))
+            ->assertSee('Yorum Denetçisi')->assertSee('Çeviri Editörü')->assertSee('Tercüman')->assertSee('Çizer')
+            ->assertDontSee('name="craftCode"', false)->assertSee('data-tags=', false)->getContent();
+        $this->assertSame(1, substr_count($html, 'name="specialties"'));
+        foreach (['Üstad', 'Koordinatör', 'Editör', 'Hakem', 'Eleştirmen', 'Yorum Denetçisi', 'Veri Görevlisi', 'Koruma Görevlisi',
+            'Hukuk Görevlisi', 'Yol Gösterici', 'Çeviri Editörü', 'Tercüman', 'Yazar', 'Şair', 'Çizer'] as $n) {
+            $this->assertTrue(DB::table('role_definitions')->where('name', $n)->exists(), $n);
+        }
+
+        // Görevsiz kişi rol ekleyemez; Üstad ekler, aynı ad (büyük/küçük harf farkıyla) ikinci kez eklenmez
+        $this->as('zeynep')->from($k06)->post($k06.'/rol-ekle', ['roleName' => 'Kitap Tasarımcısı'])->assertSessionHas('qlm_error');
+        $this->as('serpil')->post($k06.'/rol-ekle', ['roleName' => 'Kitap Tasarımcısı', '_form' => 'define'])
+            ->assertRedirect(href('K-06', [], ['kayit' => 'rol']));
+        $code = DB::table('role_definitions')->where('name', 'Kitap Tasarımcısı')->value('code');
+        $this->assertSame('kitap_tasarimcisi', $code);
+        $this->assertTrue(DB::table('audit_log')->where('action', 'role.define')->exists());
+        $this->as('serpil')->from($k06)->post($k06.'/rol-ekle', ['roleName' => 'KİTAP TASARIMCISI', '_form' => 'define'])
+            ->assertRedirect($k06)->assertSessionHas('qlm_fields', fn ($f) => ($f['roleName'] ?? null) === t('api.roles.roleExistsField'));
+        $this->assertSame(1, DB::table('role_definitions')->where('code', 'like', 'kitap%')->count());
+
+        // Yeni rol görevde seçilir; uzmanlık alanları mevcut etiketle eşleşir, yenisi etiket olur
+        $u = $this->account('ky-tasarim');
+        $this->as('serpil')->post($k06.'/ver', ['penName' => $this->pen($u), 'role' => $code, 'specialties' => 'pedagoji, Çocuk Edebiyatı',
+            'seasonScoped' => 'on', '_form' => 'grant'])->assertRedirect(href('K-06', [], ['kayit' => 'gorev']));
+        $row = DB::table('staff_roles')->where('account_id', $u)->where('role', $code)->first();
+        $this->assertSame(['pedagogy', 'cocuk_edebiyati'], json_decode($row->specialties, true));
+        $this->assertSame('Çocuk Edebiyatı', DB::table('specialty_tags')->where('code', 'cocuk_edebiyati')->value('name'));
+        $v = $this->account('ky-tasarim2');
+        $this->as('serpil')->post($k06.'/ver', ['penName' => $this->pen($v), 'role' => 'critic', 'specialties' => 'çocuk edebiyatı, ilahiyat',
+            '_form' => 'grant'])->assertRedirect();
+        $this->assertSame(['cocuk_edebiyati', 'theology'], json_decode(DB::table('staff_roles')->where('account_id', $v)->value('specialties'), true));
+        $this->assertSame(1, DB::table('specialty_tags')->where('name', 'like', '%edebiyat%')->count());
+        $this->as('serpil')->from($k06)->post($k06.'/ver', ['penName' => $this->pen($v), 'role' => 'mentor', 'specialties' => 'a, b', '_form' => 'grant'])
+            ->assertSessionHas('qlm_fields', fn ($f) => isset($f['specialties']));
+        // Tanımlı olmayan rol verilmez; ekran yeni rolü ve etiketi adıyla gösterir; üst çubuk unvanı rolün adıdır
+        $this->as('serpil')->from($k06)->post($k06.'/ver', ['penName' => $this->pen($v), 'role' => 'yok_boyle', '_form' => 'grant'])->assertSessionHas('qlm_error');
+        $this->as('serpil')->get($k06)->assertOk()->assertSee($this->pen($u).': Kitap Tasarımcısı')->assertSee('Pedagoji, Çocuk Edebiyatı');
+        $this->assertSame('Kitap Tasarımcısı', app(IdentityService::class)->viewer($u)->title);
+
+        // Ekip davetinde de rol tanımlı listeden gelir
+        $this->as('serpil')->post($k06.'/davet', ['email' => 'tasarim@example.org', 'role' => $code, 'seasonScoped' => 'on', '_form' => 'invite'])->assertRedirect();
+        $this->assertSame($code, DB::table('registration_invites')->where('email', 'tasarim@example.org')->value('role'));
+        $this->as('serpil')->from($k06)->post($k06.'/davet', ['email' => 'yok@example.org', 'role' => 'yok_boyle', '_form' => 'invite'])->assertSessionHas('qlm_error');
     }
 
     public function test_k12_koruma_vakasi_ustlenilir_gerekcesiz_kapanmaz_ve_onbellege_alinmaz(): void

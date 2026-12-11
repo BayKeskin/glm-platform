@@ -102,9 +102,9 @@ class InviteService
     {
         $need = $this->base->need($me, 'ustad', 'coordinator');
         $role = $need['role'];
-        $staffRole = is_string($staffRole) && $staffRole !== '' ? Check::enum($staffRole, 'role', RolesService::ROLES) : null;
+        $staffRole = is_string($staffRole) && $staffRole !== '' ? Check::enum($staffRole, 'role', RoleCatalog::codes()) : null;
         // Görev kuralı davette de geçerli: Üstad ve koordinatör görevini yalnızca koordinatör verebilir.
-        if (in_array($staffRole, ['ustad', 'coordinator'], true) && ! ($need['has'])('coordinator')) {
+        if (in_array($staffRole, RolesService::COORDINATOR_ONLY, true) && ! ($need['has'])('coordinator')) {
             throw ApiError::make(403, 'forbidden', t($staffRole === 'ustad' ? 'api.roles.ustadOnlyCoordinator' : 'api.roles.coordinatorOnlyCoordinator'));
         }
         $lang = $staffRole ? Check::optText($lang, 'languageCode', 8, 2) : null;
@@ -133,7 +133,7 @@ class InviteService
             AdminBase::audit($me, $role, 'invite.create', 'registration_invite', $id, ['new' => ['email' => $addr, 'role' => $staffRole, 'language' => $lang]]);
         });
         $this->mailer->send('email', $addr, t('api.mail.inviteSubject'), $staffRole
-            ? t('api.mail.inviteRoleBody', ['role' => t('admin.roles.role_'.$staffRole), 'link' => url(href('H-02')), 'days' => self::days()])
+            ? t('api.mail.inviteRoleBody', ['role' => RoleCatalog::name($staffRole), 'link' => url(href('H-02')), 'days' => self::days()])
             : t('api.mail.inviteBody', ['link' => url(href('H-02')), 'days' => self::days()]));
     }
 

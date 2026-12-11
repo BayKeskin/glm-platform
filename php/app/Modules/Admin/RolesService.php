@@ -12,8 +12,8 @@ use Illuminate\Support\Facades\DB;
 /** K-06: roller ve görevler (F2, roles.service.ts). Her değişiklik denetim kaydına yazılır. */
 class RolesService
 {
-    public const ROLES = ['ustad', 'coordinator', 'editor', 'board_member', 'applications_board', 'judge', 'critic', 'comment_moderator',
-        'data_officer', 'safeguarding_officer', 'legal_officer', 'mentor', 'translator_reviewer'];
+    /** Yalnızca koordinatörün verebildiği ve kaldırabildiği roller. Rol listesi role_definitions'tadır (RoleCatalog). */
+    public const COORDINATOR_ONLY = ['ustad', 'coordinator'];
 
     private const ADULT_AGE = 18;
 
@@ -44,7 +44,27 @@ class RolesService
             'twoFactor' => (bool) $x->two_factor_enabled, 'noncompeting' => (bool) $x->is_noncompeting])->all(),
             'pending' => [...$teachers->map(fn ($t) => ['kind' => 'teacher', 'id' => "{$t->institution_id}:{$t->account_id}", 'name' => $t->pen_name, 'who' => $t->name])->all(),
                 ...$insts->map(fn ($i) => ['kind' => 'institution', 'id' => $i->id, 'name' => $i->name, 'who' => null])->all()],
-            'canGrantUstad' => ($r['has'])('coordinator'), 'seasonId' => $this->base->currentSeason()?->id];
+            'canGrantUstad' => ($r['has'])('coordinator'), 'seasonId' => $this->base->currentSeason()?->id,
+            'definitions' => $this->definitions(), 'tags' => RoleCatalog::tags(), 'actingRole' => $r['role']];
+    }
+
+    /** Tanımlı roller ve her rolde etkin kaç kişi olduğu. */
+    private function definitions(): array
+    {
+        $counts = DB::table('staff_roles')->whereNull('revoked_at')
+            ->where(fn ($q) => $q->whereNull('valid_until')->orWhere('valid_until', '>', Clock::db()))
+            ->groupBy('role')->selectRaw('role, COUNT(DISTINCT account_id) AS n')->pluck('n', 'role');
+
+        return array_map(fn ($d) => ['code' => $d->code, 'name' => $d->name, 'system' => (bool) $d->is_system,
+            'people' => (int) ($counts[$d->code] ?? 0)], RoleCatalog::all());
+    }
+
+    /** Yeni rol tanımı (Üstad ya da koordinatör); denetim kaydına yazılır. */
+    public function define(string $me, mixed $name): string
+    {
+        $r = $this->base->need($me, 'coordinator', 'ustad');
+
+        return RoleCatalog::define($me, $r['role'], $name);
     }
 
     private function account(mixed $penName): object
@@ -68,13 +88,11 @@ class RolesService
     public function grant(string $me, array $b): void
     {
         $r = $this->base->need($me, 'coordinator', 'ustad');
-        $role = Check::enum($b['role'] ?? null, 'role', self::ROLES);
+        $role = Check::enum($b['role'] ?? null, 'role', RoleCatalog::codes());
         $lang = Check::optText($b['languageCode'] ?? null, 'languageCode', 8, 2);
+        // "Uzmanlık alanı" (craft) ayrı alan olarak kaldırıldı; eski çağrılar için kabul edilir.
         $craft = Check::optText($b['craftCode'] ?? null, 'craftCode', 40);
-        $specs = array_values(array_unique(array_filter(array_map(fn ($s) => is_string($s) ? trim($s) : '', (array) ($b['specialties'] ?? [])))));
-        if (count($specs) > 8 || collect($specs)->contains(fn ($s) => mb_strlen($s) < 2 || mb_strlen($s) > 40)) {
-            throw ApiError::make(422, 'validation', t('api.admin.validation'), ['specialties' => t('api.admin.fieldChoice')]);
-        }
+        $specInputs = RoleCatalog::parseTags($b['specialties'] ?? []);
         $until = $b['validUntil'] ?? null;
         $scoped = Check::bool($b['seasonScoped'] ?? false);
         $move = Check::bool($b['moveWorksOutOfContest'] ?? false);
@@ -114,7 +132,9 @@ class RolesService
         $wasStaff = $this->base->roles($target->id)->isNotEmpty();
         $program = $this->base->program();
         try {
-            DB::transaction(function () use ($wasStaff, $target, $role, $program, $seasonId, $lang, $craft, $specs, $until, $me, $noncomp, $mine, $r) {
+            DB::transaction(function () use ($wasStaff, $target, $role, $program, $seasonId, $lang, $craft, $specInputs, $until, $me, $noncomp, $mine, $r) {
+                // Yazılan her uzmanlık alanı etiket olur; görev etiket kodlarını tutar.
+                $specs = RoleCatalog::resolveTags($specInputs, $me);
                 if (! $wasStaff) {
                     DB::table('sessions')->where('account_id', $target->id)->whereNull('revoked_at')->update(['revoked_at' => Clock::db()]);
                 }
@@ -145,7 +165,7 @@ class RolesService
         $reason = Check::reason($reason);
         $row = DB::table('staff_roles')->where('id', AdminBase::uuid($roleId))->whereNull('revoked_at')->first(['id', 'account_id', 'role'])
             ?? throw ApiError::make(404, 'not_found', t('api.roles.roleNotFound'));
-        if (in_array($row->role, ['ustad', 'coordinator'], true) && ! ($r['has'])('coordinator')) {
+        if (in_array($row->role, self::COORDINATOR_ONLY, true) && ! ($r['has'])('coordinator')) {
             throw ApiError::make(403, 'forbidden', t($row->role === 'ustad' ? 'api.roles.ustadRevoke' : 'api.roles.coordinatorRevoke'));
         }
         DB::transaction(function () use ($row, $reason, $me, $r) {
