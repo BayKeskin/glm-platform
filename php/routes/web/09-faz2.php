@@ -49,7 +49,8 @@ Route::post(Screens::pattern('Y-13').'/cekil', [P::class, 'boardRecuse'])->middl
 
 $admin = fn (string $c, string $s, string $m) => Route::post(Screens::pattern($c).$s, [K::class, $m])->middleware('throttle:kimlik');
 Route::get(Screens::pattern('K-07'), [K::class, 'languagesPage'])->name('K-07');
-foreach (['/dil' => 'languageSave', '/olcut' => 'languageCheck', '/ac' => 'languageOpen', '/bolge' => 'regionSave', '/bolge-ac' => 'regionOpen'] as $s => $m) {
+foreach (['/dil' => 'languageSave', '/olcut' => 'languageCheck', '/ac' => 'languageOpen', '/bolge' => 'regionSave', '/bolge-ac' => 'regionOpen',
+    '/varsayilan' => 'languageDefault', '/dil-sil' => 'languageDelete', '/bolge-sil' => 'regionDelete'] as $s => $m) {
     $admin('K-07', $s, $m);
 }
 Route::get(Screens::pattern('K-16'), [K::class, 'analyticsPage'])->name('K-16');

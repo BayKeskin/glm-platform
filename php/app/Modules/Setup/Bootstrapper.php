@@ -74,7 +74,8 @@ class Bootstrapper
         $log = [];
         DB::transaction(function () use ($email, $pen, $birth, $extra, $organizer, $drafts, &$log) {
             DB::table('languages')->insertOrIgnore(['code' => 'tr', 'name_native' => 'Türkçe', 'direction' => 'ltr',
-                'ui_enabled' => true, 'content_enabled' => true, 'search_config' => 'turkish']);
+                'ui_enabled' => true, 'content_enabled' => true, 'search_config' => 'turkish',
+                'is_default' => ! DB::table('languages')->where('is_default', true)->exists()]);
             $log[] = t('boot.language');
 
             // TR pilot: hesap 10 yaştan, kayıt 14 yaştan; 18 altı veli onayı (yetişkin hesabıyla); 14 altı yalnızca rumuz ve
