@@ -89,6 +89,7 @@
   border: 1px solid var(--c-line-strong);
   border-radius: var(--l-radius);
   box-shadow: var(--shadow-floating);
+  font-family: var(--font-system);
   animation: hdr-fade var(--m-fast) ease-out;
 }
 @keyframes hdr-fade {
@@ -103,7 +104,7 @@
   letter-spacing: 1.2px;
   text-transform: uppercase;
   color: var(--c-secondary);
-  padding: 14px 0 4px;
+  padding: 10px 0 2px;
 }
 .hdr-row,
 .hdr-row-selected {
@@ -111,11 +112,18 @@
   align-items: center;
   min-height: var(--l-touch);
   padding: 0 0 0 20px;
-  font-family: var(--font-serif);
+  font-family: var(--font-system);
   font-size: var(--t-menu-item-size);
   line-height: var(--t-menu-item-line);
   color: var(--c-ink);
   text-decoration: none;
+}
+/* Fareyle kullanılan ekranlarda menü satırı daha sık; dokunmatikte 44 px kalır. */
+@media (pointer: fine) {
+  .hdr-row,
+  .hdr-row-selected {
+    min-height: var(--l-touch-fine);
+  }
 }
 .hdr-row:hover {
   color: var(--c-accent);
@@ -123,7 +131,7 @@
 .hdr-row-selected {
   font-weight: 600;
   text-decoration: underline;
-  text-underline-offset: 5px;
+  text-underline-offset: 4px;
   text-decoration-color: var(--c-accent);
 }
 .hdr-note {

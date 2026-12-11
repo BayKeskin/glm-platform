@@ -14,6 +14,7 @@
   --c-red: #A12A2A;
   --font-serif: Literata, 'Noto Serif', Georgia, serif;
   --font-sans: Inter, 'Noto Sans', system-ui, sans-serif;
+  --font-system: system-ui, -apple-system, 'Segoe UI', Roboto, 'Helvetica Neue', Arial, sans-serif;
   --font-arabic: 'Noto Naskh Arabic', serif;
   --s-1: 8px;
   --s-2: 16px;
@@ -37,10 +38,10 @@
   --t-ui-line: 22px;
   --t-label-size: 12px;
   --t-label-line: 16px;
-  --t-menu-item-size: 17px;
-  --t-menu-item-line: 22px;
+  --t-menu-item-size: 15px;
+  --t-menu-item-line: 20px;
   --t-menu-group-size: 11px;
-  --t-menu-group-line: 16px;
+  --t-menu-group-line: 14px;
   --l-max-width: 1200px;
   --l-page-width: 1120px;
   --l-reading-column: 680px;
@@ -49,6 +50,7 @@
   --l-radius: 4px;
   --l-rule: 1px;
   --l-touch: 44px;
+  --l-touch-fine: 34px;
   --l-logo-big: 52px;
   --l-logo-small: 28px;
   --l-focus-ring: 2px;
