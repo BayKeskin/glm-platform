@@ -6,6 +6,8 @@ use App\Http\Controllers\Controller;
 use App\Modules\Judging\DeclarationService;
 use App\Modules\Judging\JudgeService;
 use App\Support\ApiError;
+use App\Support\Clock;
+use App\Support\Fmt;
 use Illuminate\Http\Request;
 
 /**
@@ -99,6 +101,19 @@ class JudgeController extends Controller
         $this->judge->submit($me, $code, $body, $stage);
 
         return redirect($stage === 'final' ? href('J-05') : href('J-02'));
+    }
+
+    /** Not kâğıdı (notes.js): tek notu açar, günceller ya da siler; yanıtta notun kimliği ve kayıt saati. */
+    public function note(Request $r, string $blindCode)
+    {
+        $me = $this->me($r);
+        $id = $r->input('id');
+        $id = is_string($id) && preg_match('/^[0-9a-f-]{36}$/i', $id) ? strtolower($id) : null;
+        $num = fn ($k) => is_numeric($r->input($k)) ? (int) $r->input($k) : null;
+        $saved = $this->judge->note($me, self::code($blindCode), self::stage($r), $id, $num('start'), $num('end'),
+            (string) $r->input('excerpt', ''), (string) $r->input('note', ''), (bool) $r->input('remove'));
+
+        return response()->json(['id' => $saved, 'savedLabel' => t('notes.savedAt', ['time' => Fmt::dateTime(Clock::now(), 'HH:mm')])]);
     }
 
     // ------------------------------------------------------------------ J-04

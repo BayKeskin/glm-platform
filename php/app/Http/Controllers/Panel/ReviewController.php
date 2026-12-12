@@ -8,6 +8,8 @@ use App\Modules\Review\GuideService;
 use App\Modules\Review\MetricsService;
 use App\Modules\Review\ReviewService;
 use App\Support\ApiError;
+use App\Support\Clock;
+use App\Support\Fmt;
 use App\Support\Secrets;
 use Illuminate\Http\Request;
 
@@ -117,6 +119,15 @@ class ReviewController extends Controller
     {
         $id = $this->staff($r, 'editor');
         $sid = self::id($submissionId);
+        if ($r->expectsJson()) {
+            // Not kâğıdı (notes.js): tek notu açar, günceller ya da siler; yanıtta notun kimliği ve kayıt saati.
+            $pid = $r->input('id');
+            $pid = is_string($pid) && preg_match('/^[0-9a-f-]{36}$/i', $pid) ? strtolower($pid) : null;
+            $num = fn ($k) => is_numeric($r->input($k)) ? (int) $r->input($k) : null;
+            $saved = $this->review->passageNote($id, $sid, $pid, $num('start'), $num('end'), (string) $r->input('note', ''), (bool) $r->input('remove'));
+
+            return response()->json(['id' => $saved, 'savedLabel' => t('notes.savedAt', ['time' => Fmt::dateTime(Clock::now(), 'HH:mm')])]);
+        }
         $d = $this->review->detail($id, $sid);
         $list = array_map(fn ($p) => ['start' => $p['start'], 'end' => $p['end'], 'note' => $p['note']], $d['passages']);
         $remove = $r->input('remove');

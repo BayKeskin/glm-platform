@@ -31,7 +31,7 @@
   }
   $base = href('Y-02', ['submissionId' => $d['submissionId']]);
 @endphp
-@extends('layouts.app', ['title' => t('review.inspect.metaTitle'), 'mainClass' => 's-wide', 'styles' => ['studio', 'review'], 'scripts' => $d['mine'] ? ['review'] : [], 'noindex' => true])
+@extends('layouts.app', ['title' => t('review.inspect.metaTitle'), 'mainClass' => 'ed-desk', 'styles' => ['studio', 'review', 'notes'], 'scripts' => $d['mine'] ? ['review', 'notes'] : ['notes'], 'noindex' => true])
 @section('content')
 @include('panel.crumbs', ['items' => [[t('review.inspect.toQueue'), href('Y-01')], [t('review.inspect.toGuide'), href('Y-10')]]])
 <x-kicker>{{ t('review.inspect.kicker', ['kind' => t('review.kind.'.$d['kind']), 'no' => $d['partNo']]) }}</x-kicker>
@@ -46,61 +46,12 @@
   <p class="{{ $d['lock']['warn'] ? 's-warn' : 's-small' }}" @if($d['lock']['warn']) role="alert" @endif>{{ t($d['lock']['warn'] ? 'review.inspect.lockWarn' : 'review.inspect.lock', ['min' => $d['lock']['minutesLeft']]) }}</p>
 @endif
 
-<div class="rv-split">
-  <div class="rv-column">
-    @if ($d['kind'] === 'typo_fix')
-      <p class="s-small">{{ t('review.inspect.typoOnly') }}</p>
-      @if ($d['diff'])@include('panel.diff', ['ops' => $d['diff']])@endif
-    @else
-      <h2 class="s-heading">{{ t('review.inspect.textTitle') }}</h2>
-      <div class="rv-body" data-review-text tabindex="0" role="document">@foreach ($segments as $g)<span data-start="{{ $g['start'] }}" @if($g['sev']) data-sev="{{ $g['sev'] }}" @endif @class(['rv-mark' => $g['sev'], 'rv-passage' => $g['passage']])>{{ $g['text'] }}</span>@endforeach</div>
-    @endif
-    <div class="rv-sentinel" data-read-end aria-hidden="true"></div>
-
-    @if ($d['mine'] && $d['text'] !== null)
-      <p class="s-small">{{ t('review.inspect.markHint') }}</p>
-      <form method="post" action="{{ $base }}/pasaj" class="f-form" data-passage-form data-selected-label="{{ t('review.inspect.selected', ['text' => '{text}']) }}" hidden>
-        @csrf
-        <input type="hidden" name="_form" value="page">
-        <input type="hidden" name="start" data-start-input>
-        <input type="hidden" name="end" data-end-input>
-        <p class="s-small" data-selected></p>
-        <x-field name="note" :label="t('review.inspect.noteLabel')" maxlength="500"/>
-        <div class="f-actions"><x-text-link submit>{{ t('review.inspect.addPassage') }}</x-text-link></div>
-      </form>
-      @if ($d['passages'])
-        <h3 class="rv-h3">{{ t('review.inspect.passagesTitle') }}</h3>
-        <ul class="rv-plain">
-          @foreach ($d['passages'] as $p)
-            <li class="rv-finding">
-              <blockquote class="rv-quote">{{ mb_substr($p['excerpt'], 0, 200) }}</blockquote>
-              @if ($p['note'])<span class="s-small">{{ $p['note'] }}</span>@endif
-              <form method="post" action="{{ $base }}/pasaj">@csrf<input type="hidden" name="_form" value="page"><input type="hidden" name="remove" value="{{ $p['id'] }}"><x-text-link submit>{{ t('review.inspect.removePassage') }}</x-text-link></form>
-            </li>
-          @endforeach
-        </ul>
-      @endif
-    @endif
-
-    @if ($d['mine'])
-      <div id="karar">
-        @if ($d['readEnded'])
-          <x-primary-button :href="href('Y-03', ['submissionId' => $d['submissionId']])">{{ t('review.inspect.decide') }}</x-primary-button>
-        @else
-          <form method="post" action="{{ $base }}/okundu" data-read-end-form>
-            @csrf
-            <input type="hidden" name="_form" value="page">
-            <p class="s-small" role="status">{{ t('review.inspect.readMore') }}</p>
-            <x-text-link submit>{{ t('review.inspect.readDone') }}</x-text-link>
-          </form>
-          <x-primary-button :href="href('Y-03', ['submissionId' => $d['submissionId']])" data-decide hidden>{{ t('review.inspect.decide') }}</x-primary-button>
-        @endif
-      </div>
-    @endif
-  </div>
-
-  <aside class="rv-column" aria-label="{{ t('review.inspect.reportTitle') }}">
-    <h2 class="s-heading">{{ t('review.inspect.reportTitle') }}</h2>
+@php($annotate = $d['mine'] && $d['text'] !== null)
+<div class="ed-layout" data-anno-root data-anno-mode="range" @if ($annotate) data-anno-url="{{ $base }}/pasaj" @endif
+  data-l-saving="{{ t('notes.saving') }}" data-l-error="{{ t('notes.saveError') }}" data-l-quote="{{ t('notes.quote', ['text' => '{text}']) }}"
+  data-l-kick="{{ t('notes.editorNote') }}" data-l-remove="{{ t('notes.remove') }}">
+  <aside class="ed-left rv-column" aria-label="{{ t('review.inspect.reportTitle') }}">
+    <h2 class="ed-label">{{ t('review.inspect.reportTitle') }}</h2>
     @if ($r = $d['report'])
       <p class="s-text">{{ t('review.inspect.flagLine') }}: <x-status-label :kind="$flagKind($r['flag'])">{{ t('review.flag.'.$r['flag']) }}</x-status-label></p>
       @if ($r['flag'] === 'unscanned')<p class="s-warn">{{ t('review.inspect.unscannedWarn') }}</p>@endif
@@ -143,6 +94,69 @@
       <p class="s-warn">{{ t('review.inspect.noReport') }}</p>
     @endif
   </aside>
+
+  <div class="ed-center">
+    <div class="ed-sheet" data-anno-edge>
+      <div class="ed-page">
+        <p class="ed-kick">{{ t('review.inspect.kicker', ['kind' => t('review.kind.'.$d['kind']), 'no' => $d['partNo']]) }}</p>
+        <h2 class="ed-title">{{ $d['partTitle'] ?: $d['workTitle'] }}</h2>
+        @if ($d['kind'] === 'typo_fix')
+          <p class="s-small">{{ t('review.inspect.typoOnly') }}</p>
+          @if ($d['diff'])@include('panel.diff', ['ops' => $d['diff']])@endif
+        @else
+          <div class="rv-body" data-review-text data-anno-text tabindex="0" role="document" aria-label="{{ t('review.inspect.textTitle') }}">@foreach ($segments as $g)<span data-start="{{ $g['start'] }}" @if($g['sev']) data-sev="{{ $g['sev'] }}" @endif @class(['rv-mark' => $g['sev'], 'rv-passage' => $g['passage']])>{{ $g['text'] }}</span>@endforeach</div>
+        @endif
+        <div class="rv-sentinel" data-read-end aria-hidden="true"></div>
+      </div>
+    </div>
+
+    @if ($d['mine'])
+      <div id="karar">
+        @if ($d['readEnded'])
+          <x-primary-button :href="href('Y-03', ['submissionId' => $d['submissionId']])">{{ t('review.inspect.decide') }}</x-primary-button>
+        @else
+          <form method="post" action="{{ $base }}/okundu" data-read-end-form>
+            @csrf
+            <input type="hidden" name="_form" value="page">
+            <p class="s-small" role="status">{{ t('review.inspect.readMore') }}</p>
+            <x-text-link submit>{{ t('review.inspect.readDone') }}</x-text-link>
+          </form>
+          <x-primary-button :href="href('Y-03', ['submissionId' => $d['submissionId']])" data-decide hidden>{{ t('review.inspect.decide') }}</x-primary-button>
+        @endif
+      </div>
+    @endif
+  </div>
+
+  <aside class="ed-notes nt-list" data-anno-list aria-label="{{ t('notes.label') }}">
+    @if ($annotate)<p class="nt-hint" data-anno-empty>{{ t('review.inspect.markHint') }}</p>@endif
+    @foreach ($d['passages'] as $p)
+      <div class="nt-note nt-yellow" data-anno data-anno-kind="ed" data-id="{{ $p['id'] }}" data-start="{{ $p['start'] }}" data-end="{{ $p['end'] }}" data-excerpt="{{ $p['excerpt'] }}" tabindex="-1">
+        <span class="nt-kick">{{ t('notes.editorNote') }}</span>
+        <span class="nt-saved" data-anno-saved aria-live="polite"></span>
+        <p class="nt-quote">{{ t('notes.quote', ['text' => mb_strlen($p['excerpt']) > 90 ? mb_substr($p['excerpt'], 0, 90).'…' : $p['excerpt']]) }}</p>
+        @if ($annotate)
+          <label class="sr-only" for="nt-{{ $p['id'] }}">{{ t('notes.noteField') }}</label>
+          <textarea id="nt-{{ $p['id'] }}" class="nt-input" data-anno-input maxlength="1000" placeholder="{{ t('notes.placeholder') }}">{{ $p['note'] }}</textarea>
+          <form method="post" action="{{ $base }}/pasaj" class="nt-actions">@csrf<input type="hidden" name="_form" value="page"><input type="hidden" name="remove" value="{{ $p['id'] }}"><button type="submit" class="q-text-link" data-anno-remove>{{ t('notes.remove') }}</button></form>
+        @elseif ($p['note'])
+          <p class="nt-body">{{ $p['note'] }}</p>
+        @endif
+      </div>
+    @endforeach
+    @if ($annotate)
+      <template data-anno-template>
+        <div class="nt-note nt-yellow" data-anno data-anno-kind="ed" tabindex="-1">
+          <span class="nt-kick">{{ t('notes.newNote') }}</span>
+          <span class="nt-saved" data-anno-saved aria-live="polite"></span>
+          <p class="nt-quote" data-anno-quote></p>
+          <textarea class="nt-input" data-anno-input maxlength="1000" aria-label="{{ t('notes.noteField') }}" placeholder="{{ t('notes.placeholder') }}"></textarea>
+          <div class="nt-actions"><button type="button" class="q-text-link" data-anno-remove>{{ t('notes.cancel') }}</button></div>
+        </div>
+      </template>
+      <p class="nt-hint">{{ t('notes.editorShared') }}</p>
+    @endif
+  </aside>
+  <svg class="nt-wires" data-anno-wires aria-hidden="true" focusable="false"></svg>
 </div>
 
 @if ($d['kind'] === 'resubmission' && $d['diff'])

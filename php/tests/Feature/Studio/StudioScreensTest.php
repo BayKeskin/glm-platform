@@ -128,4 +128,20 @@ class StudioScreensTest extends TestCase
         $this->as('serpil')->get(href('S-04', ['workId' => $id, 'partNo' => 1], ['kaynak' => 'emanet']))
             ->assertOk()->assertSee(t('studio.editor.scriptureAdd'))->assertSee('data-insert="{{alıntı:', false);
     }
+
+    public function test_yazim_ekrani_bolumleri_solda_listeler_ve_bolum_ekle_dugmesi_yeni_bolume_gider(): void
+    {
+        $id = $this->newWork();
+        $this->as('serpil')->post(href('S-04', ['workId' => $id, 'partNo' => 1]), ['text' => 'Bir iki üç.', 'baseVersion' => 0]);
+        $w = (object) ['id' => $id];
+        $last = (int) DB::table('work_parts')->where('work_id', $id)->max('part_no');
+        $this->assertSame(1, $last);
+        $this->assertTrue((bool) DB::table('works')->where('id', $id)->value('is_serial'));
+        $add = href('S-04', ['workId' => $w->id, 'partNo' => $last + 1]);
+        $this->as('serpil')->get(href('S-04', ['workId' => $w->id, 'partNo' => 1]))->assertOk()
+            ->assertSee(t('studio.editor.partsTitle'))->assertSee(t('studio.editor.addPart'))->assertSee('href="'.$add.'"', false)
+            ->assertSee('aria-current="page"', false)->assertSee('class="ed-paper"', false);
+        // Yeni bölüm sayfasında düğme yok; bölüm listede "yeni bölüm" olarak görünür
+        $this->as('serpil')->get($add)->assertOk()->assertDontSee(t('studio.editor.addPart'))->assertSee(t('studio.editor.statusNew'));
+    }
 }

@@ -929,7 +929,7 @@
       "revKind_resubmission": "Düzeltilmiş gönderim",
       "revKind_typo_fix": "Yazım düzeltmesi",
       "formatHelp": "Yazı biçimi",
-      "formatBody": "Boş satır yeni paragraf açar. *Yıldızlar arası* italik olur. Tek başına *** satırı sahne geçişidir. “## ” ile başlayan satır ara başlıktır. Şiirde boş satır kıtayı ayırır.",
+      "formatBody": "Enter yeni paragraf açar; paragraflar kitaptaki gibi girintili dizilir. İtalik için metni seçip “İtalik”e basın. Sahne geçişi ve ara başlık üstteki düğmelerdedir. Şiirde boş satır kıtayı ayırır.",
       "scripture": "Ayet ve hadis ekle",
       "scriptureSearch": "Kaynakta ara",
       "scriptureFind": "Ara",
@@ -938,7 +938,26 @@
       "scriptureManual": "Kaynakta yoksa elle ekleyin:",
       "scriptureRef": "Kaynak (sure ve âyet ya da hadis kitabı)",
       "scriptureText": "Alıntı metni",
-      "scriptureAddManual": "Elle ekle"
+      "scriptureAddManual": "Elle ekle",
+      "partsTitle": "Bölümler",
+      "addPart": "+ Bölüm ekle",
+      "partLine": "{no}. {title}",
+      "partUntitled": "{no}. bölüm",
+      "current": "(açık)",
+      "statusLine": "{no}. bölüm · {status}",
+      "statusNew": "yeni bölüm",
+      "toolbarLabel": "Biçim",
+      "tbParagraph": "Paragraf",
+      "tbHeading": "Ara başlık",
+      "tbItalic": "İtalik",
+      "tbScene": "Sahne geçişi",
+      "paperLabel": "Bölüm metni: Enter yeni paragraf açar",
+      "notesLabel": "Notlar ve öneriler",
+      "noteEditor": "Editör notu",
+      "noteEditorGeneral": "Editörün genel notu",
+      "noteMissing": "İşaretlenen yer metinde artık bulunamadı: “{text}”",
+      "notesNone": "Bu bölümde not yok. Editör düzeltme isterse notları burada, ilgili yerin yanında görünür.",
+      "formatPlain": "Betik kapalıyken düz yazı alanı açılır: boş satır yeni paragraf açar, *yıldızlar arası* italik olur, tek başına *** satırı sahne geçişidir, “## ” ile başlayan satır ara başlıktır."
     },
     "submit": {
       "metaTitle": "Gönderim onayı",
@@ -1373,7 +1392,7 @@
       "typoOnly": "Yazım düzeltmesi: yalnızca değişen yerler gösterilir.",
       "diffTitle": "Önceki sürümle fark",
       "diffHint": "Çizgili sözcükler silindi, altı çizili sözcükler eklendi.",
-      "markHint": "Metinde bir pasaj seçip not ekleyerek işaretleyebilirsiniz; işaretler düzeltme isteğinde yazara gider.",
+      "markHint": "Metinde bir yeri seçin; sağda bir not kâğıdı açılır ve yazdıkça kaydedilir. Notlar düzeltme isteğinde yazara gider.",
       "selected": "Seçili pasaj: “{text}”",
       "noteLabel": "Pasaj notu (isteğe bağlı)",
       "addPassage": "Pasajı işaretle",
@@ -4429,7 +4448,8 @@
       "autoRejectNote": "Tekrarlayan ihlal: bu sezonun {n}. reddi. Editörün gerekçesi: {note}",
       "autoChangesNote": "{n}. düzeltme isteği; kurula aktarıldı. Editörün notu: {note}",
       "notYoursDecision": "Bu gönderim artık sizde değil; yazar geri almış ya da kilit düşmüş olabilir. Karar kaydedilmedi.",
-      "previousNotPublished": "Önceki bölüm henüz yayımlanmadı. Bölümler sırayla yayımlanır; önce önceki bölümü karara bağlayın."
+      "previousNotPublished": "Önceki bölüm henüz yayımlanmadı. Bölümler sırayla yayımlanır; önce önceki bölümü karara bağlayın.",
+      "noteTooLong": "Not en fazla 1000 karakter olabilir. Kısaltıp yeniden deneyin."
     },
     "guide": {
       "codeFormat": "Kod \"YR-4.2\" biçiminde olmalı.",
@@ -4828,7 +4848,10 @@
       "accuracyNoteRequired": "Doğruluk hatasını işaretlediyseniz neyin hatalı olduğunu yazın.",
       "recuseLocked": "Tur kilitlendi; çekilme artık işlenmez. Koordinatöre yazın.",
       "minutesClosed": "Bu tur açık değil. Tutanak yalnızca açık turda onaylanır.",
-      "minutesScoresMissing": "Kısa listedeki bütün eserlere puan vermeden tutanak onaylanmaz. Eksik puanları gönderin."
+      "minutesScoresMissing": "Kısa listedeki bütün eserlere puan vermeden tutanak onaylanmaz. Eksik puanları gönderin.",
+      "noteTooLong": "Not en fazla 1000 karakter olabilir. Kısaltıp yeniden deneyin.",
+      "badRange": "Seçilen yer metnin dışında. Metinde yeri yeniden seçin.",
+      "tooManyNotes": "Bu eserde en fazla 100 not tutulabilir. Gereksiz notları silip yeniden deneyin."
     },
     "results": {
       "computeCoordinator": "Sonucu yalnızca koordinatör hesaplar. Koordinatöre başvurun.",
@@ -5107,5 +5130,24 @@
     "legalKept": "{kind}: yayımlanmış metin ya da taslak var, atlandı",
     "mailFailed": "Şifre bağlantısı gönderilemedi: {message}",
     "next": "Sıradaki adımlar: şifreyi e-postadaki bağlantıyla belirleyin; hukuk sorumlusunu atayıp taslak metinleri Hukuki metinler ekranında yayımlatın; bölgeyi hukuk incelemesi tarihiyle açın; ekibi Roller ekranından davet edin."
+  },
+  "notes": {
+    "label": "Notlar",
+    "hint": "Metinde bir yeri seçin; sağda bir not kâğıdı açılır. Yazdıklarınız kendiliğinden kaydedilir.",
+    "newNote": "Yeni not",
+    "editorNote": "Editör notu",
+    "judgeNote": "Hakem notu",
+    "placeholder": "Bu yer için notunuz",
+    "saving": "Kaydediliyor…",
+    "savedAt": "Kaydedildi {time}",
+    "saveError": "Kaydedilemedi",
+    "remove": "Notu sil",
+    "cancel": "Vazgeç",
+    "count": "{n, plural, =0 {Henüz not yok.} other {# not}}",
+    "judgePrivate": "Hakem notları yalnızca sizde görünür; yazar ve diğer hakemler görmez.",
+    "editorShared": "Editör notları “Düzeltme iste” kararıyla yazarın yazım ekranında, ilgili yerin yanında görünür.",
+    "noteField": "Not",
+    "add": "Notu ekle",
+    "quote": "“{text}”"
   }
 }
