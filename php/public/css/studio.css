@@ -412,3 +412,396 @@ body:has(.s-scrim) {
     grid-template-columns: 1fr;
   }
 }
+
+/* ---- S-04 yazım ekranı (2026-12-12, tuval Editor.dc.html): masa zemininde beyaz kâğıt, solda bölümler, sağda notlar.
+   Kâğıt ve not kâğıdı, "kutu yok" kuralının bilinçli istisnasıdır (Hocam: Word/LibreOffice benzeri yazı alanı). */
+.ed-desk {
+  display: flex;
+  flex-direction: column;
+  gap: var(--s-3);
+  background: var(--c-tint-secondary);
+  min-height: 100vh;
+  padding: var(--s-4) var(--s-3) var(--s-6);
+  box-sizing: border-box;
+}
+.ed-desk > * {
+  width: 100%;
+  max-width: var(--l-desk-width);
+  margin-inline: auto;
+  box-sizing: border-box;
+}
+.ed-bar {
+  max-width: var(--l-desk-width);
+  justify-content: space-between;
+  gap: var(--s-1) var(--s-3);
+}
+.ed-bar-where,
+.ed-bar-actions {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  gap: var(--s-1) var(--s-3);
+}
+.ed-bar-work {
+  color: var(--c-ink);
+  font-family: var(--font-serif);
+  font-style: italic;
+  font-size: var(--t-lede-size);
+  text-decoration: none;
+  min-height: var(--l-touch);
+  display: inline-flex;
+  align-items: center;
+}
+.ed-bar-work:hover {
+  text-decoration: underline;
+  text-underline-offset: 4px;
+}
+.ed-bar-small,
+.ed-saved {
+  font-size: var(--t-label-size);
+  line-height: var(--t-label-line);
+  color: var(--c-secondary);
+}
+.ed-saved {
+  color: var(--c-ok-text);
+}
+.ed-send {
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  min-height: var(--l-touch);
+  padding: 0 var(--s-3);
+  border: 1.5px solid var(--c-accent);
+  border-radius: var(--l-pill);
+  background: transparent;
+  color: var(--c-accent);
+  font: inherit;
+  font-family: var(--font-sans);
+  font-weight: 600;
+  cursor: pointer;
+}
+.ed-send:hover {
+  background: var(--c-tint-accent);
+}
+.ed-send:focus-visible,
+.ed-add:focus-visible,
+.ed-part:focus-visible,
+.ed-tool:focus-visible,
+.ed-title:focus-visible {
+  outline: var(--l-focus-ring) solid var(--c-accent);
+  outline-offset: 2px;
+}
+.ed-layout {
+  position: relative;
+  display: grid;
+  grid-template-columns: minmax(0, 1fr);
+  gap: var(--s-4);
+  max-width: var(--l-desk-width);
+  margin: 0 auto;
+}
+@media (min-width: 1000px) {
+  .ed-layout {
+    grid-template-columns: var(--l-side-width) minmax(0, var(--l-sheet-width));
+  }
+  .ed-notes {
+    grid-column: 2;
+  }
+}
+@media (min-width: 1240px) {
+  .ed-layout {
+    grid-template-columns: var(--l-side-width) minmax(0, var(--l-sheet-width)) var(--l-notes-width);
+  }
+  .ed-notes {
+    grid-column: 3;
+    grid-row: 1;
+  }
+}
+@media (min-width: 1000px) {
+  .ed-layout-wide-left {
+    grid-template-columns: var(--l-notes-width) minmax(0, var(--l-sheet-width));
+  }
+}
+@media (min-width: 1240px) {
+  .ed-layout-wide-left {
+    grid-template-columns: var(--l-notes-width) minmax(0, var(--l-sheet-width)) var(--l-notes-width);
+  }
+}
+@media (max-width: 999px) {
+  .ed-left {
+    order: 2;
+  }
+  .ed-notes {
+    order: 1;
+  }
+}
+.ed-left {
+  align-self: start;
+  display: flex;
+  flex-direction: column;
+  gap: var(--s-1);
+  min-width: 0;
+}
+.ed-label {
+  margin: 0;
+  font-family: var(--font-sans);
+  font-size: var(--t-label-size);
+  line-height: var(--t-label-line);
+  letter-spacing: 1.2px;
+  text-transform: uppercase;
+  font-weight: 600;
+}
+.ed-parts {
+  list-style: none;
+  margin: 0;
+  padding: 0;
+  display: flex;
+  flex-direction: column;
+}
+.ed-part {
+  display: flex;
+  justify-content: space-between;
+  align-items: center;
+  gap: var(--s-1);
+  min-height: var(--l-touch);
+  padding: 0 10px;
+  border-radius: var(--l-radius-field);
+  color: var(--c-secondary);
+  text-decoration: none;
+  font-size: var(--t-ui-size);
+}
+a.ed-part:hover {
+  color: var(--c-ink);
+  background: var(--c-paper);
+}
+.ed-part[aria-current="page"] {
+  background: var(--c-paper);
+  color: var(--c-ink);
+  font-weight: 600;
+}
+.ed-part-name {
+  min-width: 0;
+  overflow: hidden;
+  text-overflow: ellipsis;
+  white-space: nowrap;
+}
+.ed-part-status {
+  flex: none;
+  font-size: var(--t-label-size);
+  font-weight: 400;
+}
+.ed-add {
+  align-self: flex-start;
+  display: inline-flex;
+  align-items: center;
+  min-height: var(--l-touch);
+  margin-top: var(--s-1);
+  padding: 0 var(--s-3);
+  border: 1.5px solid var(--c-accent);
+  border-radius: var(--l-pill);
+  color: var(--c-accent);
+  font-weight: 600;
+  text-decoration: none;
+}
+.ed-add:hover {
+  background: var(--c-tint-accent);
+}
+.ed-tools {
+  padding-top: var(--s-2);
+}
+.ed-tools summary {
+  font-size: var(--t-ui-size);
+}
+.ed-prev {
+  margin: 0;
+  font-family: var(--font-serif);
+  font-style: italic;
+  font-size: var(--t-ui-size);
+  line-height: var(--t-ui-line);
+  color: var(--c-secondary);
+  white-space: pre-wrap;
+}
+.ed-center {
+  display: flex;
+  flex-direction: column;
+  gap: var(--s-2);
+  min-width: 0;
+}
+.ed-center .f-form {
+  gap: var(--s-1);
+}
+.ed-center .f-actions:empty {
+  display: none;
+}
+.ed-sheet {
+  background: var(--c-sheet);
+  border: var(--l-rule) solid var(--c-sheet-line);
+  border-radius: var(--l-radius-sheet);
+}
+.ed-toolbar {
+  position: sticky;
+  top: 0;
+  z-index: 2;
+  display: flex;
+  flex-wrap: wrap;
+  gap: 0 var(--s-1);
+  padding: 0 var(--s-2);
+  background: var(--c-paper);
+  border-bottom: var(--l-rule) solid var(--c-sheet-line);
+  border-radius: var(--l-radius-sheet) var(--l-radius-sheet) 0 0;
+}
+.ed-toolbar[hidden] {
+  display: none;
+}
+.ed-tool {
+  min-height: var(--l-touch);
+  padding: 0 var(--s-1);
+  background: none;
+  border: 0;
+  border-radius: var(--l-radius-field);
+  color: var(--c-secondary);
+  font: inherit;
+  font-size: var(--t-ui-size);
+  cursor: pointer;
+}
+.ed-tool:hover,
+.ed-tool[aria-pressed="true"] {
+  background: var(--c-field);
+  color: var(--c-ink);
+}
+.ed-tool-italic {
+  font-family: var(--font-serif);
+  font-style: italic;
+}
+.ed-page {
+  padding: var(--s-5) var(--s-5) var(--s-6);
+}
+@media (max-width: 640px) {
+  .ed-page {
+    padding: var(--s-3) var(--s-2) var(--s-5);
+  }
+  .ed-paper > p {
+    text-align: start;
+  }
+}
+.ed-kick {
+  margin: 0;
+  text-align: center;
+  font-size: var(--t-label-size);
+  line-height: var(--t-label-line);
+  letter-spacing: 1.2px;
+  text-transform: uppercase;
+  color: var(--c-secondary);
+}
+.ed-title {
+  display: block;
+  width: 100%;
+  box-sizing: border-box;
+  margin: var(--s-1) 0 var(--s-4);
+  padding: 0;
+  border: 0;
+  background: transparent;
+  color: var(--c-ink);
+  text-align: center;
+  font-family: var(--font-serif);
+  font-size: var(--t-cover-size);
+  line-height: var(--t-cover-line);
+  font-weight: 600;
+}
+.ed-title::placeholder {
+  color: var(--c-line-strong);
+}
+.ed-plain {
+  display: block;
+  width: 100%;
+  box-sizing: border-box;
+  min-height: 60vh;
+  padding: 0;
+  border: 0;
+  background: transparent;
+  color: var(--c-ink);
+  font-family: var(--font-serif);
+  font-size: var(--t-reading-size);
+  line-height: var(--t-reading-line);
+  resize: vertical;
+}
+.ed-plain[hidden] {
+  display: none;
+}
+/* Kâğıt: kitap mizanpajı. Paragraf ilk satırı girintili, iki yana yaslı, aralarında küçük boşluk; bölümün, ara
+   başlığın ve sahne geçişinin ardındaki ilk paragraf girintisiz. */
+.ed-paper,
+.ed-preview {
+  min-height: 60vh;
+  font-family: var(--font-serif);
+  font-size: var(--t-reading-size);
+  line-height: var(--t-reading-line);
+  color: var(--c-ink);
+  outline: none;
+  caret-color: var(--c-accent);
+}
+.ed-paper > p {
+  margin: 0 0 0.45em;
+  text-indent: 1.5em;
+  text-align: justify;
+  hyphens: auto;
+}
+.ed-paper > p:first-child,
+.ed-paper > h2 + p,
+.ed-paper > .ed-scene + p,
+.ed-paper > .ed-cite + p {
+  text-indent: 0;
+}
+.ed-paper > h2 {
+  margin: 1.2em 0 0.6em;
+  font-family: var(--font-serif);
+  font-size: var(--t-subtitle-size);
+  line-height: var(--t-subtitle-line);
+  font-weight: 600;
+  text-align: center;
+}
+.ed-paper > p.ed-scene {
+  margin: 0.6em 0 1em;
+  text-indent: 0;
+  text-align: center;
+  letter-spacing: 0.8em;
+  color: var(--c-secondary);
+}
+.ed-paper > .ed-cite {
+  margin: 0.3em 1.5em 1em;
+  padding-inline-start: 1em;
+  border-inline-start: 2px solid var(--c-accent);
+  text-indent: 0;
+  white-space: pre-wrap;
+  user-select: all;
+}
+.ed-paper > .ed-cite small {
+  display: block;
+  padding-top: var(--s-1);
+  font-family: var(--font-sans);
+  font-size: var(--t-label-size);
+  letter-spacing: 1.2px;
+  text-transform: uppercase;
+  color: var(--c-secondary);
+  text-align: end;
+}
+.ed-paper[data-empty]::before {
+  content: attr(data-placeholder);
+  display: block;
+  height: 0;
+  color: var(--c-secondary);
+  pointer-events: none;
+}
+.ed-paper:focus-visible {
+  outline: none;
+}
+.ed-sheet:focus-within {
+  border-color: var(--c-line-strong);
+}
+.ed-notes-empty {
+  margin: 0;
+}
+/* Gizli bölümler (çakışma kutusu, uyarılar) görünür kalmasın: .s-section'ın flex düzeni hidden'ı ezmesin. */
+.s-section[hidden],
+.ed-desk [hidden] {
+  display: none;
+}

@@ -320,6 +320,49 @@ class ReviewService
         });
     }
 
+    /**
+     * Tek pasaj notu (Y-02 not kâğıdı, otomatik kayıt): $passageId yoksa yeni not açılır, varsa notu güncellenir.
+     * Boş not ya da $remove notu siler. Konumlar metnin kod noktası cinsindendir (mb_substr ile aynı).
+     */
+    public function passageNote(string $editorId, string $id, ?string $passageId, ?int $start, ?int $end, string $note, bool $remove = false): ?string
+    {
+        $s = $this->mine($editorId, $id);
+        if ($s->kind === 'typo_fix') {
+            throw ApiError::make(422, 'typo_fix', t('api.review.typoNoPassages'));
+        }
+        $note = trim($note);
+        $own = fn () => DB::table('submission_passages')->where('submission_id', $id)->where('id', $passageId);
+        if ($passageId !== null && ! $own()->exists()) {
+            throw ApiError::notFound();
+        }
+        if ($remove || $note === '') {
+            if ($passageId !== null) {
+                $own()->delete();
+            }
+
+            return null;
+        }
+        if (mb_strlen($note) > 1000) {
+            throw ApiError::make(422, 'validation', t('api.review.noteTooLong'), ['note' => t('api.review.noteTooLong')]);
+        }
+        if ($passageId !== null) {
+            $own()->update(['note' => $note]);
+
+            return $passageId;
+        }
+        $len = mb_strlen($s->body_text);
+        if ($start === null || $end === null || $start < 0 || $end > $len || $end <= $start
+            || DB::table('submission_passages')->where('submission_id', $id)->count() >= 50) {
+            throw ApiError::make(422, 'bad_range', t('api.review.badRange'));
+        }
+        $pid = Secrets::uuid();
+        DB::table('submission_passages')->insert(['id' => $pid, 'submission_id' => $id, 'start_pos' => $start, 'end_pos' => $end,
+            'excerpt' => mb_substr(mb_substr($s->body_text, $start, $end - $start), 0, 600), 'note' => $note,
+            'created_by' => $editorId, 'created_at' => Clock::db()]);
+
+        return $pid;
+    }
+
     /** Devret: kilit düşer, gönderim kuyruğa döner ve bu editöre bir daha verilmez. */
     public function handoff(string $editorId, string $id, string $reason): void
     {

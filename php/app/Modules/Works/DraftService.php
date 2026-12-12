@@ -66,11 +66,24 @@ class DraftService
         $body = $raw ? json_decode($raw, true) : null;
 
         $editorNote = null;
+        $passages = [];
         if ($part && $part->status === 'changes_requested') {
-            $editorNote = DB::table('review_decisions as d')->join('submissions as s', 's.id', '=', 'd.submission_id')
+            $decision = DB::table('review_decisions as d')->join('submissions as s', 's.id', '=', 'd.submission_id')
                 ->where('s.part_id', $part->id)->where('d.outcome', 'request_changes')->orderByDesc('d.created_at')
-                ->value('d.note_to_author');
+                ->first(['d.note_to_author', 'd.submission_id']);
+            $editorNote = $decision->note_to_author ?? null;
+            // Editörün işaretlediği yerler: metin sonradan değişebileceği için yazım ekranı yeri alıntıyla bulur.
+            $passages = $decision ? DB::table('submission_passages')->where('submission_id', $decision->submission_id)
+                ->whereNotNull('note')->orderBy('start_pos')->get(['id', 'excerpt', 'note'])
+                ->map(fn ($p) => ['id' => $p->id, 'excerpt' => $p->excerpt, 'note' => $p->note])->all() : [];
         }
+
+        // Sol sütun: eserin bölümleri ve "Bölüm ekle" (yeni bölüm numarası açılabiliyorsa).
+        $siblings = DB::table('work_parts')->where('work_id', $workId)->orderBy('part_no')->get(['part_no', 'title', 'status', 'is_final']);
+        $last = (int) $siblings->max('part_no');
+        $finalSent = $siblings->contains(fn ($p) => $p->is_final && ! in_array($p->status, ['draft', 'rejected', 'changes_requested'], true));
+        $addPartNo = in_array($w->status, self::OPEN, true) && ! $finalSent && ($w->is_serial || $last === 0)
+            && ($part || $partNo !== $last + 1) ? $last + 1 : null;
 
         $season = $this->base->seasonOf($w->season_id);
         $theme = $season ? DB::table('themes')->where('season_id', $season['season']->id)
@@ -114,6 +127,9 @@ class DraftService
             ],
             'titleMaxLength' => self::TITLE_MAX,
             'editorNote' => $editorNote,
+            'passages' => $passages,
+            'parts' => $siblings->map(fn ($p) => ['partNo' => (int) $p->part_no, 'title' => $p->title, 'status' => $p->status])->all(),
+            'addPartNo' => $addPartNo,
             // Zamanlı gönderim gönderim anında engele takıldıysa bölüm taslağa döner; neden editörde yazılır.
             'scheduleFailed' => $part && $part->status === 'draft' && in_array($part->schedule_failed_reason, SubmitService::BLOCKERS, true)
                 ? $part->schedule_failed_reason : null,

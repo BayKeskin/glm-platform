@@ -112,4 +112,30 @@ class JudgingScreensTest extends TestCase
         $this->as('poyraz')->get(href('S-13', ['workId' => $w]))->assertOk()->assertSee(t('studio.result.award_second'))
             ->assertSee(t('studio.result.criteriaTitle'))->assertDontSee('hakem1');
     }
+
+    public function test_j03_hakem_notu_otomatik_kaydedilir_guncellenir_silinir_baska_hakem_goremez(): void
+    {
+        $url = href('J-03', ['blindCode' => 'DY-0103']);
+        $this->ok('hakem1', $url, 'J-03')
+            && $this->as('hakem1')->get($url)->assertSee('data-anno-root', false)->assertSee($url.'/not', false);
+        $res = $this->as('hakem1')->withCredentials()->postJson($url.'/not', ['start' => 3, 'end' => 12, 'excerpt' => 'bir yer', 'note' => 'Güzel geçiş.'])
+            ->assertOk()->assertJsonStructure(['id', 'savedLabel']);
+        $id = $res->json('id');
+        $this->assertStringStartsWith(t('notes.savedAt', ['time' => '']), $res->json('savedLabel'));
+        $this->as('hakem1')->postJson($url.'/not', ['id' => $id, 'note' => 'Güzel geçiş, ama uzun.'])->assertOk()->assertJson(['id' => $id]);
+        $this->assertSame('Güzel geçiş, ama uzun.', DB::table('judge_passages')->where('id', $id)->value('note'));
+        $this->as('hakem1')->get($url)->assertOk()->assertSee('Güzel geçiş, ama uzun.');
+        // Geçersiz aralık ve başka hakemin notu
+        $this->as('hakem1')->postJson($url.'/not', ['start' => 9, 'end' => 2, 'excerpt' => 'x', 'note' => 'n'])->assertStatus(422);
+        $other = DB::table('judge_assignments')->where('blind_code', 'DY-0103')->where('judge_account_id', '!=', $this->accountId('hakem1'))
+            ->join('accounts as c', 'c.id', '=', 'judge_assignments.judge_account_id')->value('c.id');
+        if ($other) {
+            $pen = DB::table('profiles')->where('account_id', $other)->value('pen_name');
+            $this->as($pen)->postJson($url.'/not', ['id' => $id, 'note' => 'ele geçir'])->assertNotFound();
+        }
+        // Boş not siler
+        $this->as('hakem1')->postJson($url.'/not', ['id' => $id, 'note' => ''])->assertOk()->assertJson(['id' => null]);
+        $this->assertFalse(DB::table('judge_passages')->where('id', $id)->exists());
+        $this->assertContains($this->as('zeynep')->postJson($url.'/not', ['start' => 0, 'end' => 3, 'excerpt' => 'x', 'note' => 'n'])->status(), [403, 404]);
+    }
 }

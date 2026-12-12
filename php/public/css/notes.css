@@ -1,0 +1,159 @@
+/* Not kâğıtları (S-04, Y-02, J-03; tuval Editor.dc.html ve EditorYorum.dc.html): metindeki işaretli yer vurgulanır,
+   yandaki renkli not kâğıdına ince bir çizgiyle bağlanır. Sarı editör, mavi hakem, yeşil öneri. notes.js geniş
+   ekranda notları işaretin hizasına yerleştirir ve çizgileri çizer; dar ekranda notlar metnin altında sıralanır. */
+.nt-list {
+  position: relative;
+  display: flex;
+  flex-direction: column;
+  gap: var(--s-2);
+  min-width: 0;
+}
+.nt-list.is-pinned > .nt-note {
+  position: absolute;
+  inset-inline: 0;
+}
+.nt-note {
+  position: relative;
+  box-sizing: border-box;
+  padding: 12px 14px 14px;
+  border-radius: var(--l-radius);
+  box-shadow: 0 1px 3px var(--c-note-shadow);
+  font-family: var(--font-sans);
+  font-size: var(--t-ui-size);
+  line-height: var(--t-ui-line);
+  color: var(--c-ink);
+  transition: top var(--m-fast) ease;
+}
+.nt-note:focus-visible,
+.nt-note.is-active {
+  outline: var(--l-focus-ring) solid var(--c-accent);
+  outline-offset: 2px;
+}
+.nt-yellow {
+  background: var(--c-note-yellow);
+}
+.nt-blue {
+  background: var(--c-note-blue);
+}
+.nt-green {
+  background: var(--c-note-green);
+}
+.nt-kick {
+  display: block;
+  padding-bottom: 4px;
+  padding-inline-end: var(--s-5);
+  font-size: var(--t-label-size);
+  line-height: var(--t-label-line);
+  letter-spacing: 1.1px;
+  text-transform: uppercase;
+  font-weight: 600;
+}
+.nt-yellow .nt-kick {
+  color: var(--c-note-yellow-ink);
+}
+.nt-blue .nt-kick {
+  color: var(--c-note-blue-ink);
+}
+.nt-green .nt-kick {
+  color: var(--c-note-green-ink);
+}
+.nt-saved {
+  position: absolute;
+  top: 10px;
+  inset-inline-end: 12px;
+  font-size: var(--t-label-size);
+  line-height: var(--t-label-line);
+  color: var(--c-secondary);
+}
+.nt-quote {
+  margin: 0 0 4px;
+  font-family: var(--font-serif);
+  font-style: italic;
+  color: var(--c-secondary);
+}
+.nt-body {
+  margin: 0;
+  white-space: pre-wrap;
+}
+.nt-input {
+  display: block;
+  width: 100%;
+  box-sizing: border-box;
+  min-height: 88px;
+  padding: 0;
+  border: 0;
+  background: transparent;
+  color: var(--c-ink);
+  font: inherit;
+  resize: vertical;
+}
+.nt-input:focus-visible {
+  outline: none;
+}
+.nt-input::placeholder {
+  color: var(--c-secondary);
+}
+.nt-actions {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 0 var(--s-2);
+}
+.nt-actions .q-text-link,
+.nt-actions .q-danger {
+  font-size: var(--t-label-size);
+  color: var(--c-secondary);
+}
+.nt-hint {
+  margin: 0;
+  font-size: var(--t-label-size);
+  line-height: var(--t-label-line);
+  color: var(--c-secondary);
+}
+.nt-missing {
+  margin: 0 0 4px;
+  font-size: var(--t-label-size);
+  color: var(--c-secondary);
+}
+.nt-wires {
+  position: absolute;
+  inset: 0;
+  width: 100%;
+  height: 100%;
+  pointer-events: none;
+  overflow: visible;
+}
+.nt-wires path {
+  fill: none;
+  stroke-width: 1;
+}
+.nt-wires .nt-wire-ed {
+  stroke: var(--c-note-yellow-ink);
+}
+.nt-wires .nt-wire-jd {
+  stroke: var(--c-note-blue-ink);
+}
+.nt-wires .nt-wire-sp {
+  stroke: var(--c-note-green-ink);
+}
+.nt-wires path.is-active {
+  stroke-width: 2;
+}
+/* İşaretli yer: CSS vurgu arayüzü (metne öge eklemez; yazı alanında da güvenle çalışır). */
+::highlight(qlm-ed) {
+  background-color: var(--c-note-yellow);
+}
+::highlight(qlm-jd) {
+  background-color: var(--c-note-blue);
+}
+::highlight(qlm-sp) {
+  background-color: var(--c-note-green);
+}
+::highlight(qlm-active-ed) {
+  background-color: var(--c-note-yellow-mark);
+}
+::highlight(qlm-active-jd) {
+  background-color: var(--c-note-blue-mark);
+}
+::highlight(qlm-active-sp) {
+  background-color: var(--c-note-green-mark);
+}

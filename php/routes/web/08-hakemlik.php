@@ -16,6 +16,7 @@ Route::post(Screens::pattern('J-05'), [J::class, 'minutes'])->middleware('thrott
 Route::get(Screens::pattern('J-02'), [J::class, 'home'])->name('J-02');
 Route::get(Screens::pattern('J-03'), [J::class, 'work'])->name('J-03')->where('blindCode', $code);
 Route::post(Screens::pattern('J-03'), [J::class, 'score'])->where('blindCode', $code)->middleware('throttle:taslak');
+Route::post(Screens::pattern('J-03').'/not', [J::class, 'note'])->where('blindCode', $code)->middleware('throttle:taslak');
 Route::get(Screens::pattern('J-04'), [J::class, 'recusePage'])->name('J-04')->where('blindCode', $code);
 Route::post(Screens::pattern('J-04'), [J::class, 'recuse'])->where('blindCode', $code)->middleware('throttle:kimlik');
 

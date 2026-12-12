@@ -81,6 +81,39 @@ class ReviewScreensTest extends TestCase
         $this->as('zeynep')->post($s07, ['text' => $text.' Son.', 'onizle' => '1'])->assertOk()->assertSee(t('studio.typo.diffTitle'));
     }
 
+    public function test_y02_not_kagidi_kendiliginden_kaydedilir_ve_duzeltme_isteginde_yazim_ekraninda_gorunur(): void
+    {
+        $s = $this->queued();
+        $y02 = href('Y-02', ['submissionId' => $s->id]);
+        $this->as('ahmet')->post($y02.'/al');
+        $this->as('ahmet')->get($y02)->assertOk()->assertSee('data-anno-url="'.$y02.'/pasaj"', false)->assertSee(t('review.inspect.markHint'));
+        $res = $this->as('ahmet')->withCredentials()->postJson($y02.'/pasaj', ['start' => 0, 'end' => 12, 'note' => 'İlk taslak'])
+            ->assertOk()->assertJsonStructure(['id', 'savedLabel']);
+        $id = $res->json('id');
+        $this->as('ahmet')->postJson($y02.'/pasaj', ['id' => $id, 'note' => 'Bu cümleyi kısaltın.'])->assertOk()->assertJson(['id' => $id]);
+        $row = DB::table('submission_passages')->where('id', $id)->first(['note', 'start_pos', 'end_pos', 'excerpt']);
+        $this->assertSame('Bu cümleyi kısaltın.', $row->note);
+        $this->assertSame([0, 12], [(int) $row->start_pos, (int) $row->end_pos]);
+        // İkinci not açılıp silinir; aralık dışı reddedilir
+        $tmp = $this->as('ahmet')->postJson($y02.'/pasaj', ['start' => 20, 'end' => 30, 'note' => 'geçici'])->json('id');
+        $this->as('ahmet')->postJson($y02.'/pasaj', ['id' => $tmp, 'remove' => true])->assertOk()->assertJson(['id' => null]);
+        $this->assertFalse(DB::table('submission_passages')->where('id', $tmp)->exists());
+        $this->as('ahmet')->postJson($y02.'/pasaj', ['start' => 5, 'end' => 999999, 'note' => 'x'])->assertStatus(422);
+        $this->as('ahmet')->get($y02)->assertOk()->assertSee('Bu cümleyi kısaltın.')->assertSee('data-anno', false);
+
+        // Düzeltme isteği: yazar yazım ekranında notu, alıntıyı ve bölüm listesini görür
+        $this->as('ahmet')->withCredentials()->postJson($y02.'/okundu')->assertOk();
+        $y03 = href('Y-03', ['submissionId' => $s->id]);
+        $this->as('ahmet')->post($y03, ['outcome' => 'request_changes', 'reasonCode' => 'YR-1.1', 'noteToAuthor' => 'Girişi sıkılaştırın.']);
+        $this->assertSame('decided', DB::table('submissions')->where('id', $s->id)->value('status'));
+        $s04 = href('S-04', ['workId' => $s->work_id, 'partNo' => $s->part_no]);
+        $html = $this->as('zeynep')->get($s04)->assertOk()
+            ->assertSee('Bu cümleyi kısaltın.')->assertSee('Girişi sıkılaştırın.')->assertSee('data-excerpt="'.e($row->excerpt).'"', false)
+            ->assertSee(t('studio.editor.partsTitle'))->assertSee('data-paper', false)->assertSee('form="e-form"', false)
+            ->getContent();
+        $this->assertStringNotContainsString('ahmet', $html);
+    }
+
     public function test_bir_baskasinin_kilitli_gonderimi_acilmaz(): void
     {
         $s = $this->queued();

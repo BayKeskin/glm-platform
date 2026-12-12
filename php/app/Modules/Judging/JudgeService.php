@@ -6,6 +6,7 @@ use App\Modules\Admin\AdminBase;
 use App\Modules\Admin\Check;
 use App\Support\ApiError;
 use App\Support\Clock;
+use App\Support\Secrets;
 use Illuminate\Support\Facades\DB;
 
 /**
@@ -118,7 +119,50 @@ class JudgeService
             'citations' => ['total' => $cites->count(), 'matched' => $cites->filter(fn ($c) => $c === 'matched')->count()],
             'weights' => $this->weights($a->season_id), 'state' => $st,
             'readOnly' => in_array($st, ['submitted', 'recusal_pending'], true) || $this->closed($a->round_status, $a->closes_at),
-            'values' => $values, 'submittedAt' => $a->submitted_at && $a->locked_at ? Clock::parse($a->submitted_at) : null];
+            'values' => $values, 'submittedAt' => $a->submitted_at && $a->locked_at ? Clock::parse($a->submitted_at) : null,
+            'notes' => DB::table('judge_passages')->where('assignment_id', $a->id)->orderBy('start_pos')->get(['id', 'start_pos', 'end_pos', 'excerpt', 'note'])
+                ->map(fn ($n) => ['id' => $n->id, 'start' => (int) $n->start_pos, 'end' => (int) $n->end_pos, 'excerpt' => $n->excerpt, 'note' => $n->note])->all()];
+    }
+
+    /**
+     * Hakem notu (J-03 not kâğıdı, otomatik kayıt): $noteId yoksa yeni not, varsa güncelleme; boş not ya da $remove siler.
+     * Notlar yalnızca hakemin kendi atamasındadır; puan kilitlenince ya da tur kapanınca değişmez.
+     */
+    public function note(string $me, string $code, ?string $stage, ?string $noteId, ?int $start, ?int $end, string $excerpt, string $note, bool $remove = false): ?string
+    {
+        $a = $this->writable($me, $code, $stage);
+        $note = trim($note);
+        $own = fn () => DB::table('judge_passages')->where('assignment_id', $a->id)->where('id', $noteId);
+        if ($noteId !== null && ! $own()->exists()) {
+            throw ApiError::notFound();
+        }
+        if ($remove || $note === '') {
+            if ($noteId !== null) {
+                $own()->delete();
+            }
+
+            return null;
+        }
+        if (mb_strlen($note) > 1000) {
+            throw ApiError::make(422, 'validation', t('api.judging.noteTooLong'), ['note' => t('api.judging.noteTooLong')]);
+        }
+        if ($noteId !== null) {
+            $own()->update(['note' => $note, 'updated_at' => Clock::db()]);
+
+            return $noteId;
+        }
+        $excerpt = trim(preg_replace('/\s+/u', ' ', $excerpt));
+        if ($start === null || $end === null || $start < 0 || $end <= $start || $end - $start > 20000 || $excerpt === '') {
+            throw ApiError::make(422, 'bad_range', t('api.judging.badRange'));
+        }
+        if (DB::table('judge_passages')->where('assignment_id', $a->id)->count() >= 100) {
+            throw ApiError::make(422, 'too_many', t('api.judging.tooManyNotes'));
+        }
+        $id = Secrets::uuid();
+        DB::table('judge_passages')->insert(['id' => $id, 'assignment_id' => $a->id, 'start_pos' => $start, 'end_pos' => $end,
+            'excerpt' => mb_substr($excerpt, 0, 600), 'note' => $note, 'created_at' => Clock::db(), 'updated_at' => Clock::db()]);
+
+        return $id;
     }
 
     private function writable(string $me, string $code, ?string $stage): object

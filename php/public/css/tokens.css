@@ -29,6 +29,18 @@
   --c-tint-accent: #F5E4DE;
   --c-dialog: #FFFDF8;
   --c-on-icon: #FFFFFF;
+  --c-sheet: #FFFFFF;
+  --c-sheet-line: #DDD7CC;
+  --c-note-yellow: #FBEFB0;
+  --c-note-yellow-mark: #F6DF7A;
+  --c-note-yellow-ink: #7A5600;
+  --c-note-green: #DCEFD9;
+  --c-note-green-mark: #BFE0B9;
+  --c-note-green-ink: #2F6B3F;
+  --c-note-blue: #D6E6F5;
+  --c-note-blue-mark: #B4D0EC;
+  --c-note-blue-ink: #2D5F8A;
+  --c-note-shadow: rgba(28, 27, 25, 0.14);
   --c-green: #2F6B3F;
   --c-yellow: #8A6100;
   --c-red: #A12A2A;
@@ -81,6 +93,11 @@
   --l-pill: 999px;
   --l-status-dot: 26px;
   --l-field-error-dot: 18px;
+  --l-desk-width: 1400px;
+  --l-sheet-width: 760px;
+  --l-notes-width: 280px;
+  --l-side-width: 220px;
+  --l-radius-sheet: 6px;
   --m-fast: 150ms;
   --m-base: 200ms;
   --shadow-floating: 0 12px 32px rgba(28, 27, 25, 0.10);
@@ -115,6 +132,18 @@
   --c-tint-accent: #3A2420;
   --c-dialog: #1E1D1A;
   --c-on-icon: #171614;
+  --c-sheet: #201F1C;
+  --c-sheet-line: #3A3833;
+  --c-note-yellow: #4A3E14;
+  --c-note-yellow-mark: #6B5718;
+  --c-note-yellow-ink: #F0D58E;
+  --c-note-green: #21392A;
+  --c-note-green-mark: #2F5239;
+  --c-note-green-ink: #B4DDBF;
+  --c-note-blue: #1D2F42;
+  --c-note-blue-mark: #2A4560;
+  --c-note-blue-ink: #B5D2EE;
+  --c-note-shadow: rgba(0, 0, 0, 0.40);
 }
 [data-theme='sepia'] {
   --c-paper: #F3EAD8;
@@ -146,6 +175,18 @@
   --c-tint-accent: #F0DACF;
   --c-dialog: #F8F0E0;
   --c-on-icon: #FFFFFF;
+  --c-sheet: #FBF6EA;
+  --c-sheet-line: #D3C4A6;
+  --c-note-yellow: #F7E7A6;
+  --c-note-yellow-mark: #EFD677;
+  --c-note-yellow-ink: #6E4F00;
+  --c-note-green: #DCE8D6;
+  --c-note-green-mark: #BFD8B6;
+  --c-note-green-ink: #2F6B3F;
+  --c-note-blue: #D9E4EE;
+  --c-note-blue-mark: #B8CFE3;
+  --c-note-blue-ink: #2D5F8A;
+  --c-note-shadow: rgba(59, 47, 34, 0.18);
 }
 @media (prefers-color-scheme: dark) {
   :root:not([data-theme]) {
@@ -178,6 +219,18 @@
     --c-tint-accent: #3A2420;
     --c-dialog: #1E1D1A;
     --c-on-icon: #171614;
+    --c-sheet: #201F1C;
+    --c-sheet-line: #3A3833;
+    --c-note-yellow: #4A3E14;
+    --c-note-yellow-mark: #6B5718;
+    --c-note-yellow-ink: #F0D58E;
+    --c-note-green: #21392A;
+    --c-note-green-mark: #2F5239;
+    --c-note-green-ink: #B4DDBF;
+    --c-note-blue: #1D2F42;
+    --c-note-blue-mark: #2A4560;
+    --c-note-blue-ink: #B5D2EE;
+    --c-note-shadow: rgba(0, 0, 0, 0.40);
   }
 }
 @media (max-width: 640px) {
