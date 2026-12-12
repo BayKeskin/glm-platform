@@ -13,93 +13,116 @@
 body{margin:0}
 a{color:#1C1B19}a:hover{color:#8A3B2A}
 button{font:inherit;cursor:pointer;color:inherit}
-button:focus-visible,a:focus-visible,input:focus-visible{outline:2px solid #8A3B2A;outline-offset:3px}
-.prose p{margin:0 0 .9em}
-.preview .prose p{margin:0;text-indent:1.4em}
-.preview .prose p.flush{text-indent:0}
+button:focus-visible,a:focus-visible,input:focus-visible,textarea:focus-visible{outline:2px solid #8A3B2A;outline-offset:3px}
+.page p{margin:0 0 .45em;text-indent:1.5em;text-align:justify;hyphens:auto}
+.page p.flush{text-indent:0}
 .preview .tool{display:none}
+.preview .page p{text-indent:1.5em}
 .preview .dc{float:left;font-size:3.9em;line-height:.82;padding:.08em .12em 0 0;font-weight:600}
 .preview .sc{font-variant:small-caps;letter-spacing:.5px}
 .preview .hl,.preview .sp{background:none !important;border:0 !important}
-.preview .open{padding-top:72px;text-align:center}
-.write .brk{color:#6B6760}
+.preview .wire{display:none}
+.row{display:grid;grid-template-columns:minmax(0,760px) 280px;column-gap:40px;position:relative}
+.preview .row{grid-template-columns:minmax(0,760px) 0}
+.cell{background:#FFFFFF;border-left:1px solid #DDD7CC;border-right:1px solid #DDD7CC;padding:0 88px}
+.wire{position:absolute;height:0;border-top:1px solid #8A6100;left:calc(760px - 88px);width:calc(88px + 40px)}
+.postit{position:relative;font-family:Inter,system-ui,sans-serif;font-size:13px;line-height:20px;border-radius:4px;padding:12px 14px 14px;box-shadow:0 1px 3px rgba(28,27,25,.14);text-align:left;border:0;width:100%;box-sizing:border-box}
+.kick{display:block;font-size:11px;letter-spacing:1.1px;text-transform:uppercase;font-weight:600;padding-bottom:4px}
 </style>
 </helmet>
-<div class="{{mode}}" style="min-height: 100vh; background: #FAF8F3; color: #1C1B19; font-family: Inter, system-ui, sans-serif; font-size: 15px; line-height: 22px">
+<div class="{{mode}}" style="min-height: 100vh; background: #F1ECE3; color: #1C1B19; font-family: Inter, system-ui, sans-serif; font-size: 15px; line-height: 22px">
 
 <dc-import name="Header" big="{{ false }}" hint-size="100%,84px"></dc-import>
-<div style="border-top: 1px solid #E4E0D8; border-bottom: 1px solid #E4E0D8"><div style="display: flex; flex-wrap: wrap; align-items: center; justify-content: space-between; gap: 8px 24px; max-width: 1240px; margin: 0 auto; padding: 4px 24px; box-sizing: border-box">
+
+<div style="background: #FAF8F3; border-top: 1px solid #E4E0D8; border-bottom: 1px solid #E4E0D8"><div style="display: flex; flex-wrap: wrap; align-items: center; justify-content: space-between; gap: 8px 24px; max-width: 1400px; margin: 0 auto; padding: 4px 24px; box-sizing: border-box">
 <div style="display: flex; flex-wrap: wrap; align-items: baseline; gap: 16px">
 <span style="font-size: 12px; letter-spacing: 1.2px; text-transform: uppercase; color: #6B6760">Stüdyo</span>
 <span style="font-family: Literata, Georgia, serif; font-style: italic; font-size: 16px">Saatçinin Çırağı</span>
+<span style="font-size: 13px; color: #6B6760">7. bölüm · {{statusText}}</span>
 </div>
 <div style="display: flex; flex-wrap: wrap; align-items: center; gap: 8px 24px; font-size: 14px">
-<span style="font-size: 13px; color: #6B6760">Kaydedildi 21.14</span>
-<a href="Bolum.dc.html" class="tool" style="display: inline-flex; align-items: center; min-height: 44px">Yayındaki bölümler</a>
+<span style="font-size: 13px; color: #2F6B3F">{{savedText}}</span>
 <button onClick="{{togglePreview}}" style="background: none; border: 0; padding: 0; min-height: 44px; text-decoration: underline; text-underline-offset: 4px">{{previewLabel}}</button>
-<button onClick="{{openSend}}" style="min-height: 44px; padding: 0 24px; border: 0; border-radius: 4px; background: #8A3B2A; color: #FAF8F3; font-weight: 500">Gönder</button>
+<button onClick="{{openSend}}" style="background: none; border: 0; padding: 0; min-height: 44px; text-decoration: underline; text-underline-offset: 4px">Zamanla</button>
+<button onClick="{{openSend}}" style="min-height: 44px; padding: 0 24px; border: 1.5px solid #8A3B2A; border-radius: 999px; background: transparent; color: #8A3B2A; font-weight: 600">Gönder</button>
 </div>
 </div></div>
 
 <sc-if value="{{showSend}}" hint-placeholder-val="{{false}}">
-<section aria-label="Gönderim onayı" style="border-bottom: 1px solid #1C1B19; background: #FAF8F3">
+<section aria-label="Gönderim onayı" style="background: #FAF8F3; border-bottom: 1px solid #E4E0D8">
 <div style="max-width: 620px; margin: 0 auto; padding: 32px 24px; display: flex; flex-direction: column; gap: 16px">
 <div style="font-size: 12px; letter-spacing: 1.2px; text-transform: uppercase; color: #6B6760">Gönderim onayı</div>
 <p style="margin: 0; font-family: Literata, Georgia, serif; font-size: 22px; line-height: 32px">Yedinci bölüm, 303 kelime. Bugünkü listeye sayılır; denetim en geç 24 saat içinde sonuçlanır.</p>
-<p style="margin: 0; font-size: 13px; line-height: 20px; color: #6B6760">Bu, düzeltme isteğinden sonraki yeniden gönderimdir; ilk gönderim saatiniz korunur. Gönderdikten sonra metin değiştirilemez; yayımlandıktan sonraki 24 saat içinde yalnızca yazım düzeltmesi yapılabilir.</p>
-<label style="display: flex; align-items: center; gap: 12px; min-height: 44px"><input type="checkbox" style="width: 20px; height: 20px; accent-color: #8A3B2A"> Bu bölümü ben yazdım.</label>
-<label style="display: flex; align-items: center; gap: 12px; min-height: 44px"><input type="checkbox" style="width: 20px; height: 20px; accent-color: #8A3B2A"> Bu, eserin son bölümü.</label>
+<p style="margin: 0; font-size: 13px; line-height: 20px; color: #6B6760">Gönderdikten sonra metin değiştirilemez; yayımlandıktan sonraki 24 saat içinde yalnızca yazım düzeltmesi yapılabilir.</p>
+<label style="display: flex; align-items: center; gap: 12px; min-height: 44px; padding: 0 14px; border-radius: 10px; background: #F3EEE4; cursor: pointer"><input type="checkbox" style="width: 20px; height: 20px; accent-color: #8A3B2A"> Bu bölümü ben yazdım. <span aria-hidden="true" style="color: #8A3B2A">*</span></label>
 <div style="display: flex; flex-wrap: wrap; align-items: center; gap: 24px">
-<button onClick="{{confirmSend}}" style="min-height: 44px; padding: 0 24px; border: 0; border-radius: 4px; background: #8A3B2A; color: #FAF8F3; font-weight: 500">Şimdi gönder</button>
+<button onClick="{{confirmSend}}" style="min-height: 44px; padding: 0 24px; border: 0; border-radius: 999px; background: #8A3B2A; color: #FAF8F3; font-weight: 600">Şimdi gönder</button>
 <button onClick="{{closeSend}}" style="background: none; border: 0; padding: 0; min-height: 44px; text-decoration: underline; text-underline-offset: 4px">Vazgeç</button>
-<span style="font-size: 13px; color: #6B6760">ya da yarın 08.00 için zamanla</span>
 </div>
 </div>
 </section>
 </sc-if>
 
-<div style="display: flex; flex-wrap: wrap; gap: 0 48px; max-width: 1240px; margin: 0 auto; padding: 40px 24px 96px; box-sizing: border-box">
+<div style="display: grid; grid-template-columns: 220px minmax(0, 1fr); gap: 40px; max-width: 1400px; margin: 0 auto; padding: 40px 24px 96px; box-sizing: border-box">
 
-<nav class="tool" aria-label="Bölümler" style="flex: 1 1 180px; max-width: 220px; display: flex; flex-direction: column; gap: 2px; padding-bottom: 32px; font-size: 13px; color: #6B6760">
+<nav class="tool" aria-label="Bölümler" style="display: flex; flex-direction: column; gap: 2px; font-size: 14px; color: #6B6760">
 <div style="font-size: 12px; letter-spacing: 1.2px; text-transform: uppercase; font-weight: 600; color: #1C1B19; padding-bottom: 8px">Bölümler</div>
 <sc-for list="{{parts}}" as="p" hint-placeholder-count="7">
-<div style="display: flex; justify-content: space-between; gap: 12px; padding: 6px 0; border-bottom: 1px solid #E4E0D8; {{p.css}}"><span>{{p.no}}. {{p.title}}</span><span>{{p.status}}</span></div>
+<a href="#" style="display: flex; justify-content: space-between; align-items: center; gap: 12px; min-height: 44px; padding: 0 10px; border-radius: 8px; text-decoration: none; {{p.css}}"><span>{{p.no}}. {{p.title}}</span><span style="font-size: 12px">{{p.status}}</span></a>
 </sc-for>
-<div style="padding-top: 12px; line-height: 20px">Bu hafta ara hakkınız duruyor. Dönemin bitimine 49 gün var.</div>
+<button onClick="{{addPart}}" style="margin-top: 16px; min-height: 44px; padding: 0 20px; border: 1.5px solid #8A3B2A; border-radius: 999px; background: transparent; color: #8A3B2A; font-weight: 600">+ Bölüm ekle</button>
+<div style="padding-top: 16px; font-size: 13px; line-height: 20px">Bu hafta ara hakkınız duruyor. Dönemin bitimine 49 gün var.</div>
+<div style="padding-top: 24px; font-size: 12px; letter-spacing: 1.2px; text-transform: uppercase; font-weight: 600; color: #1C1B19">Önceki bölümün sonu</div>
+<p style="margin: 6px 0 0; font-family: Literata, Georgia, serif; font-style: italic; font-size: 14px; line-height: 22px">…Usta kapıdan çıkarken dönüp bakmadı. Anahtar tezgâhın üstünde, sabah güneşinde parlıyordu.</p>
 </nav>
 
-<main style="flex: 999 1 560px; min-width: 0; display: flex; flex-direction: column">
+<main style="min-width: 0">
 
-<p class="tool" style="margin: 0 0 32px; max-width: 620px; font-family: Literata, Georgia, serif; font-style: italic; font-size: 16px; line-height: 26px; color: #6B6760">Altıncı bölümün sonu: …Usta kapıdan çıkarken dönüp bakmadı. Anahtar tezgâhın üstünde, sabah güneşinde parlıyordu.</p>
+<div class="row tool"><div style="background: #FAF8F3; border: 1px solid #DDD7CC; border-bottom: 0; border-radius: 6px 6px 0 0; display: flex; flex-wrap: wrap; align-items: center; gap: 4px 18px; padding: 6px 20px; font-size: 13px; color: #6B6760">
+<span style="font-weight: 700">Kalın</span><span style="font-family: Literata, Georgia, serif; font-style: italic; background: #F3EEE4; color: #1C1B19; border-radius: 10px; padding: 8px 10px; margin: 0 -10px">İtalik</span><span>Ara başlık</span><span>Sahne geçişi</span><span style="margin-left: auto">303 kelime · sınır 300–3000</span><button onClick="{{toggleInfo}}" title="Yazı biçimi" style="width: 44px; height: 44px; margin: -6px -12px -6px -8px; padding: 0; display: inline-flex; align-items: center; justify-content: center; background: none; border: 0; color: #B7851A"><span style="width: 22px; height: 22px; display: inline-flex; align-items: center; justify-content: center; border: 1.5px solid #B7851A; border-radius: 999px; font-family: Literata, Georgia, serif; font-style: italic; font-weight: 700; line-height: 1; {{infoDotCss}}">i</span></button>
+</div><div></div></div>
 
-<div class="open" style="max-width: 620px; display: flex; flex-direction: column; gap: 8px; padding-bottom: 32px">
+<sc-if value="{{infoOpen}}" hint-placeholder-val="{{true}}">
+<div class="row tool"><div style="background: #FFFFFF; border-left: 1px solid #DDD7CC; border-right: 1px solid #DDD7CC; padding: 16px 16px 0">
+<div style="position: relative; padding: 16px 56px 16px 16px; background: #FBF0D2; border: 1px solid #EBD39A; border-radius: 14px; color: #6E4F00; font-size: 14px; line-height: 22px">
+<div style="font-weight: 600; padding-bottom: 6px">Yazı biçimi</div>
+Enter yeni paragraf açar; paragraflar kitaptaki gibi girintili dizilir. Kalın ya da italik için sözü seçip düğmeye basın (Ctrl+B, Ctrl+I); seçili yer zaten öyleyse düğme basılı görünür ve ikinci basış biçimi kaldırır. Seçmeden basarsanız bundan sonra yazdığınız söz biçimli olur, yeniden basınca düz yazıya dönersiniz. Ara başlık imlecin bulunduğu paragrafı başlık yapar; sahne geçişi imlecin altına ayraç koyar.
+<button onClick="{{toggleInfo}}" title="Kapat" style="position: absolute; top: 0; right: 0; width: 44px; height: 44px; padding: 0; background: none; border: 0; border-radius: 999px; color: #6E4F00; font-size: 18px">×</button>
+</div>
+</div><div></div></div>
+</sc-if>
+
+<div class="row"><div class="cell" style="padding-top: 72px">
+<div class="open" style="display: flex; flex-direction: column; gap: 8px; padding-bottom: 40px; text-align: center">
 <div style="font-size: 12px; letter-spacing: 1.2px; text-transform: uppercase; color: #6B6760">Yedinci bölüm</div>
 <h1 style="margin: 0; font-family: Literata, Georgia, serif; font-size: 40px; line-height: 44px; font-weight: 600">Emanet Saat</h1>
-<div class="tool" style="font-size: 12px; letter-spacing: 1.2px; text-transform: uppercase; color: #8A6100">{{statusText}}</div>
 </div>
+</div><div></div></div>
 
-<div class="prose" style="font-family: Literata, Georgia, serif; font-size: 19px; line-height: 30px; display: flex; flex-direction: column">
+<div class="page" style="font-family: Literata, Georgia, serif; font-size: 19px; line-height: 30px">
 
-<div style="display: flex; flex-wrap: wrap; gap: 0 40px; align-items: flex-start">
-<div style="flex: 0 1 620px; min-width: 0">
+<div class="row"><div class="cell">
 <p class="flush"><span class="dc">D</span><span class="sc">ükkânın kepengini</span> o sabah Yusuf açtı. Ustası üç gündür gelmiyordu; anahtarı bırakırken tek bir şey söylemişti: “Tezgâhın altındaki çekmeceye dokunma.”</p>
-<p>İnsan, dokunmaması söylenen şeyi düşünmeden edemiyor. Yusuf camları sildi, saatleri kurdu, kapının önünü süpürdü; aklı hep o çekmecedeydi. Öğleye doğru yaşlı bir kadın girdi içeri. Elinde mendile sarılı <span class="sp" style="border-bottom: 2px dotted #8A6100; {{spCss}}">birşey</span> vardı.</p>
+<p>İnsan, dokunmaması söylenen şeyi düşünmeden edemiyor. Yusuf camları sildi, saatleri kurdu, kapının önünü süpürdü; aklı hep o çekmecedeydi. Öğleye doğru yaşlı bir kadın girdi içeri. Elinde mendile sarılı <span class="sp" style="border-bottom: 2px dotted #2F6B3F; {{spCss}}">birşey</span> vardı.</p>
 </div>
-<button class="tool" onClick="{{pickSpell}}" style="flex: 1 1 220px; max-width: 300px; text-align: left; background: none; border: 0; margin: 0 0 16px; font-family: Inter, system-ui, sans-serif; font-size: 13px; line-height: 20px; {{spNoteCss}}"><span style="display: block; font-size: 12px; letter-spacing: 1.2px; text-transform: uppercase; color: #6B6760">Yazım önerisi</span>“bir şey” ayrı yazılır.</button>
-</div>
+<div class="tool" style="padding-top: 60px">
+<span class="wire" style="top: 76px; border-top-color: #2F6B3F"></span>
+<button class="postit" onClick="{{pickSpell}}" style="background: #DCEFD9; {{spNoteCss}}"><span class="kick" style="color: #2F6B3F">Yazım önerisi</span>“bir şey” ayrı yazılır.</button>
+</div></div>
 
-<div style="display: flex; flex-wrap: wrap; gap: 0 40px; align-items: flex-start">
-<div style="flex: 0 1 620px; min-width: 0">
+<div class="row"><div class="cell">
 <p>— Hasan Usta yok mu, dedi.</p>
 <p>— Birkaç güne döner teyze. Ben bakayım.</p>
 <p>Kadın mendili açtı. İçinden kapağı çizilmiş, zinciri kopuk bir cep saati çıktı. Durmuştu. Akrep ile yelkovan dördü on geçeyi gösteriyordu.</p>
-</div>
-</div>
-
-<div style="display: flex; flex-wrap: wrap; gap: 0 40px; align-items: flex-start">
-<div style="flex: 0 1 620px; min-width: 0">
 <p>— Rahmetlinin, dedi kadın. <span class="hl" style="padding: 2px 0; {{edCss}}">Otuz yıl önce Hasan Usta’ya bırakmıştı, “Dönünce alırım” diye.</span> Dönemedi. Usta saati bana getirdi, “Emanet sahibine gider” dedi. Ben de bugüne kadar kurmadım. Kurarsam onun vakti geçecek sandım.</p>
-<p>Yusuf saati avucuna aldı. Hafifti. İnsanın ömründen otuz yıl tutan bir şeyin bu kadar hafif olması tuhaf geldi ona.</p>
+</div>
+<div class="tool" style="padding-top: 140px">
+<span class="wire" style="top: 156px"></span>
+<button class="postit" onClick="{{pickEd}}" style="background: #FBEFB0; {{edNoteCss}}"><span class="kick" style="color: #8A6100">Editör notu · düzeltme istendi</span>Üçüncü bölümde saatin yirmi yıl önce bırakıldığı yazıyor, burada otuz yıl. Hangisi doğruysa iki bölümü eşitler misiniz?</button>
+</div></div>
+
+<div class="row"><div class="cell">
+<p>Yusuf saati avucuna aldı. Hafifti. İnsanın ömründen <span class="hl" style="padding: 2px 0; {{ed2Css}}">otuz yıl tutan</span> bir şeyin bu kadar hafif olması tuhaf geldi ona.</p>
 <p>— Kurayım mı, diye sordu.</p>
 <p>Kadın bir süre sustu. Vitrindeki saatlerin hepsi birden tıkırdıyordu; her biri başka bir vakti gösteriyor, hiçbiri ötekini beklemiyordu.</p>
 <p>— Kur evladım, dedi sonunda. Emanet durdukça eskimiyor ama insan eskiyor. Ben onu saklamakla korudum sandım. Meğer korumak, sahibine yakışır hâlde tutmakmış.</p>
@@ -107,50 +130,47 @@ button:focus-visible,a:focus-visible,input:focus-visible{outline:2px solid #8A3B
 <p>Kadın gülümsedi, mendili katlayıp çantasına koydu. Parasını sordu. Yusuf ne diyeceğini bilemedi; ustası olsa ne derdi, onu da bilemedi.</p>
 <p>— Usta dönünce konuşursunuz, dedi.</p>
 </div>
-<button class="tool" onClick="{{pickEd}}" style="flex: 1 1 220px; max-width: 300px; text-align: left; background: none; border: 0; margin: 0 0 16px; font-family: Inter, system-ui, sans-serif; font-size: 13px; line-height: 20px; {{edNoteCss}}"><span style="display: block; font-size: 12px; letter-spacing: 1.2px; text-transform: uppercase; color: #8A6100">Editör notu · düzeltme istendi</span>Üçüncü bölümde saatin yirmi yıl önce bırakıldığı yazıyor, burada otuz yıl. Hangisi doğruysa iki bölümü eşitler misiniz? Aşağıdaki “otuz yıl tutan” cümlesi de buna bağlı.</button>
-</div>
+<div class="tool" style="padding-top: 10px">
+<span class="wire" style="top: 26px"></span>
+<button class="postit" onClick="{{pickEd2}}" style="background: #FBEFB0; {{ed2NoteCss}}"><span class="kick" style="color: #8A6100">Editör notu</span>Bu cümle de yukarıdaki yılla birlikte değişmeli.</button>
+</div></div>
 
-<div style="display: flex; flex-wrap: wrap; gap: 0 40px; align-items: flex-start">
-<div style="flex: 0 1 620px; min-width: 0">
-<div class="brk" aria-hidden="true" style="text-align: center; padding: .6em 0 1.2em; letter-spacing: .8em">***</div>
+<div class="row"><div class="cell">
+<div class="brk" aria-hidden="true" style="text-align: center; padding: .6em 0 1em; letter-spacing: .8em; color: #6B6760">***</div>
 <p class="flush">Akşam, dükkânı kapatmadan önce defteri açtı. Ustası her emaneti bu deftere yazardı: kimin, ne zaman, ne için. İlk sayfada, ustanın kargacık burgacık yazısıyla bir âyet meali duruyordu:</p>
-</div>
-</div>
-
-<div style="display: flex; flex-wrap: wrap; gap: 0 40px; align-items: flex-start">
-<div style="flex: 0 1 620px; min-width: 0">
-<blockquote style="margin: .3em 1.4em 1.2em; padding: 0 0 0 1em; border-left: 2px solid #8A3B2A">
+<blockquote style="margin: .3em 1.5em 1em; padding: 0 0 0 1em; border-left: 2px solid #8A3B2A">
 <div>Allah size, emanetleri ehline vermenizi emreder.</div>
 <div style="font-family: Inter, system-ui, sans-serif; font-size: 12px; line-height: 16px; letter-spacing: 1.2px; text-transform: uppercase; color: #6B6760; text-align: right; padding-top: 8px">Nisâ sûresi, 58. âyet · meâlen</div>
 </blockquote>
 </div>
-<div class="tool" style="flex: 1 1 220px; max-width: 300px; margin: 0 0 16px; padding: 0 12px; font-family: Inter, system-ui, sans-serif; font-size: 13px; line-height: 20px"><span style="display: block; font-size: 12px; letter-spacing: 1.2px; text-transform: uppercase; color: #2F6B3F">Alıntı · doğrulandı</span>Kaynak listesinden seçildi. İlahiyat editörüne yönlendirilecek.</div>
-</div>
+<div class="tool" style="padding-top: 130px">
+<span class="wire" style="top: 146px; border-top-color: #2F6B3F"></span>
+<div class="postit" style="background: #DCEFD9"><span class="kick" style="color: #2F6B3F">Alıntı · doğrulandı</span>Kaynak listesinden seçildi. İlahiyat editörüne yönlendirilecek.</div>
+</div></div>
 
-<div style="display: flex; flex-wrap: wrap; gap: 0 40px; align-items: flex-start">
-<div style="flex: 0 1 620px; min-width: 0">
+<div class="row"><div class="cell" style="padding-bottom: 96px; border-bottom: 1px solid #DDD7CC; border-radius: 0 0 6px 6px">
 <p class="flush">Altına tarih atılmamıştı. Yusuf sayfaları çevirdi. Yüzlerce isim, yüzlerce saat. Hepsinin karşısında küçük bir çarpı: teslim edildi. Yalnızca bir satırın karşısı boştu.</p>
 <p>O satırda ustasının kendi adı yazıyordu.</p>
 <p>Çekmeceye baktı. Anahtar, defterin arasından avucuna düştü.<span class="tool" aria-hidden="true" style="display: inline-block; width: 2px; height: 1.1em; margin-left: 2px; background: #8A3B2A; vertical-align: text-bottom"></span></p>
-</div>
-</div>
+</div><div></div></div>
 
 </div>
 
-<div style="max-width: 620px; margin-top: 32px; padding-top: 12px; border-top: 1px solid #E4E0D8; font-size: 13px; line-height: 20px; color: #6B6760">{{footText}}</div>
+<div class="row"><div style="padding-top: 12px; font-size: 13px; line-height: 20px; color: #6B6760">{{footText}}</div><div></div></div>
 
 </main>
 </div>
 </div>
 </x-dc>
-<script type="text/x-dc" data-dc-script data-props='{"$preview":{"width":1280,"height":2000}}'>
+<script type="text/x-dc" data-dc-script data-props='{"$preview":{"width":1280,"height":2100}}'>
 class Component extends DCLogic {
   renderVals() {
     const st = this.state || {};
     const sel = st.sel || 'ed';
-    const noteOn = 'padding:8px 12px;border-left:2px solid #8A3B2A;color:#1C1B19';
-    const noteOff = 'padding:8px 12px;border-left:2px solid transparent;color:#6B6760';
+    const on = 'outline:2px solid #8A3B2A;outline-offset:2px';
+    const off = '';
     const titles = ['Kepenk', 'Usta', 'Vitrindeki Saat', 'Zincir', 'Yağ Kokusu', 'Üç Gün', 'Emanet Saat'];
+    const list = st.added ? titles.concat(['Yeni bölüm']) : titles;
     return {
       mode: st.preview ? 'preview' : 'write',
       previewLabel: st.preview ? 'Yazmaya dön' : 'Önizle',
@@ -159,21 +179,30 @@ class Component extends DCLogic {
       openSend: () => this.setState({ send: true }),
       closeSend: () => this.setState({ send: false }),
       confirmSend: () => this.setState({ sent: true, send: false }),
-      statusText: st.sent ? 'Gönderildi · ön taramada' : 'Düzeltme istendi · 1 editör notu',
+      addPart: () => this.setState({ added: true }),
+      infoOpen: !!st.info,
+      toggleInfo: () => this.setState({ info: !st.info }),
+      infoDotCss: st.info ? 'background:#B7851A;color:#FFFFFF' : '',
+
+      savedText: 'Kaydedildi 21.14',
+      statusText: st.sent ? 'gönderildi, ön taramada' : 'düzeltme istendi, 2 editör notu',
       pickEd: () => this.setState({ sel: 'ed' }),
+      pickEd2: () => this.setState({ sel: 'ed2' }),
       pickSpell: () => this.setState({ sel: 'sp' }),
-      edCss: sel === 'ed' ? 'background:rgba(138,59,42,.20)' : 'background:rgba(138,59,42,.08)',
-      spCss: sel === 'sp' ? 'background:rgba(138,97,0,.18)' : 'background:transparent',
-      edNoteCss: sel === 'ed' ? noteOn : noteOff,
-      spNoteCss: sel === 'sp' ? noteOn : noteOff,
-      parts: titles.map((title, i) => ({
+      edCss: sel === 'ed' ? 'background:#F6DF7A' : 'background:#FBEFB0',
+      ed2Css: sel === 'ed2' ? 'background:#F6DF7A' : 'background:#FBEFB0',
+      spCss: sel === 'sp' ? 'background:#C5E5C0' : 'background:transparent',
+      edNoteCss: sel === 'ed' ? on : off,
+      ed2NoteCss: sel === 'ed2' ? on : off,
+      spNoteCss: sel === 'sp' ? on : off,
+      parts: list.map((title, i) => ({
         no: String(i + 1), title,
-        status: i === 6 ? (st.sent ? 'denetimde' : 'düzeltme') : 'yayında',
-        css: i === 6 ? 'color:#1C1B19;font-weight:600' : ''
+        status: i === 7 ? 'taslak' : i === 6 ? (st.sent ? 'denetimde' : 'düzeltme') : 'yayında',
+        css: i === 6 ? 'background:#FAF8F3;color:#1C1B19;font-weight:600' : 'color:#6B6760'
       })),
       footText: st.preview
         ? 'Okur görünümü · 2 dakikalık okuma · bugünkü listeye sayılır'
-        : '303 kelime · listeye girmek için alt sınır 300 · bugünkü bölüm hakkınız duruyor'
+        : 'Enter yeni paragraf açar. Sarı işaretler editör notu, yeşil işaretler yazım önerisidir; nota tıklayınca işaret koyulaşır.'
     };
   }
 }

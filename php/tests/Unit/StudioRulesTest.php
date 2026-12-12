@@ -4,6 +4,7 @@ namespace Tests\Unit;
 
 use App\Modules\Works\StudioRules;
 use App\Support\DocText;
+use App\View\Prose;
 use PHPUnit\Framework\TestCase;
 
 /** Stüdyo kuralları ve düzenlilik (works/rules.test.ts) ile editör metni ↔ belge (contracts text). */
@@ -91,6 +92,14 @@ class StudioRulesTest extends TestCase
         $this->assertSame('İlk *eğik* paragraf sürüyor.', explode("\n\n", DocText::toText($doc))[1]);
         $this->assertNull($doc['content'][3]['sourceId']);
         $this->assertSame(11, DocText::words($doc));
+        $marked = DocText::toDoc('Bir **kalın** ve ***ikisi*** ile *eğik* söz.');
+        $nodes = $marked['content'][0]['content'];
+        $this->assertSame([['type' => 'bold']], $nodes[1]['marks']);
+        $this->assertSame([['type' => 'bold'], ['type' => 'italic']], $nodes[3]['marks']);
+        $this->assertSame([['type' => 'italic']], $nodes[5]['marks']);
+        $this->assertSame('Bir **kalın** ve ***ikisi*** ile *eğik* söz.', DocText::toText($marked));
+        $this->assertStringContainsString('<strong>kalın</strong>', Prose::render($marked, false));
+        $this->assertStringContainsString('<strong><em>ikisi</em></strong>', Prose::render($marked, false));
         $poem = DocText::toDoc("bir\niki\n\nüç", 'poetry');
         $this->assertSame(3, DocText::lines($poem));
     }

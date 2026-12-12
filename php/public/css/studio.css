@@ -487,6 +487,8 @@ body:has(.s-scrim) {
 .ed-add:focus-visible,
 .ed-part:focus-visible,
 .ed-tool:focus-visible,
+.ed-info-btn:focus-visible,
+.ed-info-close:focus-visible,
 .ed-title:focus-visible {
   outline: var(--l-focus-ring) solid var(--c-accent);
   outline-offset: 2px;
@@ -671,6 +673,88 @@ a.ed-part:hover {
 .ed-tool-italic {
   font-family: var(--font-serif);
   font-style: italic;
+}
+.ed-tool-bold {
+  font-weight: 700;
+}
+/* Yazı biçimi bilgisi: çubuğun sağında (i); kutu çubuğun altında sarı bilgi kutusu olarak açılır, X ile kapanır. */
+.ed-info-btn {
+  align-self: center;
+  width: var(--l-touch);
+  height: var(--l-touch);
+  margin-left: auto;
+  padding: 0;
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  background: none;
+  border: 0;
+  border-radius: var(--l-pill);
+  color: var(--c-info-icon);
+  font-family: var(--font-serif);
+  font-size: var(--t-ui-size);
+  font-style: italic;
+  font-weight: 700;
+  cursor: pointer;
+}
+.ed-info-dot {
+  width: 22px;
+  height: 22px;
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  border: 1.5px solid currentColor;
+  border-radius: var(--l-pill);
+  line-height: 1;
+}
+.ed-info-btn:hover .ed-info-dot,
+.ed-info-btn[aria-expanded="true"] .ed-info-dot {
+  background: var(--c-info-icon);
+  border-color: var(--c-info-icon);
+  color: var(--c-on-icon);
+}
+.ed-info {
+  position: relative;
+  margin: var(--s-2) var(--s-2) 0;
+  padding: var(--s-2) calc(var(--l-touch) + var(--s-1)) var(--s-2) var(--s-2);
+  background: var(--c-info-bg);
+  border: var(--l-rule) solid var(--c-info-line);
+  border-radius: var(--l-radius-note);
+  color: var(--c-info-text);
+  font-family: var(--font-sans);
+  font-size: var(--t-ui-size);
+  line-height: var(--t-ui-line);
+}
+.ed-info[hidden] {
+  display: none;
+}
+.ed-info-title {
+  margin: 0 0 var(--s-1);
+  font-weight: 600;
+}
+.ed-info-body {
+  margin: 0;
+}
+.ed-info-close {
+  position: absolute;
+  top: 0;
+  right: 0;
+  width: var(--l-touch);
+  height: var(--l-touch);
+  padding: 0;
+  background: none;
+  border: 0;
+  border-radius: var(--l-pill);
+  color: var(--c-info-text);
+  font: inherit;
+  font-size: var(--t-ui-size);
+  cursor: pointer;
+}
+.ed-info-close:hover {
+  background: var(--c-info-line);
+}
+.ed-plain-hint {
+  margin: 0 0 var(--s-1);
 }
 .ed-page {
   padding: var(--s-5) var(--s-5) var(--s-6);

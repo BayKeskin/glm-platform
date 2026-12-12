@@ -7,7 +7,7 @@ namespace App\Support;
  *  - boş satır paragrafı (şiirde kıtayı) ayırır;
  *  - tek başına `***` satırı sahne geçişidir;
  *  - `## ` ile başlayan satır ara başlıktır;
- *  - `*söz*` italiktir;
+ *  - `*söz*` italik, `**söz**` kalın, `***söz***` kalın italiktir;
  *  - `{{alıntı:<kaynak-kimliği>|<künye>|<metin>}}` ayet ya da hadis bloğudur (kimlik boşsa elle kaynak).
  * Aynı çevirici istemcide (editor.js sayaç) ve sunucuda (kayıt, gönderim) aynı sonucu verir.
  */
@@ -17,16 +17,24 @@ final class DocText
 
     private const CITE = '/^\{\{alıntı:([^|}]*)\|([^|}]*)\|([\s\S]*)\}\}$/u';
 
+    /** `***söz***` kalın italik, `**söz**` kalın, `*söz*` italik. */
+    private const MARKS = '/\*\*\*([^*\n]+)\*\*\*|\*\*([^*\n]+)\*\*|\*([^*\n]+)\*/u';
+
     private static function inline(string $line): array
     {
         $out = [];
         $last = 0;
-        preg_match_all('/\*([^*\n]+)\*/u', $line, $m, PREG_OFFSET_CAPTURE);
+        preg_match_all(self::MARKS, $line, $m, PREG_OFFSET_CAPTURE | PREG_UNMATCHED_AS_NULL);
         foreach ($m[0] as $i => [$whole, $at]) {
             if ($at > $last) {
                 $out[] = ['type' => 'text', 'text' => substr($line, $last, $at - $last)];
             }
-            $out[] = ['type' => 'text', 'text' => $m[1][$i][0], 'marks' => [['type' => 'italic']]];
+            [$text, $marks] = match (true) {
+                $m[1][$i][0] !== null => [$m[1][$i][0], [['type' => 'bold'], ['type' => 'italic']]],
+                $m[2][$i][0] !== null => [$m[2][$i][0], [['type' => 'bold']]],
+                default => [$m[3][$i][0], [['type' => 'italic']]],
+            };
+            $out[] = ['type' => 'text', 'text' => $text, 'marks' => $marks];
             $last = $at + strlen($whole);
         }
         if ($last < strlen($line)) {
@@ -69,7 +77,12 @@ final class DocText
 
     private static function flat(?array $nodes): string
     {
-        return implode('', array_map(fn ($n) => collect($n['marks'] ?? [])->contains('type', 'italic') ? '*'.$n['text'].'*' : $n['text'], $nodes ?? []));
+        return implode('', array_map(function ($n) {
+            $m = collect($n['marks'] ?? []);
+            $stars = ($m->contains('type', 'bold') ? 2 : 0) + ($m->contains('type', 'italic') ? 1 : 0);
+
+            return $stars ? str_repeat('*', $stars).$n['text'].str_repeat('*', $stars) : $n['text'];
+        }, $nodes ?? []));
     }
 
     public static function toText(?array $doc): string
