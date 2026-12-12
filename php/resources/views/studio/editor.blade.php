@@ -130,9 +130,6 @@
           <p class="s-small">{{ t('studio.editor.noHistory') }}</p>
         @endif
       </details>
-      <details><summary>{{ t('studio.editor.formatHelp') }}</summary>
-        <p class="s-small" data-paper-only @if (! $paper) hidden @endif>{{ t('studio.editor.formatBody') }}</p>
-        <p class="s-small" data-plain-only>{{ t('studio.editor.formatPlain') }}</p></details>
     </div>
   </nav>
 
@@ -165,10 +162,17 @@
       <div class="ed-sheet">
         @if ($paper && ! $ro)
           <div class="ed-toolbar" role="toolbar" aria-label="{{ t('studio.editor.toolbarLabel') }}" aria-controls="e-paper" data-toolbar hidden>
-            <button type="button" class="ed-tool" data-cmd="paragraph">{{ t('studio.editor.tbParagraph') }}</button>
-            <button type="button" class="ed-tool" data-cmd="heading">{{ t('studio.editor.tbHeading') }}</button>
-            <button type="button" class="ed-tool ed-tool-italic" data-cmd="italic">{{ t('studio.editor.tbItalic') }}</button>
+            <button type="button" class="ed-tool ed-tool-bold" data-cmd="bold" aria-pressed="false" title="{{ t('studio.editor.tbBoldKey') }}">{{ t('studio.editor.tbBold') }}</button>
+            <button type="button" class="ed-tool ed-tool-italic" data-cmd="italic" aria-pressed="false" title="{{ t('studio.editor.tbItalicKey') }}">{{ t('studio.editor.tbItalic') }}</button>
+            <button type="button" class="ed-tool" data-cmd="heading" aria-pressed="false">{{ t('studio.editor.tbHeading') }}</button>
             <button type="button" class="ed-tool" data-cmd="scene">{{ t('studio.editor.tbScene') }}</button>
+            <button type="button" class="ed-info-btn" data-format-toggle aria-expanded="false" aria-controls="e-format-info"
+              aria-label="{{ t('studio.editor.formatHelp') }}" title="{{ t('studio.editor.formatHelp') }}"><span class="ed-info-dot" aria-hidden="true">i</span></button>
+          </div>
+          <div id="e-format-info" class="ed-info" role="region" aria-label="{{ t('studio.editor.formatHelp') }}" data-format-info hidden>
+            <p class="ed-info-title">{{ t('studio.editor.formatHelp') }}</p>
+            <p class="ed-info-body">{{ t('studio.editor.formatBody') }}</p>
+            <button type="button" class="ed-info-close" data-format-close aria-label="{{ t('studio.editor.formatClose') }}" title="{{ t('studio.editor.formatClose') }}">×</button>
           </div>
         @endif
         <div class="ed-page">
@@ -185,6 +189,7 @@
             <input type="hidden" name="text" value="{{ $e['text'] }}">
           @else
             <label for="e-text" class="sr-only">{{ t('studio.editor.textLabel') }}</label>
+            @unless ($ro)<p class="s-small ed-plain-hint" data-plain-only>{{ t('studio.editor.formatPlain') }}</p>@endunless
             <textarea id="e-text" name="text" class="ed-plain" spellcheck="true" lang="tr" placeholder="{{ t('studio.editor.placeholder') }}" @readonly($ro) data-text>{{ old('text', $e['text']) }}</textarea>
             @if ($paper)
               <div id="e-paper" class="ed-paper" data-paper data-anno-text lang="tr" spellcheck="true" role="textbox" aria-multiline="true"

@@ -929,7 +929,7 @@
       "revKind_resubmission": "Düzeltilmiş gönderim",
       "revKind_typo_fix": "Yazım düzeltmesi",
       "formatHelp": "Yazı biçimi",
-      "formatBody": "Enter yeni paragraf açar; paragraflar kitaptaki gibi girintili dizilir. İtalik için metni seçip “İtalik”e basın. Sahne geçişi ve ara başlık üstteki düğmelerdedir. Şiirde boş satır kıtayı ayırır.",
+      "formatBody": "Enter yeni paragraf açar; paragraflar kitaptaki gibi girintili dizilir. Kalın ya da italik için sözü seçip düğmeye basın (Ctrl+B, Ctrl+I); seçili yer zaten öyleyse düğme basılı görünür ve ikinci basış biçimi kaldırır. Seçmeden basarsanız bundan sonra yazdığınız söz biçimli olur, yeniden basınca düz yazıya dönersiniz. Ara başlık imlecin bulunduğu paragrafı başlık yapar; sahne geçişi imlecin altına ayraç koyar. Şiirde boş satır kıtayı ayırır.",
       "scripture": "Ayet ve hadis ekle",
       "scriptureSearch": "Kaynakta ara",
       "scriptureFind": "Ara",
@@ -947,7 +947,10 @@
       "statusLine": "{no}. bölüm · {status}",
       "statusNew": "yeni bölüm",
       "toolbarLabel": "Biçim",
-      "tbParagraph": "Paragraf",
+      "tbBold": "Kalın",
+      "tbBoldKey": "Kalın (Ctrl+B)",
+      "tbItalicKey": "İtalik (Ctrl+I)",
+      "formatClose": "Kapat",
       "tbHeading": "Ara başlık",
       "tbItalic": "İtalik",
       "tbScene": "Sahne geçişi",
@@ -957,7 +960,7 @@
       "noteEditorGeneral": "Editörün genel notu",
       "noteMissing": "İşaretlenen yer metinde artık bulunamadı: “{text}”",
       "notesNone": "Bu bölümde not yok. Editör düzeltme isterse notları burada, ilgili yerin yanında görünür.",
-      "formatPlain": "Betik kapalıyken düz yazı alanı açılır: boş satır yeni paragraf açar, *yıldızlar arası* italik olur, tek başına *** satırı sahne geçişidir, “## ” ile başlayan satır ara başlıktır."
+      "formatPlain": "Betik kapalıyken düz yazı alanı açılır: boş satır yeni paragraf açar, *yıldızlar arası* italik, **çift yıldızlar arası** kalın olur, tek başına *** satırı sahne geçişidir, “## ” ile başlayan satır ara başlıktır."
     },
     "submit": {
       "metaTitle": "Gönderim onayı",

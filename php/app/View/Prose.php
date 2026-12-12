@@ -116,11 +116,10 @@ final class Prose
     {
         $out = '';
         foreach ($nodes as $n) {
-            $italic = false;
-            foreach ($n['marks'] ?? [] as $m) {
-                $italic = $italic || (($m['type'] ?? '') === 'italic');
-            }
-            $out .= $italic ? '<em>'.e($n['text'] ?? '').'</em>' : e($n['text'] ?? '');
+            $types = array_column($n['marks'] ?? [], 'type');
+            $t = e($n['text'] ?? '');
+            $t = in_array('italic', $types, true) ? '<em>'.$t.'</em>' : $t;
+            $out .= in_array('bold', $types, true) ? '<strong>'.$t.'</strong>' : $t;
         }
 
         return $out;
