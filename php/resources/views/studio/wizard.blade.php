@@ -83,6 +83,10 @@
   {{-- 5. Ad, tanıtım, bölüm sayısı, sıklık --}}
   <fieldset class="f-group" data-step data-name="{{ t('studio.wizard.stepName_details') }}">
     <legend class="f-label">{{ $legend(5, 'q_details') }}</legend>
+    <x-group name="path" :legend="t('studio.wizard.path')">
+      <div class="s-choice"><x-check type="radio" name="path" value="theme" :label="t('studio.wizard.path_theme')" checked /><p class="s-choice-note">{{ t('studio.wizard.path_themeNote') }}</p></div>
+      <div class="s-choice"><x-check type="radio" name="path" value="free" :label="t('studio.wizard.path_free')" /><p class="s-choice-note">{{ t('studio.wizard.path_freeNote') }}</p></div>
+    </x-group>
     <x-field name="title" :label="t('studio.wizard.titleField').' *'" :maxlength="$o['titleMaxLength']" :placeholder="t('studio.wizard.ph_title')" data-required :help="t('studio.wizard.titleCount', ['n' => 0, 'max' => $o['titleMaxLength']])" />
     <x-field name="synopsis" type="textarea" :label="t('studio.wizard.synopsis').' *'" rows="4" :placeholder="t('studio.wizard.ph_synopsis')" data-required :help="t('studio.wizard.wordCount', ['n' => 0, 'max' => $o['descriptionMaxWords']])" />
     @if ($serialAny)

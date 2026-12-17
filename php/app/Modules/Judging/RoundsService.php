@@ -16,7 +16,7 @@ use Illuminate\Support\Facades\DB;
  */
 class RoundsService
 {
-    private const GENRE_LETTER = ['story' => 'T', 'essay' => 'D', 'poem' => 'S', 'letter' => 'M', 'question' => 'Q'];
+    private const GENRE_LETTER = ['story' => 'T', 'essay' => 'D', 'poem' => 'S', 'letter' => 'M', 'question' => 'Q', 'script' => 'N'];
 
     private const LEVEL_LETTER = ['primary' => 'I', 'middle' => 'O', 'high' => 'L', 'university' => 'U', 'adult' => 'Y'];
 

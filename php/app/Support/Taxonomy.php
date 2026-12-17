@@ -5,7 +5,7 @@ namespace App\Support;
 /** Pilotun sabit sınıflandırması (packages/contracts/src/taxonomy.ts karşılığı). Türler kayıt olarak da durur. */
 final class Taxonomy
 {
-    public const GENRES = ['story', 'essay', 'poem', 'letter', 'question'];
+    public const GENRES = ['story', 'essay', 'poem', 'letter', 'question', 'script'];
 
     public const LEVELS = ['primary', 'middle', 'high', 'university', 'adult'];
 
@@ -18,6 +18,7 @@ final class Taxonomy
         'siir' => 'poem',
         'mektup' => 'letter',
         'soru' => 'question',
+        'senaryo' => 'script',
     ];
 
     /** Pilotta açık düzeyler ve bölümler (Mimari §12 Faz 1). Çocuk hesabında yetişkin düzeyi görünmez. */

@@ -119,6 +119,25 @@ class StudioTest extends TestCase
         return $w;
     }
 
+    public function test_senaryo_turu_en_az_yazar_kademesi_ister(): void
+    {
+        $owner = $this->account('senarist', '1990-02-02');
+        DB::table('account_crafts')->updateOrInsert(['account_id' => $owner, 'craft_code' => 'writer'], ['rank' => 'candidate']);
+        $b = ['genre' => 'script', 'estimatedParts' => null, 'title' => 'Kısa Film'];
+        $this->assertSame('genre_rank', $this->code(fn () => $this->work($owner, $b)));
+        DB::table('account_crafts')->where('account_id', $owner)->where('craft_code', 'writer')->update(['rank' => 'producer']);
+        $this->assertNotSame('genre_rank', $this->code(fn () => $this->work($owner, $b))); // kategori açılana dek 'category_closed'
+    }
+
+    public function test_eser_yolu_secilir_varsayilan_tema_yoludur(): void
+    {
+        $owner = $this->adult;
+        $theme = $this->work($owner);
+        $free = $this->work($owner, ['path' => 'free', 'genre' => 'essay', 'estimatedParts' => null, 'title' => 'Serbest Eser']);
+        $this->assertSame('theme', DB::table('works')->where('id', $theme)->value('path'));
+        $this->assertSame('free', DB::table('works')->where('id', $free)->value('path'));
+    }
+
     public function test_ilk_giriste_aday_olunur_ikinci_giriste_karsilama_yoktur(): void
     {
         $a = $this->studio->home($this->adult);

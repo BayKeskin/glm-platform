@@ -1,7 +1,7 @@
 {{-- K-03 Tema ve kaynaklar: dil bazında tema metni, ilmî onay durumu ve kaynak listesi. --}}
 @php
   $kinds = ['verse', 'hadith', 'writing_guide', 'sample_text', 'sample_question', 'common_mistakes'];
-  $genres = ['story', 'essay', 'poem', 'letter', 'question'];
+  $genres = ['story', 'essay', 'poem', 'letter', 'question', 'script'];
   $levels = ['primary', 'middle', 'high', 'university', 'adult'];
   $base = href('K-03');
   $locked = $data && $data['locked'];

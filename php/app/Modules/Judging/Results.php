@@ -9,11 +9,11 @@ namespace App\Modules\Judging;
 final class Results
 {
     /** Sezon kuralında hakem ölçüt ağırlıkları yoksa kullanılan varsayılan (E4). */
-    public const DEFAULT_WEIGHTS = ['themeFit' => 0.2, 'accuracy' => 0.2, 'literaryValue' => 0.25, 'originality' => 0.2, 'readerImpact' => 0.15];
+    public const DEFAULT_WEIGHTS = ['themeFit' => 0.10, 'accuracy' => 0.15, 'literaryValue' => 0.15, 'originality' => 0.15, 'readerImpact' => 0.10, 'depth' => 0.20, 'plot' => 0.15];
 
     /** Ölçüt → sütun / kural anahtarı. */
     public const COLS = ['themeFit' => 'theme_fit', 'accuracy' => 'accuracy', 'literaryValue' => 'literary_value',
-        'originality' => 'originality', 'readerImpact' => 'reader_impact'];
+        'originality' => 'originality', 'readerImpact' => 'reader_impact', 'depth' => 'depth', 'plot' => 'plot'];
 
     public const CHILD_LEVELS = ['primary', 'middle'];
 
@@ -33,6 +33,12 @@ final class Results
         $raw = $r['judge_weights'] ?? null;
         $out = self::DEFAULT_WEIGHTS;
         if (is_array($raw)) {
+            // Yedi ölçüte geçmeden kilitlenen sezonlarda yeni iki ölçütün ağırlığı yoktur: sıfır sayılır (toplam 1 kalır).
+            foreach (['depth', 'plot'] as $new) {
+                if (! array_key_exists($new, $raw)) {
+                    $out[$new] = 0.0;
+                }
+            }
             foreach (self::COLS as $k => $col) {
                 if (is_int($raw[$col] ?? null) || is_float($raw[$col] ?? null)) {
                     $out[$k] = (float) $raw[$col];
@@ -119,7 +125,7 @@ final class Results
                 'judgeScore' => $r['judgeScore'] === null ? null : self::r3($r['judgeScore']),
                 'accuracyAvg' => $r['accuracyAvg'] === null ? null : self::r3($r['accuracyAvg']), 'bonus' => $bonus,
                 'combined' => $combined, 'shortlisted' => $r['shortlisted'], 'eligible' => $reason === null && $combined !== null,
-                'reason' => $reason, 'rank' => null, 'tie' => false];
+                'reason' => $reason, 'rank' => null, 'tie' => false, 'path' => $r['path'] ?? 'theme', 'group' => $r['group'] ?? 'new'];
         }, $rows);
 
         return self::rankAll($out, $p['finalHeld']);
@@ -176,12 +182,32 @@ final class Results
     {
         $out = [];
         $el = array_values(array_filter($rows, fn ($r) => $r['eligible'] && $r['rank'] !== null));
+        usort($el, fn ($a, $b) => $a['rank'] <=> $b['rank']);
         if (! $noAward) {
+            // Tema Yolu'nda ilk üç, her grupta ("Yeni Kalemler", "Usta Kalemler") ayrı verilir; sıra, grup içindeki sıradır.
+            // Serbest Yol eseri ilk üçe girmez, düzeyin Keşif Ödülü'ne aday olur (en üst sıradaki bir eser).
+            $seen = [];
+            $discovered = false;
             foreach ($el as $r) {
                 if ($finalHeld && ! $r['shortlisted']) {
                     continue;
                 }
-                if ($k = self::PLACES[$r['rank'] - 1] ?? null) {
+                if (($r['path'] ?? 'theme') === 'free') {
+                    if (! $discovered) {
+                        $out[$r['workId']][] = 'discovery';
+                        $discovered = true;
+                    }
+
+                    continue;
+                }
+                $g = $r['group'] ?? 'new';
+                // Eşit sıradaki eserler grup içinde de aynı sırayı paylaşır (1, 1, 3).
+                $p = $seen[$g] ?? ['n' => 0, 'rank' => null, 'pos' => 0];
+                $p['n']++;
+                $p['pos'] = $p['rank'] === $r['rank'] ? $p['pos'] : $p['n'];
+                $p['rank'] = $r['rank'];
+                $seen[$g] = $p;
+                if ($k = self::PLACES[$p['pos'] - 1] ?? null) {
                     $out[$r['workId']][] = $k;
                 }
             }

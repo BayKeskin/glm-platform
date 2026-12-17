@@ -91,7 +91,7 @@ class JudgeController extends Controller
         $me = $this->me($r);
         $code = self::code($blindCode);
         $stage = self::stage($r);
-        $body = $r->only(['themeFit', 'accuracy', 'literaryValue', 'originality', 'readerImpact', 'accuracyErrorNote', 'rationale', 'committeeNote']);
+        $body = $r->only(['themeFit', 'accuracy', 'literaryValue', 'originality', 'readerImpact', 'depth', 'plot', 'accuracyErrorNote', 'rationale', 'committeeNote']);
         $body = [...$body, 'seriousAccuracyError' => $r->input('seriousAccuracyError') === 'on', 'shareWithAuthor' => $r->input('shareWithAuthor') === 'on'];
         if ($r->input('intent') === 'draft') {
             $this->judge->draft($me, $code, $body, $stage);

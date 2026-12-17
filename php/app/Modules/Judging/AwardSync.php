@@ -17,6 +17,28 @@ class AwardSync
 {
     public const SUPERSEDED = 'superseded';
 
+    /**
+     * Eserin yolu (theme|free) ve ödül grubu: "Usta Kalemler" (usta yazar) ya da "Yeni Kalemler" (yazar adayı ve yazar).
+     *
+     * @param  list<string>  $workIds
+     * @return array<string, array{path:string, group:string}>
+     */
+    public static function meta(array $workIds): array
+    {
+        if (! $workIds) {
+            return [];
+        }
+        $rows = DB::table('works as w')->join('genres as g', 'g.code', '=', 'w.genre_code')
+            ->leftJoin('account_crafts as c', fn ($j) => $j->on('c.account_id', '=', 'w.author_account_id')->on('c.craft_code', '=', 'g.craft_code'))
+            ->whereIn('w.id', $workIds)->get(['w.id', 'w.path', 'c.rank']);
+        $out = [];
+        foreach ($rows as $r) {
+            $out[$r->id] = ['path' => $r->path === 'free' ? 'free' : 'theme', 'group' => $r->rank === 'master' ? 'master' : 'new'];
+        }
+
+        return $out;
+    }
+
     /** ContentActions ve SanctionsService için: $announce ise yeni ödül hemen ilan edilir. */
     public function sync(string $categoryId, bool $announce = true): array
     {
@@ -47,7 +69,8 @@ class AwardSync
         $revokedByBoard = array_flip(DB::table('awards')->where('category_id', $categoryId)->whereNotNull('revoked_at')
             ->where(fn ($q) => $q->whereNull('revoke_reason')->orWhere('revoke_reason', '!=', self::SUPERSEDED))->pluck('work_id')->all());
         $finalHeld = $rows->contains(fn ($r) => (bool) $r->shortlisted);
-        $computed = $rows->map(fn ($r) => ['workId' => $r->work_id,
+        $meta = self::meta($rows->pluck('work_id')->all());
+        $computed = $rows->map(fn ($r) => ['workId' => $r->work_id, 'path' => $meta[$r->work_id]['path'] ?? 'theme', 'group' => $meta[$r->work_id]['group'] ?? 'new',
             'readerScore' => $r->reader_score === null ? null : (float) $r->reader_score, 'voteCount' => (int) ($r->reader_vote_count ?? 0),
             'judgeScore' => $r->judge_score === null ? null : (float) $r->judge_score,
             'accuracyAvg' => (float) (AdminBase::json($r->breakdown)['accuracyAvg'] ?? 0), 'bonus' => (float) $r->regularity_bonus,

@@ -6,6 +6,7 @@ use App\Mail\LogMailer;
 use App\Modules\Admin\AnalyticsService;
 use App\Modules\Admin\LanguagesService;
 use App\Modules\Admin\TeachersAdminService;
+use App\Modules\Community\WorkshopFeedbackService;
 use App\Modules\Community\WorkshopService;
 use App\Modules\Judging\AnthologyAdminService;
 use App\Modules\Notify\NotifyService;
@@ -401,5 +402,28 @@ class Phase2Test extends AdminCase
         $this->assertNotNull(DB::table('institutions')->where('id', $inst)->value('verified_at'));
         $this->assertSame(1, DB::table('audit_log')->where('subject_id', $teacher)->where('action', 'teacher.approve')->count());
         $this->assertSame('forbidden', $this->code(fn () => $t->page($this->accountId('ahmet'))));
+    }
+
+    public function test_atolyede_taslak_paylasimi_ve_yapilandirilmis_geri_bildirim(): void
+    {
+        $w = $this->svc(WorkshopService::class);
+        $f = $this->svc(WorkshopFeedbackService::class);
+        $w->create($this->accountId('serpil'), $this->workshopBody(['hostId' => $this->accountId('mentor1'), 'capacity' => 5]));
+        $id = DB::table('workshops')->where('title', 'Sınama atölyesi')->value('id');
+        $a = $this->account('taslak-a');
+        $b = $this->account('taslak-b');
+        $out = $this->account('taslak-disarida');
+        $w->register($a, $id);
+        $w->register($b, $id);
+        $this->assertSame('workshop_not_member', $this->code(fn () => $f->share($out, $id, 'draft', str_repeat('Bir taslak. ', 5))));
+        $draft = $f->share($a, $id, 'draft', str_repeat('Bir taslak. ', 5));
+        $this->assertCount(1, $f->drafts($b, $id));
+        $this->assertSame('workshop_not_member', $this->code(fn () => $f->drafts($out, $id)));
+        $this->assertSame('workshop_own_draft', $this->code(fn () => $f->give($a, $draft, 'İyi', 'Kısa', 'Uzat')));
+        $f->give($b, $draft, 'Dil akıcı', 'Sonu aceleci', 'Son sahneyi genişlet');
+        $this->assertSame('workshop_feedback_once', $this->code(fn () => $f->give($b, $draft, 'İyi', 'Kısa', 'Uzat')));
+        $this->assertSame('validation', $this->code(fn () => $f->give($b, $draft, '', 'x', 'y')));
+        $this->assertCount(1, $f->received($a, $draft));
+        $this->assertSame('not_found', $this->code(fn () => $f->received($b, $draft)));
     }
 }

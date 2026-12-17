@@ -153,7 +153,7 @@ class ResultsService
         $scores = DB::table('judge_assignments as a')->join('judge_scores as s', 's.assignment_id', '=', 'a.id')
             ->whereIn('a.round_id', array_filter([$pre, $fin]))->whereIn('a.status', JudgingBase::ACTIVE)->whereNotNull('s.locked_at')
             ->orderBy('a.submitted_at')->get(['a.round_id', 'a.blind_code', 's.theme_fit', 's.accuracy', 's.literary_value', 's.originality',
-                's.reader_impact', 's.weighted_total', 's.serious_accuracy_error', 's.accuracy_verdict', 's.rationale', 's.share_with_author']);
+                's.reader_impact', 's.depth', 's.plot', 's.weighted_total', 's.serious_accuracy_error', 's.accuracy_verdict', 's.rationale', 's.share_with_author']);
         $finalCodes = $fin ? array_flip($scores->where('round_id', $fin)->pluck('blind_code')->all()) : [];
         $ids = $works->pluck('id')->all() ?: [$c->id];
         $daily = DB::table('work_daily_scores')->whereIn('work_id', $ids)->groupBy('work_id')
@@ -164,6 +164,7 @@ class ResultsService
             ->get()->keyBy('work_id');
         $per = [];
         $inputs = [];
+        $meta = AwardSync::meta($works->pluck('id')->all());
         foreach ($works as $w) {
             $code = $w->blind_code;
             $finalHere = $code !== null && isset($finalCodes[$code]);
@@ -185,7 +186,8 @@ class ResultsService
                 'judgeScore' => $judge, 'accuracyAvg' => $acc ? Results::combineJudges($acc) : null,
                 'dailyAvg' => $d ? (float) $d->avg : null, 'voteAvg' => $v && (float) $v->w > 0 ? (float) $v->wsum / (float) $v->w : null,
                 'voteCount' => $v ? (int) $v->n : 0, 'serial' => (bool) $w->is_serial,
-                'regular' => $d && (int) $d->days > 0 && (float) $d->min_c >= 1, 'shortlisted' => $finalHere];
+                'regular' => $d && (int) $d->days > 0 && (float) $d->min_c >= 1, 'shortlisted' => $finalHere,
+                'path' => $meta[$w->id]['path'] ?? 'theme', 'group' => $meta[$w->id]['group'] ?? 'new'];
         }
         $finalHeld = $fin !== null;
         $computed = Results::compute($inputs, ['judgeWeight' => $weights['judge'], 'readerWeight' => $weights['reader'],
@@ -199,6 +201,7 @@ class ResultsService
             foreach ($computed as $r) {
                 $p = $per[$r['workId']] ?? null;
                 $bd = ['criteria' => $r['judgeScore'] === null ? null : $p['crit'], 'accuracyAvg' => $r['accuracyAvg'], 'weights' => $weights,
+                    'group' => $meta[$r['workId']]['group'] ?? 'new', 'path' => $meta[$r['workId']]['path'] ?? 'theme',
                     'criteriaWeights' => $cw, 'bonusPct' => $rules['consistencyBonusPct'], 'rationales' => $p['rationales'] ?? [],
                     'awards' => $places[$r['workId']] ?? [], 'tie' => $r['tie']];
                 $vals = ['season_id' => $c->season_id, 'category_id' => $c->id, 'reader_score' => $r['readerScore'], 'reader_vote_count' => $r['voteCount'],

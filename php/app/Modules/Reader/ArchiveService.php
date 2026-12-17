@@ -15,7 +15,7 @@ use Illuminate\Support\Facades\DB;
  */
 class ArchiveService
 {
-    private const KIND_ORDER = ['first', 'second', 'third', 'readers_choice'];
+    private const KIND_ORDER = ['first', 'second', 'third', 'discovery', 'readers_choice'];
 
     public function archive(?string $seasonId, ?string $categoryId): array
     {

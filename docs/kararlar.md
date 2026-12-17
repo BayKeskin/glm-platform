@@ -411,3 +411,23 @@ Ayrıntılı adımlar `docs/canliya-cikis.md`. Barındırma sağlayıcısı hen�
 - Açık (Taslak 4'ten henüz uygulanmayanlar): haftalık adlandırma (liste son 7 günü hesaplar ama "günün" adıyla sunulur), hakem ölçütlerinin yedi ölçüte çevrilmesi, yazar panelinde editör puanı, Tema Yolu/Serbest Yol ayrımı ve Keşif Ödülü, Yeni Kalemler/Usta Kalemler grupları, Atölye, senaryo türü, telefonla okur doğrulaması (SMS sağlayıcısı sonra), kademe geçiş kuralları ve yıllık değerlendirme, ilkokul/ortaokul ve diğer düzeylerin ikinci yıl açılması.
 - Okur oyu (2026-12-17): oy formu tek 1-5 beğeni puanı sorar; puan `q_theme`, `q_thought`, `q_recommend` sütunlarına birlikte yazılır, böylece liste ve sonuç hesapları değişmez. Eski üç alanlı gövde kabul edilir. 14 yaş altı yalnızca "beğendim" oyu verir.
 - Editör puanı (2026-12-17, göç 0013): Y-02'de yedi ölçütlü puan formu (Dil ve anlatım 15, Üslup 15, Konuyu işleme 20, Gerçeklerle uyum 15, Akıcılık 10, Kurgu ve karakter 15, Tema ile bağ 10; Serbest Yol'da tema boş, ağırlığı konuyu işlemeye eklenir). İlk bölüm ve her beşinci bölüm "puanlanmalı" diye işaretlenir, karar engellenmez. Liste formülüne `w_editor` bileşeni eklendi (eski formüllerde 0; yeni varsayılan 30/30/25/10/5 = okuma/beğeni/editör/devam/düzenlilik).
+
+### Taslak 4 ikinci tur (2026-12-17)
+- Liste adları haftalık: "Haftanın İlk 10'u", "Haftanın birincisi" (hesap zaten son 7 günü kapsıyordu; "Günün sayısı" ana sayfa adı kaldı).
+- Kademe: ilk eseri denetimden geçip yayımlanan yazar adayı kendiliğinden "yazar" (producer) olur, süresiz; denetim kaydına `rank.auto_promote`. Usta yazar başvuru ve kurul yolunda kaldı.
+- Yol: eser sihirbazında Tema Yolu / Serbest Yol seçimi (`works.path`, göç 0014). Keşif Ödülü ve Yeni Kalemler / Usta Kalemler grupları henüz ödül hesabına işlenmedi.
+- Senaryo türü: `genres.min_rank` (göç 0015); senaryo en az yazar kademesinde açılır, kategori sezonda K-03'ten açılır.
+- Açık: hakem ölçütlerinin yedi ölçüte çevrilmesi (şimdi beş ölçüt), Atölye, telefonla okur doğrulaması, yıllık kademe değerlendirmesi ve "dinlenmede" etiketi, Keşif ve grup ödülleri.
+
+### Taslak 4: hakem ölçütleri ve ödül grupları (göç 0016, 0017)
+- Hakem puanı yedi ölçüt: konuya uygunluk, doğruluk, dil ve anlatım, üslup, akıcılık, derinlik, kurgu (göç 0016, `depth` ve `plot`). Ölçek 0–100 kaldı (belge 1–5). Eski sezon kurallarında yeni iki ölçütün ağırlığı 0 sayılır.
+- Tema Yolu eserleri "Yeni Kalemler" ve "Usta Kalemler" grubunda ayrı ilk üçe girer (grup, yazarın o zanaattaki kademesinden). Serbest Yol eseri ilk üçe girmez; düzeyin en üst sıradaki Serbest Yol eseri Keşif Ödülü alır (göç 0017).
+
+### Taslak 4: yıllık kademe değerlendirmesi ve atölye geri bildirimi (göç 0018, 0019)
+- `RankReviewService` günlük çalışır (`qlm:gorev:kademe`): son 12 ayda en az 30 oy ve 3,0 ortalama tutmayan yapımcı/usta kademesi "dinlenmede" olur (`account_crafts.resting_since`); bir yıl sonra hâlâ tutmuyorsa bir kademe düşer; tutarsa dinlenmeden çıkar. Yapımcı, 3 yayımlı eser ve 3,5 ortalamayla otomatik usta olur. Eşikler belgede kesin değil: `config/qlm.php` `rank_review` (varsayım, Hocam'ın onayı beklenir).
+- Atölye geri bildirimi (`WorkshopFeedbackService`, göç 0019): kayıtlı üyeler taslak/özet paylaşır; üç alanlı geri bildirim (beğenilen, geliştirilebilir, öneri); kendi taslağına verilmez, bir taslağa bir kez. Henüz ekranı yok (yalnızca servis ve sınama).
+- Telefon: `accounts.phone` zaten tekil (bir telefon, bir hesap); SMS sağlayıcısı bağlanana dek doğrulama kodu gönderilemez.
+
+### Taslak 4: hakem ölçeği 1–5 ve atölye taslak sayfası
+- Hakem formu ve API'si belgedeki gibi 1–5 (yarım puan) alır; kayıt ve hesap 0–100'de kalır (girilen ×20), böylece ağırlıklar, eşikler ve eski puanlar değişmez. Okunurken ÷20 gösterilir. Eski, 0–100 girilmiş kayıtlı taslaklar yeniden girilmelidir.
+- Atölye taslakları `/atolyeler/{id}/taslaklar` (O-17'nin alt sayfası; ekran listesine ayrı kod eklenmedi, tuval dosyası yok). Atölye satırında kayıtlı üyeye "Taslaklar ve geri bildirim" bağlantısı görünür.

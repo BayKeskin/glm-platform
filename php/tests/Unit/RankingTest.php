@@ -2,6 +2,7 @@
 
 namespace Tests\Unit;
 
+use App\Modules\Judging\Results;
 use App\Modules\Ranking\Ranking;
 use PHPUnit\Framework\TestCase;
 
@@ -45,6 +46,16 @@ class RankingTest extends TestCase
         $this->assertEqualsWithDelta(0.25 * 0.4, $hi['total'] - $lo['total'], 0.0001);
         [$none] = Ranking::scoreCategory([self::row('c')], $p);
         $this->assertEquals(0, $none['editor']);
+    }
+
+    public function test_hakem_olcut_agirliklari_yediye_tamamlanir_eski_sezonda_yeni_ikisi_sifirdir(): void
+    {
+        $this->assertEqualsWithDelta(1.0, array_sum(Results::DEFAULT_WEIGHTS), 0.0001);
+        $this->assertCount(7, Results::COLS);
+        $old = Results::weights(['judge_weights' => ['theme_fit' => 0.2, 'accuracy' => 0.2, 'literary_value' => 0.25, 'originality' => 0.2, 'reader_impact' => 0.15]]);
+        $this->assertSame(0.0, $old['depth']);
+        $this->assertSame(0.0, $old['plot']);
+        $this->assertEqualsWithDelta(1.0, array_sum($old), 0.0001);
     }
 
     public function test_esitlikte_begeni_devam_sonra_erken_gonderim_sirayi_belirler(): void

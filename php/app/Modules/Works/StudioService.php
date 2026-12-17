@@ -260,6 +260,13 @@ class StudioService
         if (! $lang) {
             throw ApiError::make(422, 'validation', t('api.studio.languageInvalid'), ['language' => t('api.studio.languageInvalidField')]);
         }
+        // Senaryo gibi bazı türler en düşük kademe ister (genres.min_rank): yazar adayı yazamaz.
+        if ($genre->min_rank) {
+            $held = DB::table('account_crafts')->where('account_id', $accountId)->where('craft_code', $genre->craft_code)->value('rank');
+            if (! in_array($held, $genre->min_rank === 'master' ? ['master'] : ['producer', 'master'], true)) {
+                throw ApiError::make(403, 'genre_rank', t('api.studio.genreRank'), ['genre' => t('api.studio.genreRankField')]);
+            }
+        }
         $serial = $genre->publish_mode === 'serial';
         if ($serial && empty($b['estimatedParts'])) {
             throw ApiError::make(422, 'validation', t('api.studio.estimatedRequired'), ['estimatedParts' => t('api.studio.estimatedField')]);
@@ -320,6 +327,7 @@ class StudioService
             DB::table('works')->insert([
                 'id' => $id, 'author_account_id' => $accountId, 'season_id' => $inProgram ? $season['season']->id : null,
                 'category_id' => $categoryId, 'genre_code' => $b['genre'], 'level_code' => $b['level'], 'section' => $b['section'],
+                'path' => ($b['path'] ?? 'theme') === 'free' ? 'free' : 'theme',
                 'language_code' => $lang, 'is_serial' => $serial, 'title' => $b['title'], 'synopsis' => $b['synopsis'],
                 'estimated_parts' => $serial ? $b['estimatedParts'] : null, 'is_noncompeting' => $noncompeting, 'publish_pace' => $pace,
                 'created_at' => $now,

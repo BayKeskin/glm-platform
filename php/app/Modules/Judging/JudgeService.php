@@ -106,8 +106,8 @@ class JudgeService
         $cites = DB::table('judge_blind_citations')->where('blind_code', $code)->pluck('match_status');
         $score = DB::table('judge_scores')->where('assignment_id', $a->id)->first();
         $draft = DB::table('judge_score_drafts')->where('assignment_id', $a->id)->value('data');
-        $values = $score ? ['themeFit' => (float) $score->theme_fit, 'accuracy' => (float) $score->accuracy,
-            'literaryValue' => (float) $score->literary_value, 'originality' => (float) $score->originality, 'readerImpact' => (float) $score->reader_impact,
+        $values = $score ? ['themeFit' => (float) $score->theme_fit / 20, 'accuracy' => (float) $score->accuracy / 20,
+            'literaryValue' => (float) $score->literary_value / 20, 'originality' => (float) $score->originality / 20, 'readerImpact' => (float) $score->reader_impact / 20, 'depth' => (float) $score->depth / 20, 'plot' => (float) $score->plot / 20,
             'seriousAccuracyError' => (bool) $score->serious_accuracy_error, 'accuracyErrorNote' => $score->accuracy_error_note,
             'rationale' => $score->rationale, 'shareWithAuthor' => (bool) $score->share_with_author, 'committeeNote' => $a->committee_note]
             : ($draft ? AdminBase::json($draft) : null);
@@ -191,7 +191,7 @@ class JudgeService
             return null;
         }
 
-        return Check::num($v, $field, 0, 100);
+        return Check::num($v, $field, 1, 5);
     }
 
     /** Taslak gövdesi: alanların hepsi isteğe bağlı. */
@@ -234,10 +234,12 @@ class JudgeService
         $share = Check::bool($b['shareWithAuthor'] ?? false);
         $committee = Check::optText($b['committeeNote'] ?? null, 'committeeNote', 2000);
         $a = $this->writable($me, $code, $stage);
+        // Hakem 1–5 ölçeğinde puanlar (Taslak 4); kayıt ve hesap 0–100 üzerinde kalır (×20).
+        $s = array_map(fn ($x) => $x * 20, $s);
         $total = Results::weightedTotal($s, $this->weights($a->season_id));
         $now = Clock::db();
         $row = ['theme_fit' => $s['themeFit'], 'accuracy' => $s['accuracy'], 'literary_value' => $s['literaryValue'],
-            'originality' => $s['originality'], 'reader_impact' => $s['readerImpact'], 'weighted_total' => $total,
+            'originality' => $s['originality'], 'reader_impact' => $s['readerImpact'], 'depth' => $s['depth'], 'plot' => $s['plot'], 'weighted_total' => $total,
             'serious_accuracy_error' => $err, 'accuracy_error_note' => $err ? $errNote : null, 'rationale' => $rationale,
             'share_with_author' => $share, 'locked_at' => $now, 'accuracy_verdict' => null, 'accuracy_verified_by' => null, 'accuracy_verified_at' => null];
         DB::transaction(function () use ($a, $row, $now, $committee) {

@@ -205,3 +205,9 @@
   max-width: 100%;
   height: auto;
 }
+
+/* Atölye taslakları: metin seçilip kopyalanamaz (Taslak 4); asıl koruma, dışa aktarma yolunun olmamasıdır. */
+.r-nocopy {
+  user-select: none;
+  -webkit-user-select: none;
+}

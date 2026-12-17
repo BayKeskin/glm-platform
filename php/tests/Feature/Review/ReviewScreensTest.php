@@ -133,6 +133,23 @@ class ReviewScreensTest extends TestCase
         $this->as('ahmet')->post($y02.'/puan', [...$form, 'flow' => 9])->assertSessionHas('qlm_error');
     }
 
+    public function test_ilk_eser_yayimlaninca_yazar_adayi_yazar_kademesine_gecer(): void
+    {
+        $s = $this->queued();
+        $w = DB::table('works as w')->join('genres as g', 'g.code', '=', 'w.genre_code')->where('w.id', $s->work_id)->first(['w.author_account_id', 'g.craft_code']);
+        DB::table('works')->where('id', $s->work_id)->update(['first_published_at' => null]);
+        DB::table('account_crafts')->updateOrInsert(['account_id' => $w->author_account_id, 'craft_code' => $w->craft_code],
+            ['rank' => 'candidate', 'valid_until' => null, 'granted_by' => null]);
+        $y02 = href('Y-02', ['submissionId' => $s->id]);
+        $this->as('ahmet')->post($y02.'/al');
+        $this->as('ahmet')->withCredentials()->postJson($y02.'/okundu')->assertOk();
+        $this->as('ahmet')->post(href('Y-03', ['submissionId' => $s->id]), ['outcome' => 'publish'])->assertRedirect();
+        $row = DB::table('account_crafts')->where('account_id', $w->author_account_id)->where('craft_code', $w->craft_code)->first();
+        $this->assertSame('producer', $row->rank);
+        $this->assertNull($row->valid_until);
+        $this->assertTrue(DB::table('audit_log')->where('action', 'rank.auto_promote')->where('subject_id', $w->author_account_id)->exists());
+    }
+
     public function test_bir_baskasinin_kilitli_gonderimi_acilmaz(): void
     {
         $s = $this->queued();

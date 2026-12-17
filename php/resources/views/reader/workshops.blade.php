@@ -29,6 +29,7 @@
             @if ($w['description'])<span class="r-small">{{ $w['description'] }}</span>@endif
             @if (! $past && $w['mine'] === 'registered' && $w['joinUrl'])<span class="r-inline"><x-text-link :href="$w['joinUrl']" rel="noopener noreferrer">{{ t('faz2.workshops.join') }}</x-text-link></span>@endif
             @if ($past && $w['recordingUrl'])<span class="r-inline"><x-text-link :href="$w['recordingUrl']" rel="noopener noreferrer">{{ t('faz2.workshops.recording') }}</x-text-link></span>@endif
+            @if ($w['mine'] === 'registered')<span class="r-inline"><x-text-link :href="href('O-17').'/'.$w['id'].'/taslaklar'">{{ t('faz2.drafts.link') }}</x-text-link></span>@endif
             @if (! $past && $w['status'] === 'scheduled' && $d['signedIn'])
               <span class="r-inline">
                 @if ($w['mine'])
