@@ -15,7 +15,7 @@
     <a href="{{ href('H-10') }}" class="hdr-login">{{ t('ui.login') }}</a>
   @endif
 
-  <a href="{{ href('O-01') }}" class="{{ $big ? 'hdr-logo-big' : 'hdr-logo' }}" aria-label="{{ t('ui.homeLabel') }}">qLm</a>
+  <a href="{{ href('O-01') }}" class="{{ $big ? 'hdr-logo-big' : 'hdr-logo' }}" aria-label="{{ t('ui.homeLabel') }}">Tefrika</a>
 
   <div class="hdr-icons">
     <details class="hdr-pop">

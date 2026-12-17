@@ -49,7 +49,7 @@ class Bootstrapper
         $pen = trim((string) $in['penName']);
         $birth = trim((string) $in['birthDate']);
         $extra = array_values(array_unique($in['extraRoles'] ?? []));
-        $organizer = trim((string) ($in['organizer'] ?? '')) ?: 'qLm';
+        $organizer = trim((string) ($in['organizer'] ?? '')) ?: 'Ufka Yolculuk';
 
         if (! IdentityUtil::isEmail($email) || mb_strlen($email) > 191) {
             throw ApiError::make(400, 'validation', t('api.boot.email'), ['email' => t('api.boot.emailField')]);
@@ -101,15 +101,17 @@ class Bootstrapper
             DB::table('genres')->insertOrIgnore([
                 $g('story', 'Hikâye', 'writer', 'serial', 'prose', 300, null, null, null, null),
                 $g('essay', 'Deneme', 'writer', 'single', 'prose', null, 500, 4000, null, null),
-                $g('poem', 'Şiir', 'poet', 'single', 'poetry', null, null, null, 100, 3),
+                $g('poem', 'Şiir', 'poet', 'single', 'poetry', null, null, null, 100, 5),
                 $g('letter', 'Mektup', 'writer', 'single', 'prose', null, 300, 1000, null, null),
                 $g('question', 'Soru yazısı', 'writer', 'single', 'prose', null, 150, 500, null, null),
             ]);
+            // Düzey eserin hitap ettiği okuru gösterir, yazanın yaşını değil (Tefrika önerisi, 5. bölüm).
             DB::table('levels')->insertOrIgnore([
-                ['code' => 'primary', 'name_i18n' => '{"tr":"İlkokul düzeyi"}', 'reader_min_age' => 6, 'reader_max_age' => 10, 'sort_order' => 1],
+                ['code' => 'primary', 'name_i18n' => '{"tr":"İlkokul düzeyi"}', 'reader_min_age' => 7, 'reader_max_age' => 10, 'sort_order' => 1],
                 ['code' => 'middle', 'name_i18n' => '{"tr":"Ortaokul düzeyi"}', 'reader_min_age' => 10, 'reader_max_age' => 14, 'sort_order' => 2],
                 ['code' => 'high', 'name_i18n' => '{"tr":"Lise düzeyi"}', 'reader_min_age' => 14, 'reader_max_age' => 18, 'sort_order' => 3],
-                ['code' => 'adult', 'name_i18n' => '{"tr":"Yetişkin düzeyi"}', 'reader_min_age' => 18, 'reader_max_age' => null, 'sort_order' => 4],
+                ['code' => 'university', 'name_i18n' => '{"tr":"Üniversite düzeyi"}', 'reader_min_age' => 18, 'reader_max_age' => 24, 'sort_order' => 4],
+                ['code' => 'adult', 'name_i18n' => '{"tr":"Yetişkin düzeyi"}', 'reader_min_age' => 24, 'reader_max_age' => null, 'sort_order' => 5],
             ]);
             $log[] = t('boot.taxonomy');
 
@@ -186,6 +188,45 @@ class Bootstrapper
 
             return false;
         }
+    }
+
+    /**
+     * Dosyalardaki taslak yasal metinlerin sürümü, kayıtlı taslak ya da yayımlanmış sürümden yeniyse taslağı yeniler
+     * (göçten sonra /kurulum ve qlm:migrate çağırır). Yayımlanmış sürüme dokunulmaz; yeni sürüm hukuk sorumlusunca
+     * K-17'de gözden geçirilip yayımlanır. Taslağı hiç olmayan kurulumda (Üstad yok) bir şey yapmaz.
+     *
+     * @return list<string> yenilenen metin türleri
+     */
+    public static function refreshLegalDrafts(): array
+    {
+        $by = DB::table('staff_roles')->where('role', 'ustad')->whereNull('revoked_at')->value('account_id');
+        if (! $by) {
+            return [];
+        }
+        $done = [];
+        foreach (self::legalDrafts() as $dr) {
+            $v = (int) $dr['version'];
+            $pub = (int) DB::table('legal_documents')->where('kind', $dr['kind'])->where('language_code', 'tr')->whereNull('region_code')->max(DB::raw('CAST(version AS UNSIGNED)'));
+            $draft = DB::table('legal_drafts')->where('kind', $dr['kind'])->where('language_code', 'tr')->whereNull('region_code')->first(['id', 'version']);
+            if ($pub >= $v || ($draft && (int) $draft->version >= $v)) {
+                continue;
+            }
+            if (! $pub && ! $draft) {
+                continue;
+            }
+            $summary = 'Tefrika proje önerisi (Taslak 4) doğrultusunda yeniden yazıldı. Hukuk incelemesi ve onayı gerekir; [[...]] yer tutucuları doldurulmalı, başlıktaki [TASLAK] kaldırılmalı.';
+            if ($draft) {
+                DB::table('legal_drafts')->where('id', $draft->id)->update(['version' => $dr['version'], 'title' => $dr['title'], 'body' => $dr['body'],
+                    'change_summary' => $summary, 'updated_at' => Clock::db()]);
+            } else {
+                DB::table('legal_drafts')->insert(['id' => Secrets::uuid(), 'kind' => $dr['kind'], 'version' => $dr['version'], 'language_code' => 'tr',
+                    'region_code' => null, 'title' => $dr['title'], 'body' => $dr['body'], 'effective_from' => Clock::db(),
+                    'change_summary' => $summary, 'created_by' => $by, 'created_at' => Clock::db(), 'updated_at' => Clock::db()]);
+            }
+            $done[] = $dr['kind'];
+        }
+
+        return $done;
     }
 
     /** @return list<array{kind:string, version:string, title:string, body:string}> */

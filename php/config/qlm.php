@@ -1,7 +1,7 @@
 <?php
 
 /*
- * qLm ayarları. Ortam değişkenleri yalnızca burada okunur; kod config('qlm.*') kullanır.
+ * Tefrika ayarları. Ortam değişkenleri yalnızca burada okunur; kod config('qlm.*') kullanır.
  * Kurallar (yaş eşikleri, süreler, ağırlıklar) burada değil, veritabanındadır (değişmez kural 6).
  */
 $production = env('APP_ENV', 'production') === 'production';
@@ -61,7 +61,7 @@ return [
     // İlk Üstad (başlangıç verisi, /kurulum ya da qlm:baslangic). Adres depoya yazılmaz; hesap şifresiz açılır, şifre
     // e-postayla gelen bağlantıyla belirlenir.
     'first_ustad' => ['email' => env('FIRST_USTAD_EMAIL', ''), 'pen_name' => env('FIRST_USTAD_PEN_NAME', ''),
-        'birth_date' => env('FIRST_USTAD_BIRTH_DATE', ''), 'organizer' => env('PROGRAM_ORGANIZER', 'qLm')],
+        'birth_date' => env('FIRST_USTAD_BIRTH_DATE', ''), 'organizer' => env('PROGRAM_ORGANIZER', 'Ufka Yolculuk')],
 
     // Yedek (P9): uygulama içi, tablo tablo, şifreli (libsodium) ve sıkıştırılmış döküm; storage/app/yedek. Anahtar
     // "base64 32 bayt"; kaybolursa yedekler açılamaz, sunucudan ayrı saklanır. Günlük yedek YEDEK_GUN gün, ayın ilk

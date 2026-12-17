@@ -179,7 +179,7 @@ class Backup
         }
         try {
             if (fread($fh, strlen(self::MAGIC)) !== self::MAGIC) {
-                throw new RuntimeException('Bu bir qLm yedek dosyası değil.');
+                throw new RuntimeException('Bu bir Tefrika yedek dosyası değil.');
             }
             $state = sodium_crypto_secretstream_xchacha20poly1305_init_pull((string) fread($fh, SODIUM_CRYPTO_SECRETSTREAM_XCHACHA20POLY1305_HEADERBYTES), self::key());
             $z = inflate_init(ZLIB_ENCODING_DEFLATE);

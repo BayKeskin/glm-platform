@@ -15,7 +15,7 @@ use Illuminate\Http\Request;
 use Illuminate\Support\Facades\Cookie;
 
 /**
- * qLm hesabıyla giriş (G5): OpenID Connect protokol uçları (/oidc/*), H-16 giriş ve izin ekranı, H-17 bağlı
+ * Tefrika hesabıyla giriş (G5): OpenID Connect protokol uçları (/oidc/*), H-16 giriş ve izin ekranı, H-17 bağlı
  * uygulamalar ve açık arayüz (/v1/open/*). Protokol yanıtları önbelleğe alınmaz; jeton uçları CSRF dışında,
  * istemci kimliğiyle doğrulanır.
  */

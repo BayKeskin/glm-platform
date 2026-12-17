@@ -1,4 +1,4 @@
-// qLm: küçük yardımcılar. Derleme aracı yok; yalnızca gerektiği yerde, satır içi betik yok (CSP).
+// Tefrika: küçük yardımcılar. Derleme aracı yok; yalnızca gerektiği yerde, satır içi betik yok (CSP).
 (() => {
   // Üst çubuk: bir yüzen blok açılınca diğeri kapanır; Escape ve dışarı tıklama kapatır.
   const pops = () => Array.from(document.querySelectorAll('details.hdr-pop'));

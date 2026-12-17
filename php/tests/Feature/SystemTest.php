@@ -14,7 +14,7 @@ class SystemTest extends TestCase
         $r->assertHeader('X-Content-Type-Options', 'nosniff');
         $this->assertStringContainsString("script-src 'self'", $r->headers->get('Content-Security-Policy'));
         $this->assertStringContainsString('no-store', $r->headers->get('Cache-Control'));
-        $r->assertSee('qLm');
+        $r->assertSee('Tefrika');
     }
 
     public function test_bulunamayan_sayfa(): void

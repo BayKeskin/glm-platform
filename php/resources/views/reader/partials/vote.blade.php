@@ -11,15 +11,13 @@
   <h2 id="oy-baslik" class="e-heading">{{ t('vote.title') }}</h2>
   @if ($mine)
     <p class="e-text">
-      {{ $mine['like'] ? t('vote.mineLike') : t('vote.mine', ['theme' => $mine['theme'] ?? 0, 'thought' => $mine['thought'] ?? 0, 'recommend' => $mine['recommend'] ?? 0]) }}
+      {{ $mine['like'] ? t('vote.mineLike') : t('vote.mine', ['score' => $mine['score'] ?? 0]) }}
       {{ $mine['changeableUntil'] ? t('vote.changeUntil', ['time' => Fmt::dateTime($mine['changeableUntil'], 'd MMMM HH:mm')]) : t('vote.locked') }}
     </p>
     @if ($mine['changeableUntil'] && $open)
       <x-form :action="$action" :submit="t('vote.change')" submitAsLink name="vote">
         @if ($mine['like'])<input type="hidden" name="like" value="on">@else
-          @foreach (['theme', 'thought', 'recommend'] as $q)
-            <x-scale :name="$q" :legend="t('vote.q_'.$q).' *'" :low="t('vote.low')" :high="t('vote.high')" :value="$mine[$q]" />
-          @endforeach
+          <x-scale name="score" :legend="t('vote.q_score').' *'" :low="t('vote.low')" :high="t('vote.high')" :value="$mine['score']" />
         @endif
       </x-form>
     @endif
@@ -28,9 +26,7 @@
     <p class="e-small">{{ $vote['mode'] === 'like' ? t('vote.likeIntro') : t('vote.intro') }}</p>
     <x-form :action="$action" :submit="$vote['mode'] === 'like' ? t('vote.like') : t('vote.send')" name="vote">
       @if ($vote['mode'] === 'like')<input type="hidden" name="like" value="on">@else
-        @foreach (['theme', 'thought', 'recommend'] as $q)
-          <x-scale :name="$q" :legend="t('vote.q_'.$q).' *'" :low="t('vote.low')" :high="t('vote.high')" />
-        @endforeach
+        <x-scale name="score" :legend="t('vote.q_score').' *'" :low="t('vote.low')" :high="t('vote.high')" />
       @endif
     </x-form>
   @else

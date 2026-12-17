@@ -111,7 +111,7 @@ jobs:
           if gh release view "$ETIKET" >/dev/null 2>&1; then
             gh release upload "$ETIKET" dist/*.zip --clobber
           else
-            gh release create "$ETIKET" dist/*.zip --title "qLm $ETIKET" --notes "Kurulum için zip içindeki KURULUM.md dosyasına bakın."
+            gh release create "$ETIKET" dist/*.zip --title "Tefrika $ETIKET" --notes "Kurulum için zip içindeki KURULUM.md dosyasına bakın."
           fi
     permissions:
       contents: write

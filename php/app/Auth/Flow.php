@@ -113,7 +113,7 @@ final class Flow
         Cookie::queue(Cookie::forget('qlm_guardian_return'));
     }
 
-    /** qLm hesabıyla giriş (H-16): girişten sonra izin ekranına dönülecek etkileşim (1 saat). */
+    /** Tefrika hesabıyla giriş (H-16): girişten sonra izin ekranına dönülecek etkileşim (1 saat). */
     public static function oidcReturn(Request $r): ?string
     {
         $v = $r->cookie('qlm_oidc_return');

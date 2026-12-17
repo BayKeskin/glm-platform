@@ -4,6 +4,7 @@ namespace App\Console\Commands;
 
 use App\Db\Migrator;
 use App\Db\Schema;
+use App\Modules\Setup\Bootstrapper;
 use Illuminate\Console\Command;
 
 class QlmMigrate extends Command
@@ -24,6 +25,9 @@ class QlmMigrate extends Command
         }
         $m = new Migrator;
         $done = $m->run(fn ($s) => $this->line($s));
+        foreach (Bootstrapper::refreshLegalDrafts() as $kind) {
+            $this->line("yasal taslak yenilendi: {$kind}");
+        }
         $this->info($done ? count($done).' göç uygulandı.' : 'Bekleyen göç yok.');
 
         return self::SUCCESS;

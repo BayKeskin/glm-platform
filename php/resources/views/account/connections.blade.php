@@ -1,5 +1,5 @@
-{{-- H-17 Bağlı uygulamalar: qLm hesabıyla girilen uygulamalar. Bağlantıyı kaldırınca uygulamanın jetonları düşer;
-     qLm hesabı etkilenmez. --}}
+{{-- H-17 Bağlı uygulamalar: Tefrika hesabıyla girilen uygulamalar. Bağlantıyı kaldırınca uygulamanın jetonları düşer;
+     Tefrika hesabı etkilenmez. --}}
 @php
   $p = 'identity.connections.';
   $date = fn ($d) => \App\Support\Fmt::dateTime($d, 'd MMMM y');

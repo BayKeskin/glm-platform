@@ -6,8 +6,8 @@ namespace App\Modules\Ranking;
  * Günlük liste hesabının saf kısmı (E1, ranking.ts). Girdi satırları work_daily_scores.inputs'ta saklanır; liste hatalı
  * bulunursa aynı girdilerle bu işlev yeniden çalıştırılır. Ağırlıklar ve eşikler dışarıdan gelir.
  *
- * Girdi: workId, reads, voteCount, voteAvg (0..1|null), continuation (0..1|null), missedDays, windowDays, serial, eligible,
- * submittedAt (ms), firstPublishedAt (ms|null). Parametre: wReads, wVotes, wContinuation, wConsistency, bonusPct, minVotes.
+ * Girdi: workId, reads, voteCount, voteAvg (0..1|null), continuation (0..1|null), editorAvg (0..1|null), missedDays, windowDays, serial, eligible,
+ * submittedAt (ms), firstPublishedAt (ms|null). Parametre: wReads, wVotes, wContinuation, wConsistency, wEditor (0 olabilir), bonusPct, minVotes.
  */
 final class Ranking
 {
@@ -24,14 +24,15 @@ final class Ranking
             $read = $maxReads > 0 ? $r['reads'] / $maxReads : 0;
             $vote = $r['voteAvg'] !== null && $r['voteCount'] >= $p['minVotes'] ? (float) $r['voteAvg'] : 0.0;
             $cont = (float) ($r['continuation'] ?? 0);
+            $editor = (float) ($r['editorAvg'] ?? 0);
             $cons = $r['serial'] ? max(0, 1 - $r['missedDays'] / max(1, $r['windowDays'])) : 1;
-            $total = $p['wReads'] * $read + $p['wVotes'] * $vote + $p['wContinuation'] * $cont + $p['wConsistency'] * $cons;
+            $total = $p['wReads'] * $read + $p['wVotes'] * $vote + $p['wContinuation'] * $cont + $p['wConsistency'] * $cons + ($p['wEditor'] ?? 0) * $editor;
             if ($cons == 1) {
                 $total *= 1 + $p['bonusPct'] / 100;
             }
 
             return ['workId' => $r['workId'], 'read' => self::r5($read), 'vote' => self::r5($vote), 'continuation' => self::r5($cont),
-                'consistency' => self::r5($cons), 'total' => self::r5($total), 'eligible' => (bool) $r['eligible'],
+                'consistency' => self::r5($cons), 'editor' => self::r5($editor), 'total' => self::r5($total), 'eligible' => (bool) $r['eligible'],
                 'submittedAt' => $r['submittedAt'], 'firstPublishedAt' => $r['firstPublishedAt'], 'reads' => $r['reads']];
         }, $rows);
     }

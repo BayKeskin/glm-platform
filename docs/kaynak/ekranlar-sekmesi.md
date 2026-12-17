@@ -14,7 +14,7 @@ Bütün ekranlarda ortak ögeler
 Öge
 İçerik
 Üst çubuk (okuyucu)
-Solda kullanıcının adı ve unvanı (giriş yoksa "Giriş" bağlantısı), ortada qLm logosu, sağda kitaplık ve menü simgeleri; menüde arama, bildirimler, ayarlar, dil seçimi ve "Stüdyo" geçişi
+Solda kullanıcının adı ve unvanı (giriş yoksa "Giriş" bağlantısı), ortada Tefrika logosu, sağda kitaplık ve menü simgeleri; menüde arama, bildirimler, ayarlar, dil seçimi ve "Stüdyo" geçişi
 Üst çubuk (stüdyo ve paneller)
 Aynı üst çubuk; altında ekrana özgü ikinci satır: eser ya da bölüm adı, bekleyen iş sayısı, asıl eylem. Menüde "okuyucuya dön"
 Alt gezinme (mobil)
@@ -170,7 +170,7 @@ Eylemler: İtiraz et → S-11; Çıkış yap.
 Durumlar: İtiraz süresi dolduysa düğme kapalı.
 
 H-16 Uygulamayla giriş ve izin (Faz 3)
-Gösterilen: qLm hesabıyla girmek isteyen uygulamanın adı; uygulamanın göreceği bilgiler sade dille (rumuz, yaş grubu, e-posta, yarışma kaydı); gerçek ad, okul, şehir ve doğum tarihinin hiçbir uygulamaya verilmediği notu; oturum yoksa giriş alanları.
+Gösterilen: Tefrika hesabıyla girmek isteyen uygulamanın adı; uygulamanın göreceği bilgiler sade dille (rumuz, yaş grubu, e-posta, yarışma kaydı); gerçek ad, okul, şehir ve doğum tarihinin hiçbir uygulamaya verilmediği notu; oturum yoksa giriş alanları.
 
 Sorulan: Oturum yoksa e-posta ya da telefon* ve şifre*.
 
@@ -179,11 +179,11 @@ Eylemler: İzin ver ve devam et → uygulamaya döner; Vazgeç → uygulamaya "i
 Durumlar: 18 yaş altı hesapta uygulama çocuklara kapalıysa yalnızca açıklama ve Vazgeç; veli bağı onaylı değilse veli notu; çocuk hesabında e-posta ve yarışma kaydı listede görünmez; uygulama askıdaysa kapalı; istek 10 dakikadan eskiyse "uygulamaya dönüp yeniden başlayın".
 
 H-17 Bağlı uygulamalar (Faz 3)
-Gösterilen: qLm hesabıyla girilen uygulamalar: ad, gördüğü bilgiler, izin tarihi.
+Gösterilen: Tefrika hesabıyla girilen uygulamalar: ad, gördüğü bilgiler, izin tarihi.
 
 Sorulan: Yok.
 
-Eylemler: Bağlantıyı kaldır (ikinci onayla; uygulama bilgilere erişemez, oradaki oturum kapanır; qLm hesabı etkilenmez); Ayarlara dön → H-12.
+Eylemler: Bağlantıyı kaldır (ikinci onayla; uygulama bilgilere erişemez, oradaki oturum kapanır; Tefrika hesabı etkilenmez); Ayarlara dön → H-12.
 
 Durumlar: Bağlantı yoksa "hiçbir uygulamaya izin vermediniz"; karşı uygulamada hesap kapanınca bağlantı kendiliğinden kalkar ve bildirim gelir.
 

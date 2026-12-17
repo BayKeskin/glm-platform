@@ -11,6 +11,7 @@ Route::get(Screens::pattern('Y-02'), [R::class, 'inspect'])->name('Y-02')->where
 Route::post(Screens::pattern('Y-02').'/al', [R::class, 'take'])->whereUuid('submissionId')->middleware('throttle:kimlik');
 Route::post(Screens::pattern('Y-02').'/okundu', [R::class, 'readEnd'])->whereUuid('submissionId');
 Route::post(Screens::pattern('Y-02').'/pasaj', [R::class, 'passage'])->whereUuid('submissionId')->middleware('throttle:taslak');
+Route::post(Screens::pattern('Y-02').'/puan', [R::class, 'score'])->whereUuid('submissionId')->middleware('throttle:taslak');
 Route::post(Screens::pattern('Y-02').'/devret', [R::class, 'handoff'])->whereUuid('submissionId');
 Route::post(Screens::pattern('Y-02').'/koruma', [R::class, 'safeguarding'])->whereUuid('submissionId')->middleware('throttle:gonderim');
 Route::get(Screens::pattern('Y-03'), [R::class, 'decideForm'])->name('Y-03')->whereUuid('submissionId');

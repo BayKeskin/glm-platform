@@ -109,16 +109,16 @@ Tasarım: tuvalde `hesap` sayfası (https://claude.ai/artifact/RKG3zr1WvzSQs4b3j
 
 ## H-16 Uygulamayla giriş ve izin
 - Faz: Faz 3 · Dilim: 13 · Yol: `/oidc/etkilesim/[uid]` · Tuval: `H16.dc.html`
-- **Gösterilen:** qLm hesabıyla girmek isteyen uygulamanın adı; uygulamanın göreceği bilgiler sade dille (rumuz, yaş grubu, e-posta, yarışma kaydı); gerçek ad, okul, şehir ve doğum tarihinin hiçbir uygulamaya verilmediği notu; oturum yoksa giriş alanları.
+- **Gösterilen:** Tefrika hesabıyla girmek isteyen uygulamanın adı; uygulamanın göreceği bilgiler sade dille (rumuz, yaş grubu, e-posta, yarışma kaydı); gerçek ad, okul, şehir ve doğum tarihinin hiçbir uygulamaya verilmediği notu; oturum yoksa giriş alanları.
 - **Sorulan:** Oturum yoksa e-posta ya da telefon* ve şifre*.
 - **Eylemler:** İzin ver ve devam et → uygulamaya döner; Vazgeç → uygulamaya "izin verilmedi" ile döner; Giriş yap (ikinci adım gerekirse H-10 kod adımı, sonra bu ekrana dönülür); Şifremi unuttum → H-11.
 - **Durumlar:** 18 yaş altı hesapta uygulama çocuklara kapalıysa yalnızca açıklama ve Vazgeç; veli bağı onaylı değilse veli notu; çocuk hesabında e-posta ve yarışma kaydı listede görünmez; uygulama askıdaysa kapalı; istek 10 dakikadan eskiyse "uygulamaya dönüp yeniden başlayın".
 
 ## H-17 Bağlı uygulamalar
 - Faz: Faz 3 · Dilim: 13 · Yol: `/hesap/bagli-uygulamalar` · Tuval: `H17.dc.html`
-- **Gösterilen:** qLm hesabıyla girilen uygulamalar: ad, gördüğü bilgiler, izin tarihi.
+- **Gösterilen:** Tefrika hesabıyla girilen uygulamalar: ad, gördüğü bilgiler, izin tarihi.
 - **Sorulan:** Yok.
-- **Eylemler:** Bağlantıyı kaldır (ikinci onayla; uygulama bilgilere erişemez, oradaki oturum kapanır; qLm hesabı etkilenmez); Ayarlara dön → H-12.
+- **Eylemler:** Bağlantıyı kaldır (ikinci onayla; uygulama bilgilere erişemez, oradaki oturum kapanır; Tefrika hesabı etkilenmez); Ayarlara dön → H-12.
 - **Durumlar:** Bağlantı yoksa "hiçbir uygulamaya izin vermediniz"; karşı uygulamada hesap kapanınca bağlantı kendiliğinden kalkar ve bildirim gelir.
 
 O. Okuyucu ekranları (web ve mobil)

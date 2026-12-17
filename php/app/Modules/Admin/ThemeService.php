@@ -16,7 +16,7 @@ class ThemeService
 {
     public const GENRES = ['story', 'essay', 'poem', 'letter', 'question'];
 
-    public const LEVELS = ['primary', 'middle', 'high', 'adult'];
+    public const LEVELS = ['primary', 'middle', 'high', 'university', 'adult'];
 
     public const SECTIONS = ['authors', 'everyone', 'little_pens'];
 

@@ -44,7 +44,7 @@ class ScreensTest extends TestCase
         $open = DB::table('regions')->where('is_open', true)->pluck('code');
         $this->get(href('H-01'))->assertOk()->assertSee($open->isEmpty() ? t('account.welcome.closedBodyNone') : 'şu ülkelerde açık');
         $this->from(href('H-01'))->post(href('H-01'), ['language' => 'tr', 'country' => 'ZQ'])->assertRedirect(href('H-01'));
-        $this->get(href('H-01'))->assertSee('qLm Kapalıstan için henüz hesap açmıyor');
+        $this->get(href('H-01'))->assertSee('Tefrika Kapalıstan için henüz hesap açmıyor');
         DB::table('regions')->update(['is_open' => false]);
         $this->get(href('H-01'))->assertSee(t('account.welcome.closedBodyNone'));
     }

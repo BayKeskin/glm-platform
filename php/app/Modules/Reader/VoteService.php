@@ -104,6 +104,7 @@ class VoteService
                 'theme' => $mine->q_theme === null ? null : (int) $mine->q_theme,
                 'thought' => $mine->q_thought === null ? null : (int) $mine->q_thought,
                 'recommend' => $mine->q_recommend === null ? null : (int) $mine->q_recommend,
+                'score' => $mine->q_theme === null ? null : (int) round(((int) $mine->q_theme + (int) $mine->q_thought + (int) $mine->q_recommend) / 3),
                 'like' => $mine->kind === 'like',
                 'changeableUntil' => $until && $until > Clock::now() ? $until : null,
             ] : null,
@@ -112,7 +113,7 @@ class VoteService
         ];
     }
 
-    /** @param array{like?:bool, theme?:?int, thought?:?int, recommend?:?int} $body */
+    /** @param array{like?:bool, score?:?int, theme?:?int, thought?:?int, recommend?:?int} $body */
     public function submit(string $partId, string $viewerId, array $body): void
     {
         $ctx = $this->base->partContext($partId);
@@ -125,7 +126,10 @@ class VoteService
         }
 
         $like = $g['age'] !== null && $g['age'] < 14;
-        $scores = array_map(fn ($k) => $body[$k] ?? null, ['theme', 'thought', 'recommend']);
+        // Tefrika önerisi §10: okur yalnızca tek beğeni puanı (1-5) verir; puan üç sütuna da yazılır, böylece ortalamalar ve
+        // liste hesapları değişmeden sürer. Eski üç alanlı gövde kabul edilmeye devam eder.
+        $one = $body['score'] ?? null;
+        $scores = is_int($one) ? [$one, $one, $one] : array_map(fn ($k) => $body[$k] ?? null, ['theme', 'thought', 'recommend']);
         $valid = $like ? ($body['like'] ?? false) === true
             : ! in_array(null, $scores, true) && min($scores) >= 1 && max($scores) <= 5;
         if (! $valid) {

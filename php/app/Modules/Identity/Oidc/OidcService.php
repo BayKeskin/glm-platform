@@ -470,7 +470,7 @@ class OidcService
     }
 
     /**
-     * Karşı uygulamadaki hesap kapandığında istemci bildirir (`sub` = istemciye özel kimlik). qLm hesabı etkilenmez;
+     * Karşı uygulamadaki hesap kapandığında istemci bildirir (`sub` = istemciye özel kimlik). Tefrika hesabı etkilenmez;
      * bağlantı kaldırılır ve kullanıcıya haber verilir.
      */
     public function connectionClosed(string $clientId, string $sub): void

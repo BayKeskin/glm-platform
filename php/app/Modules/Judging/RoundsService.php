@@ -18,7 +18,7 @@ class RoundsService
 {
     private const GENRE_LETTER = ['story' => 'T', 'essay' => 'D', 'poem' => 'S', 'letter' => 'M', 'question' => 'Q'];
 
-    private const LEVEL_LETTER = ['primary' => 'I', 'middle' => 'O', 'high' => 'L', 'adult' => 'Y'];
+    private const LEVEL_LETTER = ['primary' => 'I', 'middle' => 'O', 'high' => 'L', 'university' => 'U', 'adult' => 'Y'];
 
     public const BLOCKERS = ['no_codes', 'not_distributed', 'no_pedagogue', 'panel_size', 'not_enough_judges', 'prelim_not_locked',
         'no_shortlist', 'unsigned_judges'];

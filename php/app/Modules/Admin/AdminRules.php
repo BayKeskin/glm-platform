@@ -32,8 +32,8 @@ final class AdminRules
     {
         $p = AdminBase::json($f->params ?? null);
 
-        return ['wVerifiedReads' => (float) ($f->w_verified_reads ?? 0.35), 'wVotes' => (float) ($f->w_votes ?? 0.35),
-            'wContinuation' => (float) ($f->w_continuation ?? 0.2), 'wConsistency' => (float) ($f->w_consistency ?? 0.1),
+        return ['wVerifiedReads' => (float) ($f->w_verified_reads ?? 0.30), 'wVotes' => (float) ($f->w_votes ?? 0.30),
+            'wContinuation' => (float) ($f->w_continuation ?? 0.10), 'wConsistency' => (float) ($f->w_consistency ?? 0.05), 'wEditor' => (float) ($f->w_editor ?? 0.25),
             'lookbackDays' => (int) ($f->lookback_days ?? 7),
             'likeWeight' => is_int($p['like_weight'] ?? null) || is_float($p['like_weight'] ?? null) ? $p['like_weight'] : 0.5];
     }

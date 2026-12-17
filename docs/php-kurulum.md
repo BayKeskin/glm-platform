@@ -1,4 +1,4 @@
-# qLm kurulumu (CyberPanel)
+# Tefrika kurulumu (CyberPanel)
 
 Bu kılavuz zip paketinin içinde `KURULUM.md` adıyla da gelir. SSH ya da terminal gerekmez: her adım CyberPanel
 ekranlarından ve tarayıcıdan yapılır. Örneklerde alan adı `qlm.ufkayolculuk.com`, site klasörü
@@ -22,7 +22,7 @@ panelden dosya yükleme ve bir cron satırı. Canlıya çıkıştan önceki ve s
 1. **Databases > Create Database**: veritabanı (ör. `qlm_canli`), kullanıcı ve uzun bir parola. Bilgileri not edin.
 2. **Geri yükleme denemesi için ikinci veritabanı (önerilen)**: aynı ekrandan boş bir veritabanı daha açın
    (ör. `qlm_deneme`). Yedekler haftada bir buna kurulup denetlenir, sonra boşaltılır.
-3. **Tetikleyici yetkisi.** qLm'nin değişmez kuralları (denetimsiz yayın yok, değiştirilemez kayıtlar, 18 yaş altında
+3. **Tetikleyici yetkisi.** Tefrika'nın değişmez kuralları (denetimsiz yayın yok, değiştirilemez kayıtlar, 18 yaş altında
    gerçek ad yok) veritabanı tetikleyicileriyle korunur. Sunucuda ikili günlük açıksa yetkisiz kullanıcı tetikleyici
    kuramaz. Kurulum ekranında "Tetikleyici yetkisi eksik" görünürse sunucu yöneticisi MySQL ayarına
    `log_bin_trust_function_creators = 1` ekleyip MySQL'i yeniden başlatmalıdır (root erişimi gerekir; CyberPanel'de
@@ -51,7 +51,7 @@ panelden dosya yükleme ve bir cron satırı. Canlıya çıkıştan önceki ve s
 | `MAIL_MAILER` | `smtp` |
 | `MAIL_HOST`, `MAIL_PORT`, `MAIL_SCHEME` | SMTP sunucunuz; 587 için `MAIL_SCHEME` boş (STARTTLS), 465 için `smtps` |
 | `MAIL_USERNAME`, `MAIL_PASSWORD` | SMTP hesabı |
-| `MAIL_FROM_ADDRESS`, `MAIL_FROM_NAME` | ör. `bildirim@ufkayolculuk.com`, `qLm` (SPF/DKIM bu alan için ayarlı olmalı) |
+| `MAIL_FROM_ADDRESS`, `MAIL_FROM_NAME` | ör. `bildirim@ufkayolculuk.com`, `Tefrika` (SPF/DKIM bu alan için ayarlı olmalı) |
 | `KURULUM_ANAHTARI` | uzun, rastgele bir değer (kurulum ekranının parolası) |
 | `APP_KEY`, `FIELD_KEYS`, `OIDC_PAIRWISE_SALT`, `YEDEK_ANAHTARI` | 5. adımda kurulum ekranı rastgele değer önerir; oradan kopyalayın |
 | `QLM_REGISTRATION` | `invite` (ilk açılış yalnızca ekibe; herkese açmak için `open`) |
@@ -118,7 +118,7 @@ isteyin. Görevli girişinde ikinci adım kodu da e-postayla gelir.
   gün, ayın ilk gününün yedeği 400 gün tutulur.
 - **Sunucu dışı kopya:** CyberPanel **Backup > Add/Delete Destinations** ile uzak bir hedef (SFTP ya da S3 uyumlu,
   ör. Cloudflare R2) ekleyin, **Backup > Schedule Backup** ile siteyi günlük yedeğe alın. Site yedeği `qlm/storage`
-  klasörünü de kapsadığı için şifreli qLm yedekleri de uzağa gider.
+  klasörünü de kapsadığı için şifreli Tefrika yedekleri de uzağa gider.
 - **Geri yükleme denemesi:** 2. adımdaki ikinci veritabanı tanımlıysa her pazar son yedek oraya kurulur, satır
   sayıları karşılaştırılır, sonra deneme veritabanı boşaltılır. Sonuç kurulum ekranında görünür.
 - **Elle yedek ve geri yükleme:** kurulum ekranındaki **Yedek** bölümünden "Şimdi yedek al" ve "Yedekten geri yükle".

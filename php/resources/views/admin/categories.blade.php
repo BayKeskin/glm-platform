@@ -1,7 +1,7 @@
 {{-- K-04 Kategoriler: tür, düzey, bölüm ve dil; açık/kapalı, ağırlıklar ve uzman editör durumu. --}}
 @php
   $genres = ['story', 'essay', 'poem', 'letter', 'question'];
-  $levels = ['primary', 'middle', 'high', 'adult'];
+  $levels = ['primary', 'middle', 'high', 'university', 'adult'];
   $sections = ['authors', 'everyone', 'little_pens'];
   $base = href('K-04');
 @endphp

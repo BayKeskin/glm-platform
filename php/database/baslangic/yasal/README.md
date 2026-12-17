@@ -2,7 +2,7 @@
 
 Bu klasördeki metinler **taslaktır**. Hukuk ekibinin incelemesi ve onayı olmadan yayımlanmaz.
 
-- `pnpm db:bootstrap` bu dosyaları `legal_drafts` tablosuna **taslak** olarak yazar; kullanıcı hiçbirini görmez.
+- Kurulum (`/kurulum` ya da `php artisan qlm:baslangic`) bu dosyaları `legal_drafts` tablosuna **taslak** olarak yazar; kullanıcı hiçbirini görmez.
 - Hukuk sorumlusu (`legal_officer` rolü) metni K-17 ekranında düzenler ve yayımlar. Yayımlanan sürüm `legal_documents`'a geçer ve bir daha değişmez.
 - Başlıkta `[TASLAK]` ya da metinde `[[...]]` yer tutucusu kaldıkça API yayımlamayı reddeder (`legal_draft_unfinished`). Yer tutucular: veri sorumlusunun unvanı, adresi, KEP adresi, başvuru e-postası, barındırma ülkesi, e-posta/SMS sağlayıcısı, saklama süreleri.
 - Kayıt ekranı (H-09) yalnızca yürürlükteki `terms` ve `privacy_notice` metinlerini gösterir; bölge (`regions.is_open`) hukuk incelemesi tarihi girilmeden açılamaz. Yani metinler yayımlanmadan kimse kayıt olamaz.

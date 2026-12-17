@@ -114,6 +114,25 @@ class ReviewScreensTest extends TestCase
         $this->assertStringNotContainsString('ahmet', $html);
     }
 
+    public function test_y02_olcutlu_editor_puani_kaydedilir_ve_guncellenir(): void
+    {
+        $s = $this->queued();
+        $y02 = href('Y-02', ['submissionId' => $s->id]);
+        $part = DB::table('submissions')->where('id', $s->id)->value('part_id');
+        $this->as('ahmet')->post($y02.'/al');
+        $this->as('ahmet')->get($y02)->assertOk()->assertSee(t('review.inspect.score'));
+        $form = ['language_style' => 4, 'voice' => 4, 'depth' => 5, 'accuracy' => 5, 'flow' => 3, 'plot' => 4, 'theme_fit' => 5,
+            'note' => 'Dil temiz, kurgu sağlam; son bölüm biraz aceleci.'];
+        $this->as('ahmet')->post($y02.'/puan', $form)->assertRedirect($y02.'#puan');
+        $row = DB::table('part_editor_scores')->where('part_id', $part)->first();
+        $this->assertSame(4, (int) $row->language_style);
+        $this->assertEqualsWithDelta((4 * 15 + 4 * 15 + 5 * 20 + 5 * 15 + 3 * 10 + 4 * 15 + 5 * 10) / 500, (float) $row->total, 0.001);
+        $this->as('ahmet')->post($y02.'/puan', [...$form, 'depth' => 2, 'theme_fit' => ''])->assertRedirect();
+        $this->assertSame(1, DB::table('part_editor_scores')->where('part_id', $part)->count());
+        $this->assertNull(DB::table('part_editor_scores')->where('part_id', $part)->value('theme_fit'));
+        $this->as('ahmet')->post($y02.'/puan', [...$form, 'flow' => 9])->assertSessionHas('qlm_error');
+    }
+
     public function test_bir_baskasinin_kilitli_gonderimi_acilmaz(): void
     {
         $s = $this->queued();

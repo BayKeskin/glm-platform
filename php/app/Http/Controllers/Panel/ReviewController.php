@@ -114,6 +114,16 @@ class ReviewController extends Controller
         return $r->expectsJson() ? response()->json(['ok' => true]) : redirect(href('Y-02', ['submissionId' => $sid]).'#karar');
     }
 
+    /** Ölçütlü editör puanı (yedi ölçüt, 1-5, kısa not). Aynı bölüme aynı editör yeniden yazarsa güncellenir. */
+    public function score(Request $r, string $submissionId)
+    {
+        $id = $this->staff($r, 'editor');
+        $sid = self::id($submissionId);
+        $this->review->saveScore($id, $sid, $r->only([...array_keys(ReviewService::SCORE_CRITERIA), 'note']));
+
+        return redirect(href('Y-02', ['submissionId' => $sid]).'#puan')->with('qlm_notice', t('review.inspect.scoreSaved'))->with('qlm_form', 'score');
+    }
+
     /** Pasaj ekle ya da kaldır: servis listenin tamamını yazar. */
     public function passage(Request $r, string $submissionId)
     {

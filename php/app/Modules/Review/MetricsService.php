@@ -13,7 +13,7 @@ class MetricsService
 {
     private const TZ = 'Europe/Istanbul';
 
-    public const LEVELS = ['primary', 'middle', 'high', 'adult'];
+    public const LEVELS = ['primary', 'middle', 'high', 'university', 'adult'];
 
     public function __construct(private ReviewBase $base) {}
 

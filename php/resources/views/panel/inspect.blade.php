@@ -196,6 +196,18 @@
 @if ($d['mine'])
   <section class="s-section">
     <h2 class="s-heading">{{ t('review.inspect.actionsTitle') }}</h2>
+    @if ($d['score']['canScore'])
+      <details id="puan" class="rv-details" @if($d['score']['required'] || session('qlm_form') === 'score') open @endif>
+        <summary>{{ t('review.inspect.score') }}@if ($d['score']['required']) · {{ t('review.inspect.scoreRequired') }}@endif @if ($d['score']['total'] !== null) · {{ t('review.inspect.scoreDone', ['n' => number_format($d['score']['total'] * 5, 1, ',', '')]) }}@endif</summary>
+        <p class="s-small">{{ t('review.inspect.scoreHelp') }}</p>
+        <x-form :action="$base.'/puan'" name="score" :submit="t('review.inspect.scoreSubmit')" submit-as-link>
+          @foreach (array_keys(\App\Modules\Review\ReviewService::SCORE_CRITERIA) as $c)
+            <x-scale :name="$c" :legend="t('review.inspect.crit_'.$c).($c === 'theme_fit' ? '' : ' *')" :low="t('vote.low')" :high="t('vote.high')" :value="$d['score']['values'][$c] ?? null" />
+          @endforeach
+          <x-field type="textarea" name="note" :label="t('review.inspect.scoreNote').' *'" maxlength="1000" rows="3" :value="$d['score']['values']['note'] ?? ''"/>
+        </x-form>
+      </details>
+    @endif
     <details class="rv-details" @if(session('qlm_form') === 'handoff') open @endif>
       <summary>{{ t('review.inspect.handoff') }}</summary>
       <x-form :action="$base.'/devret'" name="handoff" :submit="t('review.inspect.handoffSubmit')" submit-as-link>

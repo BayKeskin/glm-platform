@@ -1,9 +1,9 @@
-qLm Platform — Yazılım Mimarisi Planı
+Tefrika Platform — Yazılım Mimarisi Planı
  · 
 1. Özet
 Bu plan, klasördeki iki belgeye dayanır: "Yazılım Mimarisi İçin Başlangıç" (içerik türleri, üretici türleri, yetki basamakları, "hiçbir şey doğrudan yayına girmez" kuralı) ve "Tefrika: Yıllık Temalı Yazı Platformu" proje önerisi, Taslak 3 (yıllık döngü, tür ve düzey kategorileri, üç kademeli denetim, günlük ilk 10 listesi, okur oyu, kör hakemlik, etik kurallar, çocukların korunması).
 Mimarinin dayandığı yedi karar:
-Platform ve program ayrımı. qLm kalıcı platformdur; Tefrika onun üzerinde çalışan, kuralları yapılandırmayla tanımlanan bir programdır. Tema, takvim, tür ve düzey kategorileri, liste formülü ve puan ağırlıkları koda gömülmez, sezon ayarı olarak tutulur. Böylece her yıl yeni tema, başka ülkede başka bir program ya da ileride film ve senaryo programları aynı çekirdekte açılabilir. Bu, iki belgeyi birlikte okuyuşumdan çıkan bir yorumdur; onayınıza bağlıdır.
+Platform ve program ayrımı. Tefrika kalıcı platformdur; Tefrika onun üzerinde çalışan, kuralları yapılandırmayla tanımlanan bir programdır. Tema, takvim, tür ve düzey kategorileri, liste formülü ve puan ağırlıkları koda gömülmez, sezon ayarı olarak tutulur. Böylece her yıl yeni tema, başka ülkede başka bir program ya da ileride film ve senaryo programları aynı çekirdekte açılabilir. Bu, iki belgeyi birlikte okuyuşumdan çıkan bir yorumdur; onayınıza bağlıdır.
 
 Önce yayın denetimi. İçerik bir durum makinesinden geçer; denetim kararı olmadan hiçbir içerik okur tarafına ulaşamaz. Bu kural arayüzde değil, veri katmanında uygulanır.
 
@@ -529,7 +529,7 @@ Canlıya çıkmadan önce bağımsız sızma testi; çocuk verisi işlendiği i�
 
 11. Belgelerde düşünülmemiş, önerilen ek detaylar
 Yapı ve roller
-qLm ile Tefrika'nın ilişkisi. İki belge birbirine atıf yapmıyor. Plan, Tefrika'yı qLm üzerinde bir program sayıyor; ad, alan adı ve marka kararı buna göre verilmeli.
+Tefrika ile Tefrika'nın ilişkisi. İki belge birbirine atıf yapmıyor. Plan, Tefrika'yı Tefrika üzerinde bir program sayıyor; ad, alan adı ve marka kararı buna göre verilmeli.
 
 Basamak atlama kuralları. Aday'dan Üretici'ye, Üretici'den Usta'ya geçişin ölçütü nedir, kararı kim verir, basamak geri alınabilir mi? Sistemde bir "terfi başvurusu ve kararı" iş akışı gerekir.
 
@@ -659,9 +659,9 @@ Mimariyi etkileyen kararlar
 Karar
 Neden önemli
 Önerim
-qLm ile Tefrika'nın ilişkisi
+Tefrika ile Tefrika'nın ilişkisi
 Veri modelinin ve markanın temeli
-qLm platform, Tefrika program
+Tefrika platform, Tefrika program
 Geliştirmeyi kim yapacak
 Teknoloji seçimi ekibin deneyimine bağlı
 Kurum içi çekirdek ekip ve hizmet alımı birlikte; mimari ve veri sahipliği kurumda kalır

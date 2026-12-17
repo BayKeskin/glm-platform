@@ -1,6 +1,6 @@
-# qLm Platform
+# Tefrika
 
-qLm, yazar ve okur için edebiyat platformudur; Tefrika onun üzerinde çalışan yıllık temalı yazı programıdır.
+Tefrika, Ufka Yolculuk Bilgi ve Kültür Yarışması bünyesinde kurulan bir yazı platformu ve edebiyat okuludur.
 Uygulama PHP 8.3 + Laravel 13 + MySQL/MariaDB ile yazılmıştır (`php/`) ve bir PHP barındırmasında (CyberPanel)
 SSH'sız çalışır.
 

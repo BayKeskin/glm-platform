@@ -1,4 +1,4 @@
-@extends('layouts.app', ['title' => 'qLm', 'noindex' => true])
+@extends('layouts.app', ['title' => 'Tefrika', 'noindex' => true])
 @section('content')
 <div class="q-narrow">
   <h1 class="q-title">{{ $status === 404 ? t('notFound.title') : t('error.title') }}</h1>
