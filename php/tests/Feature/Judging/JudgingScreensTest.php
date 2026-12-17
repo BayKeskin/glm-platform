@@ -79,7 +79,7 @@ class JudgingScreensTest extends TestCase
         $this->as('hakem1')->post($url, ['themeFit' => '70', 'intent' => 'draft'])->assertRedirect(href('J-03', ['blindCode' => 'DY-0103'], ['kaydedildi' => 1]));
         $this->assertTrue(DB::table('judge_score_drafts')->where('assignment_id', $a)->exists());
         $this->as('hakem1')->get(href('J-03', ['blindCode' => 'DY-0103'], ['kaydedildi' => 1]))->assertOk()->assertSee('value="70"', false);
-        $body = ['themeFit' => '70', 'accuracy' => '72', 'literaryValue' => '68', 'originality' => '75', 'readerImpact' => '71',
+        $body = ['themeFit' => '70', 'accuracy' => '72', 'literaryValue' => '68', 'originality' => '75', 'readerImpact' => '71', 'depth' => '73', 'plot' => '69',
             'rationale' => 'Deneme yolun yorgunluğunu sakin bir dille anlatıyor; örnekler tutarlı ve yerinde seçilmiş.', 'shareWithAuthor' => 'on'];
         $this->as('hakem1')->from($url)->post($url, [...$body, 'rationale' => 'Kısa.'])->assertRedirect($url)->assertSessionHas('qlm_error');
         $this->as('hakem1')->post($url, $body)->assertRedirect(href('J-02'));

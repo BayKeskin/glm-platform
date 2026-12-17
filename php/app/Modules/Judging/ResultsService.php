@@ -153,7 +153,7 @@ class ResultsService
         $scores = DB::table('judge_assignments as a')->join('judge_scores as s', 's.assignment_id', '=', 'a.id')
             ->whereIn('a.round_id', array_filter([$pre, $fin]))->whereIn('a.status', JudgingBase::ACTIVE)->whereNotNull('s.locked_at')
             ->orderBy('a.submitted_at')->get(['a.round_id', 'a.blind_code', 's.theme_fit', 's.accuracy', 's.literary_value', 's.originality',
-                's.reader_impact', 's.weighted_total', 's.serious_accuracy_error', 's.accuracy_verdict', 's.rationale', 's.share_with_author']);
+                's.reader_impact', 's.depth', 's.plot', 's.weighted_total', 's.serious_accuracy_error', 's.accuracy_verdict', 's.rationale', 's.share_with_author']);
         $finalCodes = $fin ? array_flip($scores->where('round_id', $fin)->pluck('blind_code')->all()) : [];
         $ids = $works->pluck('id')->all() ?: [$c->id];
         $daily = DB::table('work_daily_scores')->whereIn('work_id', $ids)->groupBy('work_id')

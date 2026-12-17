@@ -107,7 +107,7 @@ class JudgeService
         $score = DB::table('judge_scores')->where('assignment_id', $a->id)->first();
         $draft = DB::table('judge_score_drafts')->where('assignment_id', $a->id)->value('data');
         $values = $score ? ['themeFit' => (float) $score->theme_fit, 'accuracy' => (float) $score->accuracy,
-            'literaryValue' => (float) $score->literary_value, 'originality' => (float) $score->originality, 'readerImpact' => (float) $score->reader_impact,
+            'literaryValue' => (float) $score->literary_value, 'originality' => (float) $score->originality, 'readerImpact' => (float) $score->reader_impact, 'depth' => (float) $score->depth, 'plot' => (float) $score->plot,
             'seriousAccuracyError' => (bool) $score->serious_accuracy_error, 'accuracyErrorNote' => $score->accuracy_error_note,
             'rationale' => $score->rationale, 'shareWithAuthor' => (bool) $score->share_with_author, 'committeeNote' => $a->committee_note]
             : ($draft ? AdminBase::json($draft) : null);
@@ -237,7 +237,7 @@ class JudgeService
         $total = Results::weightedTotal($s, $this->weights($a->season_id));
         $now = Clock::db();
         $row = ['theme_fit' => $s['themeFit'], 'accuracy' => $s['accuracy'], 'literary_value' => $s['literaryValue'],
-            'originality' => $s['originality'], 'reader_impact' => $s['readerImpact'], 'weighted_total' => $total,
+            'originality' => $s['originality'], 'reader_impact' => $s['readerImpact'], 'depth' => $s['depth'], 'plot' => $s['plot'], 'weighted_total' => $total,
             'serious_accuracy_error' => $err, 'accuracy_error_note' => $err ? $errNote : null, 'rationale' => $rationale,
             'share_with_author' => $share, 'locked_at' => $now, 'accuracy_verdict' => null, 'accuracy_verified_by' => null, 'accuracy_verified_at' => null];
         DB::transaction(function () use ($a, $row, $now, $committee) {

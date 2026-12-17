@@ -9,11 +9,11 @@ namespace App\Modules\Judging;
 final class Results
 {
     /** Sezon kuralında hakem ölçüt ağırlıkları yoksa kullanılan varsayılan (E4). */
-    public const DEFAULT_WEIGHTS = ['themeFit' => 0.2, 'accuracy' => 0.2, 'literaryValue' => 0.25, 'originality' => 0.2, 'readerImpact' => 0.15];
+    public const DEFAULT_WEIGHTS = ['themeFit' => 0.10, 'accuracy' => 0.15, 'literaryValue' => 0.15, 'originality' => 0.15, 'readerImpact' => 0.10, 'depth' => 0.20, 'plot' => 0.15];
 
     /** Ölçüt → sütun / kural anahtarı. */
     public const COLS = ['themeFit' => 'theme_fit', 'accuracy' => 'accuracy', 'literaryValue' => 'literary_value',
-        'originality' => 'originality', 'readerImpact' => 'reader_impact'];
+        'originality' => 'originality', 'readerImpact' => 'reader_impact', 'depth' => 'depth', 'plot' => 'plot'];
 
     public const CHILD_LEVELS = ['primary', 'middle'];
 
@@ -33,6 +33,12 @@ final class Results
         $raw = $r['judge_weights'] ?? null;
         $out = self::DEFAULT_WEIGHTS;
         if (is_array($raw)) {
+            // Yedi ölçüte geçmeden kilitlenen sezonlarda yeni iki ölçütün ağırlığı yoktur: sıfır sayılır (toplam 1 kalır).
+            foreach (['depth', 'plot'] as $new) {
+                if (! array_key_exists($new, $raw)) {
+                    $out[$new] = 0.0;
+                }
+            }
             foreach (self::COLS as $k => $col) {
                 if (is_int($raw[$col] ?? null) || is_float($raw[$col] ?? null)) {
                     $out[$k] = (float) $raw[$col];

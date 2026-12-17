@@ -122,7 +122,7 @@ abstract class JudgingCase extends AdminCase
 
     protected function scoreBody(float $total, array $o = []): array
     {
-        return ['themeFit' => $total, 'accuracy' => $total, 'literaryValue' => $total, 'originality' => $total, 'readerImpact' => $total,
+        return ['themeFit' => $total, 'accuracy' => $total, 'literaryValue' => $total, 'originality' => $total, 'readerImpact' => $total, 'depth' => $total, 'plot' => $total,
             'seriousAccuracyError' => false, 'accuracyErrorNote' => null,
             'rationale' => 'Mektubun sesi tutarlı; yolun ortasından yazılmış olması anlatıya gerilim katıyor.', 'shareWithAuthor' => true,
             'committeeNote' => null, ...$o];
