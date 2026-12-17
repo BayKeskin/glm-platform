@@ -16,6 +16,7 @@ use App\Modules\Ops\BackupDrill;
 use App\Modules\Protection\SafeguardingService;
 use App\Modules\Protection\SanctionsService;
 use App\Modules\Ranking\ListService;
+use App\Modules\Review\RankReviewService;
 use App\Modules\Review\ReviewBase;
 use App\Modules\Review\ScreeningService;
 use App\Modules\Review\SecondReviewService;
@@ -68,6 +69,10 @@ Schedule::command('qlm:gorev:liste')->everyTenMinutes()->withoutOverlapping(30);
 Artisan::command('qlm:gorev:koruma', fn () => TaskRunner::run('koruma', fn () => app(SafeguardingService::class)->escalateDue() + app(SanctionsService::class)->expireDue()))
     ->purpose('Süresinde üstlenilmeyen koruma vakalarını yükseltir, süresi dolan yaptırımları kaldırır');
 Schedule::command('qlm:gorev:koruma')->everyMinute()->withoutOverlapping(5);
+
+Artisan::command('qlm:gorev:kademe', fn () => TaskRunner::run('kademe', fn () => array_sum(app(RankReviewService::class)->run())))
+    ->purpose('Yıllık kademe değerlendirmesini yürütür: dinlenme, düşüş, otomatik usta');
+Schedule::command('qlm:gorev:kademe')->dailyAt('04:00')->withoutOverlapping(30);
 
 // P7: haftalık ikinci inceleme örneklemi (C8) ve vardiyaya gelmeyen editör bildirimi (F3).
 Artisan::command('qlm:gorev:ikinci-inceleme', fn () => TaskRunner::run('ikinci-inceleme', fn () => app(SecondReviewService::class)->sampleIfDue()))

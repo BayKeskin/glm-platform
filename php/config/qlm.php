@@ -9,6 +9,9 @@ $production = env('APP_ENV', 'production') === 'production';
 return [
     'production' => $production,
 
+    // Yıllık kademe değerlendirmesi eşikleri (Taslak 4); dinlenme süresi 12 aydır.
+    'rank_review' => ['min_votes' => 30, 'min_avg' => 3.0, 'master_works' => 3, 'master_avg' => 3.5],
+
     // Geliştirme oturumu: /dev/oturum?rumuz=serpil. Canlıda her durumda kapalıdır.
     'dev_auth' => env('DEV_AUTH') === '1' && ! $production,
 

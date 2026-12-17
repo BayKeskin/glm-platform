@@ -422,3 +422,8 @@ Ayrıntılı adımlar `docs/canliya-cikis.md`. Barındırma sağlayıcısı hen�
 ### Taslak 4: hakem ölçütleri ve ödül grupları (göç 0016, 0017)
 - Hakem puanı yedi ölçüt: konuya uygunluk, doğruluk, dil ve anlatım, üslup, akıcılık, derinlik, kurgu (göç 0016, `depth` ve `plot`). Ölçek 0–100 kaldı (belge 1–5). Eski sezon kurallarında yeni iki ölçütün ağırlığı 0 sayılır.
 - Tema Yolu eserleri "Yeni Kalemler" ve "Usta Kalemler" grubunda ayrı ilk üçe girer (grup, yazarın o zanaattaki kademesinden). Serbest Yol eseri ilk üçe girmez; düzeyin en üst sıradaki Serbest Yol eseri Keşif Ödülü alır (göç 0017).
+
+### Taslak 4: yıllık kademe değerlendirmesi ve atölye geri bildirimi (göç 0018, 0019)
+- `RankReviewService` günlük çalışır (`qlm:gorev:kademe`): son 12 ayda en az 30 oy ve 3,0 ortalama tutmayan yapımcı/usta kademesi "dinlenmede" olur (`account_crafts.resting_since`); bir yıl sonra hâlâ tutmuyorsa bir kademe düşer; tutarsa dinlenmeden çıkar. Yapımcı, 3 yayımlı eser ve 3,5 ortalamayla otomatik usta olur. Eşikler belgede kesin değil: `config/qlm.php` `rank_review` (varsayım, Hocam'ın onayı beklenir).
+- Atölye geri bildirimi (`WorkshopFeedbackService`, göç 0019): kayıtlı üyeler taslak/özet paylaşır; üç alanlı geri bildirim (beğenilen, geliştirilebilir, öneri); kendi taslağına verilmez, bir taslağa bir kez. Henüz ekranı yok (yalnızca servis ve sınama).
+- Telefon: `accounts.phone` zaten tekil (bir telefon, bir hesap); SMS sağlayıcısı bağlanana dek doğrulama kodu gönderilemez.

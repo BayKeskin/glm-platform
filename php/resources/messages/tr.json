@@ -4938,6 +4938,9 @@
       "revokeNote": "Bir ödül kurul kararıyla geri alındı."
     },
     "workshop": {
+      "notMember": "Taslak paylaşmak ve geri bildirim vermek için önce atölyeye kayıtlı olmalısınız. Atölyeler sayfasından kaydolabilirsiniz.",
+      "ownDraft": "Kendi taslağınıza geri bildirim veremezsiniz. Grubun yazdıklarını bekleyin.",
+      "feedbackOnce": "Bu taslağa zaten geri bildirim verdiniz. Gerekirse yeni bir taslak için bekleyin.",
       "inactive": "Hesabınız şu an atölyeye kaydolamıyor. Hesap durumunuzu Hesap ayarlarından görebilirsiniz.",
       "closed": "Bu atölyeye kayıt kapandı. Yaklaşan diğer atölyelere bakabilirsiniz.",
       "hostInvalid": "Yürütücü mentor ya da Usta olmalı. Listeden bir yürütücü seçin.",
