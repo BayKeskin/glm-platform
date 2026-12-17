@@ -13,7 +13,7 @@ use Illuminate\Support\Facades\DB;
 /** C2 atama ve inceleme, C3 karar (review.service.ts). Yazarın kimliği yerine yalnızca rumuz döner. */
 class ReviewService
 {
-    public const LEVELS = ['primary', 'middle', 'high', 'adult'];
+    public const LEVELS = ['primary', 'middle', 'high', 'university', 'adult'];
 
     public const OUTCOMES = ['publish', 'request_changes', 'change_level', 'reject', 'escalate'];
 

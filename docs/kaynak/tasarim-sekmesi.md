@@ -137,7 +137,7 @@ Kullanıcı
 Giriş yapmış kullanıcının adı ve soyadı (soyadı büyük harfle), altında etiket biçiminde unvanı: "Serpil ÖZCAN" ve altında "Üstad". Giriş yapılmamışsa yalnızca "Giriş" bağlantısı
 Orta
 Logo
-qLm logosu; her ekrandan ana sayfaya götürür. Ana sayfada büyük (52), diğer ekranlarda küçük (28)
+Tefrika logosu; her ekrandan ana sayfaya götürür. Ana sayfada büyük (52), diğer ekranlarda küçük (28)
 Sağ köşe
 İki simge
 Kitaplık simgesi (rafta kitaplar) okurun kitaplığını açar; menü simgesi (üç çizgi) menüyü açar. Tek çizgi kalınlığında, dolgusuz, 44 × 44 dokunma alanı; ekran okuyucu için adları yazılıdır
@@ -489,7 +489,7 @@ Açık tasarım kararları
 Karar
 Neden önemli
 Önerim
-Logo ve ad (qLm, Tefrika)
+Logo ve ad (Tefrika, Tefrika)
 Derginin künyesi logoya dayanır
 Platform logosu üstte; program adı (Tefrika) künyede alt başlık
 Vurgu rengi

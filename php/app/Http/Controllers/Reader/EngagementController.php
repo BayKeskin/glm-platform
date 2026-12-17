@@ -180,7 +180,7 @@ class EngagementController extends Controller
 
         return $this->page($r, 'reader.search', ['text' => $text, 'q' => $q, 'raw' => $r->query(),
             'result' => $ok ? $this->search->search($q, $viewer?->accountId) : null,
-            'levels' => array_values(array_filter(Taxonomy::LEVELS, fn ($l) => ! ($viewer?->isMinor && $l === 'adult')))]);
+            'levels' => array_values(array_filter(Taxonomy::LEVELS, fn ($l) => ! ($viewer?->isMinor && in_array($l, ['university', 'adult'], true))))]);
     }
 
     // ------------------------------------------------------------------ O-11 kitaplık

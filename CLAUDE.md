@@ -1,6 +1,6 @@
-# qLm Platform
+# Tefrika
 
-Yazar ve okur için edebiyat platformu. qLm kalıcı platformdur; Tefrika onun üzerinde çalışan yıllık temalı yazı programıdır. Okuyucu tarafı her gün yeni sayısı çıkan bir dergi gibidir; yazar stüdyosu eserin kendisine odaklıdır. Pilot: Türkçe, yalnızca metin, lise ve yetişkin düzeyi.
+Yazı platformu ve edebiyat okulu (Ufka Yolculuk Bilgi ve Kültür Yarışması bünyesinde; kaynak: Tefrika Proje Önerisi, Taslak 4, 16 Aralık 2026). Görünen ad "Tefrika"dır; depo, veritabanı, çerez ve komut adlarındaki `qlm` teknik kimliktir ve değişmez. Yıllık temalar Tema Yolu'nu, konusu serbest eserler Serbest Yol'u oluşturur. Okuyucu tarafı her gün yeni sayısı çıkan bir dergi gibidir; yazar stüdyosu eserin kendisine odaklıdır. Pilot: Türkçe, yalnızca metin, lise ve yetişkin düzeyi.
 
 ## Uygulama
 

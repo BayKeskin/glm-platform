@@ -21,7 +21,7 @@ Biçim:
 
     private const CONCERNS = ['abuse', 'self_harm', 'bullying', 'grooming', 'other'];
 
-    private const LEVELS = ['primary', 'middle', 'high', 'adult'];
+    private const LEVELS = ['primary', 'middle', 'high', 'university', 'adult'];
 
     /** Model yanıtından JSON'u çıkarır ve şemaya göre denetler; geçersizse null (çağıran "taranmadı"ya düşer). */
     public static function parse(string $text): ?array

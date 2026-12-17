@@ -131,7 +131,7 @@ class ReaderBase
         }
         $age = $this->viewerAge($viewerId);
         if ($age === null) {
-            return $level !== 'adult';
+            return ! in_array($level, ['university', 'adult'], true);
         }
 
         return $age >= 18 || (int) $min <= $age;
@@ -234,7 +234,7 @@ class ReaderBase
         $age = $this->viewerAge($viewerId);
 
         return DB::table('levels')->get(['code', 'reader_min_age'])
-            ->filter(fn ($l) => $age === null ? $l->code !== 'adult' : ($age >= 18 || (int) $l->reader_min_age <= $age))
+            ->filter(fn ($l) => $age === null ? ! in_array($l->code, ['university', 'adult'], true) : ($age >= 18 || (int) $l->reader_min_age <= $age))
             ->pluck('code')->values()->all();
     }
 

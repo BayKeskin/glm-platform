@@ -44,6 +44,7 @@ class SetupController extends Controller
         try {
             if ($action === 'migrate') {
                 $done = (new Migrator)->run();
+                Bootstrapper::refreshLegalDrafts();
                 $notice = t('setup.migrated', ['count' => count($done)]);
             } elseif ($action === 'bootstrap') {
                 $bootLog = app(Bootstrapper::class)->run(['email' => (string) $r->input('email'), 'penName' => (string) $r->input('penName'),

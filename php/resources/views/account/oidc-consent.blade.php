@@ -1,4 +1,4 @@
-{{-- H-16 qLm hesabıyla giriş ve izin. Uygulamanın göreceği bilgiler sade dille listelenir; gerçek ad, okul, şehir ve
+{{-- H-16 Tefrika hesabıyla giriş ve izin. Uygulamanın göreceği bilgiler sade dille listelenir; gerçek ad, okul, şehir ve
      doğum tarihi hiçbir uygulamaya verilmez. Çocuk hesabı yalnızca izinli uygulamada ve onaylı veliyle girer. --}}
 @php($p = 'identity.consent.')
 @extends('layouts.app', ['title' => t($p.'metaTitle'), 'styles' => ['studio'], 'noindex' => true])

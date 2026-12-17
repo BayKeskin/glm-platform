@@ -7,7 +7,7 @@ use App\Http\Controllers\Studio\Phase3Controller as S;
 use App\Support\Screens;
 use Illuminate\Support\Facades\Route;
 
-// Faz 3 (P8): çeviri, medya, eleştiri, ortak eser ve qLm hesabıyla giriş (OpenID Connect) ekranları ve uçları.
+// Faz 3 (P8): çeviri, medya, eleştiri, ortak eser ve Tefrika hesabıyla giriş (OpenID Connect) ekranları ve uçları.
 Route::get(Screens::pattern('S-16'), [S::class, 'translationPage'])->name('S-16')->whereUuid('workId');
 foreach (['/izin' => 'grant', '/izni-geri-al' => 'revoke', '/ustlen' => 'claim', '/birak' => 'release'] as $sfx => $m) {
     Route::post(Screens::pattern('S-16').$sfx, [S::class, $m])->whereUuid('workId')->middleware('throttle:kimlik');

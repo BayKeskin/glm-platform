@@ -1,4 +1,4 @@
-# php/: qLm'nin PHP sürümü (Laravel 13, PHP 8.3, MySQL/MariaDB)
+# php/: Tefrika'nın PHP sürümü (Laravel 13, PHP 8.3, MySQL/MariaDB)
 
 Geçiş planı `docs/php-gecis-plani.md`; kurulum `docs/php-kurulum.md`; canlı işletme `docs/canliya-cikis.md`. Kök
 `CLAUDE.md`'deki değişmez kurallar, tasarım kuralları ve adlandırma aynen geçerlidir. TypeScript sürümü P9'da

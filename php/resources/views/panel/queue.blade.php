@@ -49,7 +49,7 @@
 
   <form method="get" action="{{ href('Y-01') }}" class="rv-filters">
     <x-field type="select" name="language" :label="t('review.queue.filter_language')" :value="$q['language']" :options="['' => t('review.queue.all'), 'tr' => t('review.language.tr')]"/>
-    <x-field type="select" name="level" :label="t('review.queue.filter_level')" :value="$q['level']" :options="$opts('level', ['primary', 'middle', 'high', 'adult'])"/>
+    <x-field type="select" name="level" :label="t('review.queue.filter_level')" :value="$q['level']" :options="$opts('level', ['primary', 'middle', 'high', 'university', 'adult'])"/>
     <x-field type="select" name="genre" :label="t('review.queue.filter_genre')" :value="$q['genre']" :options="$opts('genre', ['story', 'essay', 'poem', 'letter', 'question'])"/>
     <x-field type="select" name="flag" :label="t('review.queue.filter_flag')" :value="$q['flag']" :options="$opts('flag', ['green', 'yellow', 'red', 'unscanned'])"/>
     <x-field type="select" name="specialty" :label="t('review.queue.filter_specialty')" :value="$q['specialty']" :options="$opts('specialty', ['theology', 'pedagogy'])"/>

@@ -9,7 +9,7 @@ use App\Support\Secrets;
 use Illuminate\Support\Facades\DB;
 use Tests\Feature\Admin\AdminCase;
 
-/** qLm hesabıyla giriş (oidc.test.ts): kod + PKCE, istemciye özel kimlik, çocuk hesabı, dış anahtarlar, açık arayüz. */
+/** Tefrika hesabıyla giriş (oidc.test.ts): kod + PKCE, istemciye özel kimlik, çocuk hesabı, dış anahtarlar, açık arayüz. */
 class OidcTest extends AdminCase
 {
     private const CB = 'https://uygulama.example/donus';

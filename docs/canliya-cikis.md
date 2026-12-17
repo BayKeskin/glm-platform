@@ -63,7 +63,7 @@ IP tabanlı hız sınırı ve bot koruması Cloudflare'dedir; uygulama ayrıca I
    | `/sifre` | H-11 | IP başına 10 dakikada 5 |
    | `/hesap` | H-12 | IP başına dakikada 10 |
    | `/kurulum` | kurulum ekranı | IP başına dakikada 5 (uygulama da 5 yanlış denemede durdurur) |
-   | `/oidc/token` | qLm hesabıyla giriş | IP başına dakikada 30 |
+   | `/oidc/token` | Tefrika hesabıyla giriş | IP başına dakikada 30 |
    | `/v1/open/*` | açık arayüz | IP başına dakikada 60, yalnızca `Authorization: Bearer` başlıklı |
 
    Yollar `docs/ekranlar.json`'daki ekran yollarıdır; ekran yolu değişirse kural da değişir.

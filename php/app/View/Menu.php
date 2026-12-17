@@ -29,7 +29,7 @@ final class Menu
     public static function build(?Viewer $v, ?array $selection = null, ?string $themeTitle = null, ?string $resumeHref = null): array
     {
         $sel = array_merge(self::DEFAULT_SELECTION, $selection ?? []);
-        $levels = array_values(array_filter(Taxonomy::PILOT_LEVELS, fn ($l) => ! ($v?->isMinor && $l === 'adult')));
+        $levels = array_values(array_filter(Taxonomy::PILOT_LEVELS, fn ($l) => ! ($v?->isMinor && in_array($l, ['university', 'adult'], true))));
         $groups = [];
         $groups[] = ['id' => 'corners', 'label' => t('ui.groupCorners'), 'rows' => array_map(fn ($c) => [
             'label' => t("corner.{$c}"), 'href' => self::issueHref([...$sel, 'corner' => $c]), 'selected' => $c === $sel['corner'],

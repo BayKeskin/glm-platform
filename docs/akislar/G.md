@@ -67,6 +67,6 @@ Ekranlar: O-05 (eleştiriler sekmesi), Y-02. Tablolar: critiques, staff_roles.
 
 | Durum | Sistem ne yapar |
 |---|---|
-| Kullanıcı Doğru Soru ya da haritalı okuma hesabıyla girer | Tek oturum açma; qLm'e özgü onaylar ilk girişte ayrıca alınır |
-| Diğer uygulamada hesap kapatıldı | qLm hesabı için kullanıcıya ayrıca sorulur |
+| Kullanıcı Doğru Soru ya da haritalı okuma hesabıyla girer | Tek oturum açma; Tefrika'ya özgü onaylar ilk girişte ayrıca alınır |
+| Diğer uygulamada hesap kapatıldı | Tefrika hesabı için kullanıcıya ayrıca sorulur |
 | Dış sistem veri ister (yarışma kaydı, kitap dizisi) | Yalnızca belgelenmiş arayüzden, kapsamı sınırlı anahtarla; kişisel veri için kullanıcı izni |

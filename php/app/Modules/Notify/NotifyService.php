@@ -113,7 +113,7 @@ class NotifyService
         if (! $part) {
             return 0;
         }
-        $minAge = $part->level_code === 'adult' ? 18 : (int) DB::table('levels')->where('code', $part->level_code)->value('reader_min_age');
+        $minAge = in_array($part->level_code, ['university', 'adult'], true) ? 18 : (int) DB::table('levels')->where('code', $part->level_code)->value('reader_min_age');
         $followers = DB::table('follows')->join('accounts', 'accounts.id', '=', 'follows.account_id')
             ->where('follows.work_id', $part->work_id)->where('follows.notify', true)->where('accounts.status', 'active')
             ->get(['follows.account_id', 'accounts.timezone', 'accounts.birth_date'])

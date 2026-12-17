@@ -7,7 +7,7 @@ final class Taxonomy
 {
     public const GENRES = ['story', 'essay', 'poem', 'letter', 'question'];
 
-    public const LEVELS = ['primary', 'middle', 'high', 'adult'];
+    public const LEVELS = ['primary', 'middle', 'high', 'university', 'adult'];
 
     public const SECTIONS = ['authors', 'everyone', 'little_pens'];
 
@@ -21,7 +21,7 @@ final class Taxonomy
     ];
 
     /** Pilotta açık düzeyler ve bölümler (Mimari §12 Faz 1). Çocuk hesabında yetişkin düzeyi görünmez. */
-    public const PILOT_LEVELS = ['high', 'adult'];
+    public const PILOT_LEVELS = ['high', 'university', 'adult'];
 
     public const PILOT_SECTIONS = ['everyone', 'authors'];
 

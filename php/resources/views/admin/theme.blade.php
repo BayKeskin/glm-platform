@@ -2,7 +2,7 @@
 @php
   $kinds = ['verse', 'hadith', 'writing_guide', 'sample_text', 'sample_question', 'common_mistakes'];
   $genres = ['story', 'essay', 'poem', 'letter', 'question'];
-  $levels = ['primary', 'middle', 'high', 'adult'];
+  $levels = ['primary', 'middle', 'high', 'university', 'adult'];
   $base = href('K-03');
   $locked = $data && $data['locked'];
 @endphp

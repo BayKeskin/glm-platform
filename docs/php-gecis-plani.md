@@ -256,7 +256,7 @@ Toplam yaklaşık 15–20 oturum. P0 en önemli dilimdir: barındırmanın tetik
 
 **P8 (Faz 3 ve ortak eser).**
 
-- S-16 çeviri, S-17 medya, S-18 eleştirmen masası, Y-14 eleştiri denetimi, S-19 ve S-20 ortak eser, H-16 qLm hesabıyla
+- S-16 çeviri, S-17 medya, S-18 eleştirmen masası, Y-14 eleştiri denetimi, S-19 ve S-20 ortak eser, H-16 Tefrika hesabıyla
   giriş, H-17 bağlı uygulamalar, K-20 uygulamalar ve dış anahtarlar; O-05'e çeviri ve eleştiri bölümleri, O-06'ya bölüm
   medyası; K-11'e ortak eser ödül payları (alıcı başına teslim ve koordinatörün gerekçeli kilitli pay düzeltmesi);
   göç yok. Yollar `routes/web/11-faz3.php`. Yeni servisler: `Works/ContributorsService`, `Works/TranslationService`,
