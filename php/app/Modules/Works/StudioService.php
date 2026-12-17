@@ -42,7 +42,7 @@ class StudioService
     public function continuing(string $accountId): array
     {
         $works = DB::table('works')->where('author_account_id', $accountId)->whereIn('status', self::OPEN_STATUSES)
-            ->orderByDesc('updated_at')->limit(12)->get(['id', 'title']);
+            ->orderByDesc('created_at')->limit(12)->get(['id', 'title']);
         $parts = $this->parts($works->pluck('id')->all())->groupBy('work_id');
         $out = [];
         foreach ($works as $w) {
