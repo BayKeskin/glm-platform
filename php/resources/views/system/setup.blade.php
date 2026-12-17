@@ -26,6 +26,15 @@
       @endforeach
     </ul>
 
+    <h2 class="q-subtitle">{{ t('setup.testMailTitle') }}</h2>
+    <p class="q-hint">{{ t('setup.testMailIntro') }}</p>
+    <form method="POST" action="{{ url('/kurulum') }}">
+      @csrf
+      <input type="hidden" name="key" value="{{ $key }}">
+      <x-field name="to" type="email" :label="t('setup.testMailTo')" required autocomplete="off" />
+      <x-text-link :submit="true" name="action" value="testmail">{{ t('setup.testMailRun') }}</x-text-link>
+    </form>
+
     <h2 class="q-subtitle">{{ t('setup.migrationsTitle') }}</h2>
     <form method="POST" action="{{ url('/kurulum') }}">
       @csrf

@@ -4,6 +4,7 @@ namespace App\Http\Controllers\System;
 
 use App\Db\Migrator;
 use App\Http\Controllers\Controller;
+use App\Mail\Mailer;
 use App\Modules\Ops\Backup;
 use App\Modules\Ops\BackupDrill;
 use App\Modules\Ops\FieldRekey;
@@ -54,6 +55,20 @@ class SetupController extends Controller
                     $error = $m;
                 });
                 $notice = t($sent ? 'setup.bootDone' : 'setup.bootDoneNoMail');
+            } elseif ($action === 'testmail') {
+                $to = trim((string) $r->input('to'));
+                if (! filter_var($to, FILTER_VALIDATE_EMAIL)) {
+                    $error = t('setup.testMailBad');
+                } elseif ((string) config('mail.default') === 'log') {
+                    $error = t('setup.testMailLog');
+                } else {
+                    try {
+                        app(Mailer::class)->send('email', $to, t('setup.testMailSubject'), t('setup.testMailBody', ['at' => Fmt::dateTime(Clock::now(), 'd MMMM y HH:mm')]));
+                        $notice = t('setup.testMailSent', ['to' => $to]);
+                    } catch (Throwable $e) {
+                        $error = t('setup.testMailFailed', ['message' => mb_substr($e->getMessage(), 0, 400)]);
+                    }
+                }
             } elseif ($action === 'backup') {
                 @set_time_limit(0);
                 $b = app(Backup::class)->dump();

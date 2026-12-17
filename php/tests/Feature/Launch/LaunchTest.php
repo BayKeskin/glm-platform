@@ -420,6 +420,34 @@ class LaunchTest extends AdminCase
         $this->assertThrows(fn () => (new SmtpMailer)->send('phone', '05551112233', 'K', 'G'), \RuntimeException::class);
     }
 
+    public function test_gmail_465_ssl_smtps_sayilir_ve_kurulumdan_test_postasi_gider(): void
+    {
+        $scheme = function (array $env) {
+            foreach (['MAIL_SCHEME', 'MAIL_ENCRYPTION', 'MAIL_PORT'] as $k) {
+                unset($_ENV[$k], $_SERVER[$k]);
+                putenv($k);
+            }
+            foreach ($env as $k => $v) {
+                $_ENV[$k] = $_SERVER[$k] = $v;
+                putenv("$k=$v");
+            }
+
+            return (require base_path('config/mail.php'))['mailers']['smtp']['scheme'];
+        };
+        $this->assertSame('smtps', $scheme(['MAIL_PORT' => '465', 'MAIL_ENCRYPTION' => 'ssl']));
+        $this->assertSame('smtps', $scheme(['MAIL_PORT' => '465']));
+        $this->assertNull($scheme(['MAIL_PORT' => '587']));
+        $scheme([]);
+
+        config(['qlm.setup_key' => 'sinama-anahtari', 'mail.default' => 'array']);
+        $k = ['key' => 'sinama-anahtari', 'action' => 'testmail'];
+        $this->post('/kurulum', $k + ['to' => 'gecersiz'])->assertSee(t('setup.testMailBad'));
+        $this->post('/kurulum', $k + ['to' => 'ben@sinama.qlm'])->assertSee(t('setup.testMailSent', ['to' => 'ben@sinama.qlm']));
+        $this->assertCount(1, app('mailer')->getSymfonyTransport()->messages());
+        config(['mail.default' => 'log']);
+        $this->post('/kurulum', $k + ['to' => 'ben@sinama.qlm'])->assertSee(t('setup.testMailLog'));
+    }
+
     public function test_alan_anahtari_dondurulur(): void
     {
         $k1 = '1:'.base64_encode(str_repeat('a', 32));

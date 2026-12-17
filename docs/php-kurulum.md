@@ -49,7 +49,7 @@ panelden dosya yükleme ve bir cron satırı. Canlıya çıkıştan önceki ve s
 | `DB_DATABASE`, `DB_USERNAME`, `DB_PASSWORD` | 2. adımdaki bilgiler |
 | `YEDEK_DENEME_DB_DATABASE`, `_USERNAME`, `_PASSWORD` | ikinci veritabanı (yoksa boş bırakın; deneme yapılmaz) |
 | `MAIL_MAILER` | `smtp` |
-| `MAIL_HOST`, `MAIL_PORT`, `MAIL_SCHEME` | SMTP sunucunuz; 587 için `MAIL_SCHEME` boş (STARTTLS), 465 için `smtps` |
+| `MAIL_HOST`, `MAIL_PORT`, `MAIL_ENCRYPTION` | SMTP sunucunuz; Gmail için `smtp.gmail.com`, `465`, `ssl`. 587 (STARTTLS) için `MAIL_ENCRYPTION` boş. İsterseniz `MAIL_SCHEME=smtps` de yazılabilir; verilmezse 465 ve `ssl` otomatik `smtps` sayılır |
 | `MAIL_USERNAME`, `MAIL_PASSWORD` | SMTP hesabı |
 | `MAIL_FROM_ADDRESS`, `MAIL_FROM_NAME` | ör. `bildirim@ufkayolculuk.com`, `Tefrika` (SPF/DKIM bu alan için ayarlı olmalı) |
 | `KURULUM_ANAHTARI` | uzun, rastgele bir değer (kurulum ekranının parolası) |
@@ -76,6 +76,15 @@ yöneticisinde saklayın. `.env` dosyası e-postayla ya da sohbetle paylaşılma
 ```
 * * * * * /usr/local/lsws/lsphp83/bin/php /home/qlm.ufkayolculuk.com/qlm/artisan schedule:run >> /dev/null 2>&1
 ```
+
+**Gmail ile gönderim** (`bilgi@ufkayolculuk.com`): Google hesabında 2 adımlı doğrulama açık olmalı; normal parola çalışmaz.
+Google Hesabı → Güvenlik → 2 Adımlı Doğrulama → Uygulama şifreleri'nden 16 haneli bir şifre üretip boşluksuz
+`MAIL_PASSWORD` satırına yazın. Satırlar: `MAIL_MAILER=smtp`, `MAIL_HOST=smtp.gmail.com`, `MAIL_PORT=465`,
+`MAIL_ENCRYPTION=ssl`, `MAIL_USERNAME=bilgi@ufkayolculuk.com`, `MAIL_PASSWORD=…`, `MAIL_FROM_ADDRESS=bilgi@ufkayolculuk.com`,
+`MAIL_FROM_NAME=Tefrika`. Gmail gönderen adresini oturum açılan hesaba çevirir; farklı bir gönderen adresi için o adres
+Gmail'de "Başka ad olarak gönder" ile tanımlı olmalı. Günlük gönderim sınırı vardır (kişisel hesapta yaklaşık 500, Workspace'te 2000 ileti).
+Parola yalnızca sunucudaki `.env`'e yazılır; depoya, zip'e ya da sohbete konmaz. Denemek için `/kurulum` ekranındaki
+**Test e-postası** bölümünü kullanın.
 
 Bildirimler, sezon takvimi, ön tarama, veli süreleri, gece yedeği (03.30) ve haftalık geri yükleme denemesi (pazar
 05.00) bu satırdan çalışır. Birkaç dakika sonra kurulum ekranında "Zamanlanmış görevler" satırı yeşile döner.
