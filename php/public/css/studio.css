@@ -780,15 +780,17 @@ a.ed-part:hover {
   display: block;
   width: 100%;
   box-sizing: border-box;
-  margin: var(--s-1) 0 var(--s-4);
-  padding: 0;
+  margin: var(--s-1) 0 var(--s-3);
+  /* Alt ve üst boşluk: g, y, ş, ç gibi harflerin kuyrukları girdi kutusunda kesilmesin. */
+  padding: var(--s-1) 0 var(--s-2);
   border: 0;
+  overflow: visible;
   background: transparent;
   color: var(--c-ink);
   text-align: center;
   font-family: var(--font-serif);
   font-size: var(--t-cover-size);
-  line-height: var(--t-cover-line);
+  line-height: calc(var(--t-cover-line) + var(--s-1));
   font-weight: 600;
 }
 .ed-title::placeholder {

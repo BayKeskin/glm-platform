@@ -41,6 +41,16 @@
     "empty": "Henüz yayınlamaya uygun veya onaylanmış bir eser bulunmamaktadır. Haydi sen de sarıl klavyeye/kaleme. Güzel eserler ortaya çıkmasına destek ol.",
     "emptyPeriod": "Yazım dönemi {date} tarihine kadar sürüyor. Gönderilen her eser, yayın denetiminden geçtikten sonra burada yer alır.",
     "emptyCta": "İlk yazan sen ol",
+    "continueTitle": "Devam eden eserlerin",
+    "continueAll": "Bütün eserlerim",
+    "continueNew": "Yeni bölüm yaz: {no}. bölüm",
+    "continuePart_draft": "{no}. bölüm taslakta, yazmaya devam et",
+    "continuePart_changes_requested": "{no}. bölüm için düzeltme istendi",
+    "continuePart_scheduled": "{no}. bölüm zamanlandı",
+    "continuePart_submitted": "{no}. bölüm denetimde",
+    "continuePart_screening": "{no}. bölüm denetimde",
+    "continuePart_in_review": "{no}. bölüm denetimde",
+    "continuePart_at_board": "{no}. bölüm denetimde",
     "footer": "Bu sayfa nasıl düzenlenir: kapaktaki eser, seçtiğiniz kategoride haftanın listesinin birincisidir; hiçbir eser elle öne çıkarılmaz. Yeni Eserler ilk yedi gününü yaşayan eserlerden, Okurların Keşfi az okunduğu hâlde yüksek beğeni alanlardan, rastgele öneri ise her okur için ayrı seçilir."
   },
   "section": {
