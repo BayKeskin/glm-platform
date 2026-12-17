@@ -2,6 +2,7 @@
 
 namespace App\Modules\Review;
 
+use App\Modules\Admin\AdminBase;
 use App\Modules\Notify\NotifyService;
 use App\Support\ApiError;
 use App\Support\Clock;
@@ -650,6 +651,9 @@ class ReviewService
                 'status' => $done ? 'completed' : ($w->status === 'draft' ? 'active' : $w->status),
                 'first_published_at' => $w->first_published_at ?? Clock::db($now),
                 ...($done ? ['completed_at' => Clock::db($now)] : [])]);
+            if ($w->first_published_at === null) {
+                $this->promoteOnFirstPublish($pre->work_id);
+            }
             // Yayından sonra değiştirilen tanıtım bu bölümle birlikte denetlendi; editör incelemeye aldıktan sonra
             // değiştiyse editör görmemiştir, sonraki bölüme kalır. Kurul kararında (seenAt yok) sonraki bölüme kalır.
             if ($seenAt) {
@@ -667,6 +671,28 @@ class ReviewService
         }
 
         return $out;
+    }
+
+    /**
+     * Tefrika önerisi §6: en az bir eseri denetimden geçip yayına uygun bulunan yazar adayı "yazar" kademesine geçer.
+     * Kendiliğinden verilir (süresizdir), denetim kaydına yazılır; yazar adayı olmayana dokunmaz.
+     */
+    private function promoteOnFirstPublish(string $workId): void
+    {
+        $w = DB::table('works as w')->join('genres as g', 'g.code', '=', 'w.genre_code')->where('w.id', $workId)
+            ->first(['w.author_account_id', 'g.craft_code']);
+        if (! $w) {
+            return;
+        }
+        $rank = DB::table('account_crafts')->where('account_id', $w->author_account_id)->where('craft_code', $w->craft_code)->value('rank');
+        if ($rank !== null && $rank !== 'candidate') {
+            return;
+        }
+        DB::table('account_crafts')->upsert([['account_id' => $w->author_account_id, 'craft_code' => $w->craft_code, 'rank' => 'producer',
+            'granted_by' => null, 'granted_at' => Clock::db(), 'valid_until' => null]], ['account_id', 'craft_code'],
+            ['rank', 'granted_by', 'granted_at', 'valid_until']);
+        AdminBase::audit(null, 'system', 'rank.auto_promote', 'account', $w->author_account_id,
+            ['new' => ['craft' => $w->craft_code, 'rank' => 'producer'], 'reason' => 'İlk eseri denetimden geçti (Taslak 4 §6)']);
     }
 
     private function typoHours(?string $seasonId): float
