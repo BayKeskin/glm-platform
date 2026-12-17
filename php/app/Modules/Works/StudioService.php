@@ -320,6 +320,7 @@ class StudioService
             DB::table('works')->insert([
                 'id' => $id, 'author_account_id' => $accountId, 'season_id' => $inProgram ? $season['season']->id : null,
                 'category_id' => $categoryId, 'genre_code' => $b['genre'], 'level_code' => $b['level'], 'section' => $b['section'],
+                'path' => ($b['path'] ?? 'theme') === 'free' ? 'free' : 'theme',
                 'language_code' => $lang, 'is_serial' => $serial, 'title' => $b['title'], 'synopsis' => $b['synopsis'],
                 'estimated_parts' => $serial ? $b['estimatedParts'] : null, 'is_noncompeting' => $noncompeting, 'publish_pace' => $pace,
                 'created_at' => $now,

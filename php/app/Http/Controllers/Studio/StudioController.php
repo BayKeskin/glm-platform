@@ -99,6 +99,7 @@ class StudioController extends Controller
         try {
             $id = $this->studio->create($s->accountId, [
                 'section' => (string) $r->input('section', ''),
+                'path' => $r->input('path') === 'free' ? 'free' : 'theme',
                 'genre' => (string) $r->input('genre', ''),
                 'level' => (string) $r->input('level', ''),
                 'language' => (string) $r->input('language', ''),
