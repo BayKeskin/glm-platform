@@ -439,9 +439,10 @@
     }
   },
   "vote": {
-    "title": "Bu bölüm hakkında üç soru",
-    "intro": "Oyunuz günün listesini belirleyen dört bileşenden biridir. Kimin oy verdiği yazara gösterilmez.",
+    "title": "Bu bölümü puanlayın",
+    "intro": "Bölümü 1 ile 5 arasında beğeni puanıyla değerlendirin. Puanınız listeyi belirleyen bileşenlerden biridir. Kimin oy verdiği yazara gösterilmez.",
     "likeIntro": "Bu bölümü beğendiyseniz aşağıdaki düğmeye basın. Kimin oy verdiği yazara gösterilmez.",
+    "q_score": "Bu bölümü ne kadar beğendiniz?",
     "q_theme": "Tema ile bağı güçlü mü?",
     "q_thought": "Beni düşündürdü mü?",
     "q_recommend": "Başkasına önerir miyim?",
@@ -452,7 +453,7 @@
     "withdraw": "Oyu geri al",
     "like": "Beğendim",
     "login": "Giriş yap",
-    "mine": "Oyunuz: tema {theme}, düşündürme {thought}, öneri {recommend}.",
+    "mine": "Puanınız: 5 üzerinden {score}.",
     "mineLike": "Oyunuz: beğendiniz.",
     "changeUntil": "{time} tarihine kadar değiştirebilirsiniz.",
     "locked": "Oyunuz artık sabittir.",
@@ -4298,8 +4299,8 @@
       "gate_judge": "Hakem olarak bu sezon yarışan eserlere oy veremezsiniz.",
       "gate_withdrawn": "Bu bölümdeki oyunuzu geri aldınız; aynı bölüme yeniden oy verilmez. Başka bölümlere oy verebilirsiniz.",
       "likeOnly": "Bu yaşta yalnızca \"Beğendim\" ile oy verilir. Düğmeye basarak oyunuzu verin.",
-      "threeRequired": "Üç soruyu da 1 ile 5 arasında yanıtlayın. Sonra oyu gönderin.",
-      "threeField": "Üç soruyu da yanıtlayın.",
+      "threeRequired": "1 ile 5 arasında bir puan seçin. Sonra gönderin.",
+      "threeField": "Bir puan seçin.",
       "locked": "Oyunuzu değiştirme süresi doldu. Verdiğiniz oy sabittir.",
       "cannotWithdraw": "Bu oy geri alınamaz. Başka eserlere oy vermeye devam edebilirsiniz."
     },

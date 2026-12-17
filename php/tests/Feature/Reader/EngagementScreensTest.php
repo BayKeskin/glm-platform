@@ -41,7 +41,7 @@ class EngagementScreensTest extends TestCase
         $this->get(href('O-11'))->assertRedirect(href('H-10'));
         $this->get(href('O-13'))->assertRedirect(href('H-10'));
         $this->get(href('O-09', [], ['tur' => 'part', 'id' => $this->p->part_id]))->assertRedirect(href('H-10'));
-        $this->post('bolum/'.$this->p->part_id.'/oy', ['theme' => 3])->assertRedirect();
+        $this->post('bolum/'.$this->p->part_id.'/oy', ['score' => 3])->assertRedirect();
         $this->assertFalse(DB::table('votes')->where('part_id', $this->p->part_id)->where('created_at', '>', Clock::db(Clock::now()->modify('-1 minute')))->exists());
     }
 
@@ -60,9 +60,9 @@ class EngagementScreensTest extends TestCase
         DB::table('votes')->where('account_id', $me)->delete();
         DB::table('comments')->where('author_account_id', $me)->delete();
         $this->as('serpil')->get($this->partHref())->assertOk()->assertSee(t('vote.send'));
-        $this->as('serpil')->post('bolum/'.$this->p->part_id.'/oy', ['theme' => '4', 'thought' => '5', 'recommend' => '3'])
+        $this->as('serpil')->post('bolum/'.$this->p->part_id.'/oy', ['score' => '4'])
             ->assertRedirect($this->partHref().'#oy');
-        $this->assertSame(5, (int) DB::table('votes')->where('account_id', $me)->value('q_thought'));
+        $this->assertSame(4, (int) DB::table('votes')->where('account_id', $me)->value('q_thought'));
         $this->as('serpil')->post('bolum/'.$this->p->part_id.'/yorum', ['liked' => 'Güzel bir bölüm.', 'improvable' => ''])
             ->assertRedirect($this->partHref().'#yorumlar');
         $this->assertSame('pending', DB::table('comments')->where('author_account_id', $me)->value('status'));
@@ -75,7 +75,7 @@ class EngagementScreensTest extends TestCase
     {
         $this->as('kırlangıç')->get($this->partHref())->assertOk()->assertDontSee('data-progress', false)
             ->assertSee(t('vote.gate_own_work'));
-        $this->as('kırlangıç')->post('bolum/'.$this->p->part_id.'/oy', ['theme' => '5', 'thought' => '5', 'recommend' => '5'])
+        $this->as('kırlangıç')->post('bolum/'.$this->p->part_id.'/oy', ['score' => '5'])
             ->assertSessionHas('qlm_error');
     }
 

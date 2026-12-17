@@ -57,7 +57,7 @@ class EngagementController extends Controller
         $partId = self::partId($partId);
         $n = fn ($k) => $r->filled($k) && ctype_digit((string) $r->input($k)) ? (int) $r->input($k) : null;
         $this->votes->submit($partId, $s->accountId, ['like' => $r->input('like') === 'on',
-            'theme' => $n('theme'), 'thought' => $n('thought'), 'recommend' => $n('recommend')]);
+            'score' => $n('score'), 'theme' => $n('theme'), 'thought' => $n('thought'), 'recommend' => $n('recommend')]);
 
         return $this->toPart($partId, 'oy')->with('qlm_notice', t('vote.saved'))->with('qlm_form', 'vote');
     }
