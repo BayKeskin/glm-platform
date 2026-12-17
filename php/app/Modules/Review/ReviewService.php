@@ -263,7 +263,77 @@ class ReviewService
             'submittedAt' => Clock::parse($s->submitted_at), 'targetAt' => Clock::parse($s->target_at), 'dueAt' => Clock::parse($s->due_at),
             'lock' => $mine ? ['minutesLeft' => $left, 'warn' => $left <= $rules['lockWarnMinutes']] : null,
             'readEnded' => $s->read_end_at !== null,
+            'score' => $this->scoreInfo($editorId, $s),
         ];
+    }
+
+    // ------------------------------------------------------------------ ölçütlü editör puanı (Tefrika önerisi §10)
+    /** Ölçüt → ağırlık (yüzde). Tema ile bağ yoksa (Serbest Yol) ağırlığı konuyu işleme gücüne eklenir. */
+    public const SCORE_CRITERIA = ['language_style' => 15, 'voice' => 15, 'depth' => 20, 'accuracy' => 15, 'flow' => 10, 'plot' => 15, 'theme_fit' => 10];
+
+    /** Her eserin ilk bölümü ve her beşinci bölümü puanlanır. */
+    public static function scoreRequired(int $partNo): bool
+    {
+        return $partNo === 1 || $partNo % 5 === 0;
+    }
+
+    /** Ağırlıklı toplam, 0-1 aralığında (5 üzerinden puanın 5'e bölümü). Girilmeyen tema puanının ağırlığı derinliğe eklenir. */
+    public static function scoreTotal(array $v): float
+    {
+        $w = self::SCORE_CRITERIA;
+        if (($v['theme_fit'] ?? null) === null) {
+            $w['depth'] += $w['theme_fit'];
+            $w['theme_fit'] = 0;
+        }
+        $t = 0.0;
+        foreach ($w as $k => $weight) {
+            $t += ((int) ($v[$k] ?? 0)) * $weight;
+        }
+
+        return round($t / 100 / 5, 3);
+    }
+
+    private function scoreInfo(string $editorId, object $s): array
+    {
+        $mine = DB::table('part_editor_scores')->where('part_id', $s->part_id)->where('editor_account_id', $editorId)->first();
+
+        return ['required' => self::scoreRequired((int) $s->part_no), 'canScore' => $s->kind !== 'typo_fix',
+            'values' => $mine ? array_intersect_key((array) $mine, self::SCORE_CRITERIA + ['note' => 1]) : null,
+            'total' => $mine ? (float) $mine->total : null];
+    }
+
+    /** @param array<string,mixed> $body ölçüt anahtarları (1-5) ve note */
+    public function saveScore(string $editorId, string $id, array $body): void
+    {
+        $s = $this->mine($editorId, $id);
+        if ($s->kind === 'typo_fix') {
+            throw ApiError::make(422, 'typo_fix', t('api.review.scoreTypo'));
+        }
+        $v = [];
+        foreach (self::SCORE_CRITERIA as $k => $_) {
+            $x = $body[$k] ?? null;
+            if ($k === 'theme_fit' && ($x === null || $x === '')) {
+                $v[$k] = null;
+
+                continue;
+            }
+            if (! is_numeric($x) || (int) $x != $x || (int) $x < 1 || (int) $x > 5) {
+                throw ApiError::make(400, 'validation', t('api.review.scoreRange'), [$k => t('api.review.scoreField')]);
+            }
+            $v[$k] = (int) $x;
+        }
+        $note = trim((string) ($body['note'] ?? ''));
+        if (mb_strlen($note) < 10 || mb_strlen($note) > 1000) {
+            throw ApiError::make(400, 'validation', t('api.review.scoreNote'), ['note' => t('api.review.scoreNoteField')]);
+        }
+        $row = [...$v, 'total' => self::scoreTotal($v), 'note' => $note, 'revision_id' => $s->revision_id, 'updated_at' => Clock::db()];
+        $cur = DB::table('part_editor_scores')->where('part_id', $s->part_id)->where('editor_account_id', $editorId)->value('id');
+        if ($cur) {
+            DB::table('part_editor_scores')->where('id', $cur)->update($row);
+        } else {
+            DB::table('part_editor_scores')->insert([...$row, 'id' => Secrets::uuid(), 'part_id' => $s->part_id, 'editor_account_id' => $editorId,
+                'created_at' => Clock::db()]);
+        }
     }
 
     /** Gönderimin son tarama raporu ve ayet denetimi (Y-02, Y-05, Y-06). Rapor yoksa null. */

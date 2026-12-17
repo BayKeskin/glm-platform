@@ -36,7 +36,7 @@
   <section class="r-section">
     <h2 class="r-section-title">{{ t('listPage.howTitle') }}</h2>
     <p class="r-body">{{ t('listPage.howBody', ['reads' => $f['verifiedReads'], 'votes' => $f['votes'], 'continuation' => $f['continuation'],
-      'consistency' => $f['consistency'], 'days' => $f['lookbackDays']]) }}</p>
+      'consistency' => $f['consistency'], 'editor' => $f['editor'], 'days' => $f['lookbackDays']]) }}</p>
   </section>
 @endif
 @endsection

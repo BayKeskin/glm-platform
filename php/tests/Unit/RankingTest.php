@@ -37,6 +37,16 @@ class RankingTest extends TestCase
         $this->assertEquals(round($plain * 1.05 * 1e5) / 1e5, $full['total']);
     }
 
+    public function test_editor_puani_bileseni_agirlikla_toplama_katilir(): void
+    {
+        $p = ['wReads' => 0.3, 'wVotes' => 0.3, 'wContinuation' => 0.1, 'wConsistency' => 0.05, 'wEditor' => 0.25, 'bonusPct' => 0, 'minVotes' => 3];
+        [$hi, $lo] = Ranking::scoreCategory([self::row('a', ['editorAvg' => 0.9]), self::row('b', ['editorAvg' => 0.5])], $p);
+        $this->assertEquals(0.9, $hi['editor']);
+        $this->assertEqualsWithDelta(0.25 * 0.4, $hi['total'] - $lo['total'], 0.0001);
+        [$none] = Ranking::scoreCategory([self::row('c')], $p);
+        $this->assertEquals(0, $none['editor']);
+    }
+
     public function test_esitlikte_begeni_devam_sonra_erken_gonderim_sirayi_belirler(): void
     {
         $s = Ranking::scoreCategory([self::row('late', ['submittedAt' => 2000]), self::row('early', ['submittedAt' => 1000])], self::P);

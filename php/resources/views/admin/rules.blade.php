@@ -2,7 +2,7 @@
 @php
   $ruleKeys = ['weeklyBreak', 'maxMissedDays', 'minPartWords', 'childWeeklyParts', 'childUntilAge', 'typoFixHours', 'reviewTargetHours',
     'reviewDueHours', 'participationSerial', 'participationSingle', 'consistencyBonusPct', 'judgeDivergence'];
-  $formulaKeys = ['wVerifiedReads', 'wVotes', 'wContinuation', 'wConsistency', 'lookbackDays', 'likeWeight'];
+  $formulaKeys = ['wVerifiedReads', 'wVotes', 'wContinuation', 'wConsistency', 'wEditor', 'lookbackDays', 'likeWeight'];
   $base = href('K-05');
   $prev = fn ($group, $k) => isset($data['previous'][$group][$k]) ? t('admin.rules.previous', ['v' => $data['previous'][$group][$k]]) : null;
 @endphp

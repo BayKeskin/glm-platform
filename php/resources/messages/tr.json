@@ -27,7 +27,7 @@
     "top10": "Günün İlk 10’u",
     "top3": "Günün ilk üçü",
     "howTitle": "Bu liste nasıl hesaplanır?",
-    "howBody": "Liste, bir önceki günün verileriyle her sabah yenilenir: bölümü sonuna kadar okuyan okur sayısı %35, okurların üç soruya verdiği oyların ortalaması %35, önceki bölümden devam edenlerin oranı %20, düzenli yayın %10. Hesapta son 7 gün de dikkate alınır; liste elle değiştirilmez.",
+    "howBody": "Liste her sabah son günlerin verisiyle yenilenir: bölümü sonuna kadar okuyan okur sayısı, okurların beğeni puanı, editör ve üstad puanı, okurun eseri bölümden bölüme izlemesi ve yazarın takvimine uyması. Liste elle değiştirilmez.",
     "partShort": "{pen} · {part}. bölüm",
     "col_new_works": "Yeni Eserler",
     "col_readers_discovery": "Okurların Keşfi",
@@ -137,7 +137,7 @@
     "fallback": "{requested} günü için liste henüz hazır değil; {date} tarihli liste gösteriliyor.",
     "none": "Bu kategoride henüz yayımlanmış bir liste yok.",
     "howTitle": "Bu liste nasıl hesaplanır?",
-    "howBody": "Liste her sabah bir önceki günün verileriyle yenilenir: bölümü sonuna kadar okuyan okur sayısı %{reads}, üç soruluk oyların ortalaması %{votes}, önceki bölümden devam edenlerin oranı %{continuation}, düzenli yayın %{consistency}. Son {days} gün hesaba katılır. Liste elle değiştirilemez."
+    "howBody": "Liste her sabah bir önceki günün verileriyle yenilenir: bölümü sonuna kadar okuyan okur sayısı %{reads}, okurların beğeni puanı %{votes}, editör ve üstad puanı %{editor}, önceki bölümden devam edenlerin oranı %{continuation}, düzenli yayın %{consistency}. Son {days} gün hesaba katılır. Liste elle değiştirilemez."
   },
   "workPage": {
     "metaTitle": "{title} · {pen}",
@@ -1385,6 +1385,20 @@
       "toCritiques": "Eleştiri denetimi"
     },
     "inspect": {
+      "score": "Ölçütlü puan",
+      "scoreRequired": "bu bölüm puanlanmalı",
+      "scoreDone": "puanınız 5 üzerinden {n}",
+      "scoreHelp": "Her ölçütü 1 ile 5 arasında puanlayın ve kısa bir notla gerekçelendirin. Her eserin ilk bölümü ile her beşinci bölümü puanlanır; Serbest Yol'da tema ile bağ boş bırakılır.",
+      "scoreSubmit": "Puanı kaydet",
+      "scoreNote": "Gerekçe",
+      "scoreSaved": "Puanınız kaydedildi.",
+      "crit_language_style": "Dil ve anlatım",
+      "crit_voice": "Üslup",
+      "crit_depth": "Konuyu işleme gücü",
+      "crit_accuracy": "Gerçeklerle uyum",
+      "crit_flow": "Akıcılık",
+      "crit_plot": "Kurgu ve karakter",
+      "crit_theme_fit": "Tema ile bağ (Serbest Yol'da boş)",
       "metaTitle": "İnceleme",
       "toQueue": "Kuyruğa dön",
       "toGuide": "Rehberde ara",
@@ -2226,6 +2240,7 @@
       "formula_wVotes": "Oy ağırlığı",
       "formula_wContinuation": "Devam ağırlığı",
       "formula_wConsistency": "Düzenlilik ağırlığı",
+      "formula_wEditor": "Editör puanı ağırlığı",
       "formula_lookbackDays": "Geriye bakış (gün)",
       "formula_likeWeight": "Beğeni oyunun ağırlığı",
       "save": "Kaydet",
@@ -4429,6 +4444,11 @@
       "sim_other": "Başka bir eserle benzerlik (%{pct})."
     },
     "review": {
+      "scoreTypo": "Yazım düzeltmesi puanlanmaz. Bölümün yeni sürümü gelince puanlayabilirsiniz.",
+      "scoreRange": "Her ölçüt 1 ile 5 arasında bir puan almalı. Eksik ölçütleri doldurup yeniden kaydedin.",
+      "scoreField": "1 ile 5 arasında bir puan seçin.",
+      "scoreNote": "Gerekçe en az 10, en çok 1000 karakter olmalı. Kısa bir gerekçe yazıp yeniden kaydedin.",
+      "scoreNoteField": "Kısa bir gerekçe yazın.",
       "guideUnread": "Yayın Rehberi’nin yeni sürümünü henüz onaylamadınız. Önce rehberi okuyup onaylayın.",
       "pedagogyRequired": "Küçük Kalemler eserlerini pedagoji uzmanlığı olan editör inceler. Kuyruktan başka bir gönderim seçin.",
       "handedOff": "Bu gönderimi devrettiniz ya da ilk kararını siz verdiniz; başka bir editör inceleyecek. Kuyruktan başka bir gönderim seçin.",
@@ -4700,7 +4720,7 @@
       "sumField": "Toplam 1 olmalı.",
       "noFormula": "Kilitlemeden önce formülü kaydedin. Ağırlıklar olmadan sezon başlayamaz.",
       "preview": {
-        "formula": "Günlük liste dört bileşenden hesaplanır: gerçek okuma {reads}, okur oyu {votes}, bir sonraki bölüme devam {cont}, düzenli yayın {cons}.",
+        "formula": "Liste beş bileşenden hesaplanır: gerçek okuma {reads}, okur beğenisi {votes}, editör puanı {editor}, bir sonraki bölüme devam {cont}, düzenli yayın {cons}.",
         "lookback": "Hesap son {days} günün verisine bakar. Listeyi kimse elle değiştiremez.",
         "words": "Bir bölüm en az {words} kelime olmalıdır; daha kısa bölüm o günün puanına sayılmaz.",
         "missed": "Üst üste {missed} gün bölüm gelmezse eser günlük listeden çıkar; haftada {break} gün ara hakkı vardır.",

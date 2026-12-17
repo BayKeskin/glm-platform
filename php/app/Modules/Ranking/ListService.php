@@ -39,7 +39,7 @@ class ListService
 
         return ['id' => $s->id, 'tz' => $s->tz, 'rules' => $rules, 'formulaId' => $f->id, 'lookback' => $fm['lookbackDays'],
             'params' => ['wReads' => $fm['wVerifiedReads'], 'wVotes' => $fm['wVotes'], 'wContinuation' => $fm['wContinuation'],
-                'wConsistency' => $fm['wConsistency'], 'bonusPct' => $rules['consistencyBonusPct'], 'minVotes' => 1]];
+                'wConsistency' => $fm['wConsistency'], 'wEditor' => $fm['wEditor'], 'bonusPct' => $rules['consistencyBonusPct'], 'minVotes' => 1]];
     }
 
     private static function ms(?string $t): ?int
@@ -171,6 +171,10 @@ class ListService
             ->where('stat_date', '>=', $start)->where('stat_date', '<=', $day)->get()->groupBy('part_id');
         $ex = $this->excluded($ctx['id']);
         $byWork = $parts->groupBy('work_id');
+        // Editör puanı: puanlanmış bölümlerin ortalaması (0..1); puanlanmış bölümü olmayan eserde yok.
+        $editors = DB::table('part_editor_scores as e')->join('work_parts as p', 'p.id', '=', 'e.part_id')
+            ->whereIn('p.work_id', $works->pluck('id')->all())->groupBy('p.work_id')->selectRaw('p.work_id, AVG(e.total) AS a')->pluck('a', 'work_id')
+            ->map(fn ($a) => (float) $a)->all();
         foreach ($works as $w) {
             if (! isset($out[$w->category_id])) {
                 continue;
@@ -183,13 +187,14 @@ class ListService
             $vc = (int) $st->sum('vote_count');
             $vsum = (float) $st->sum(fn ($s) => $s->vote_avg === null ? 0 : (float) $s->vote_avg * (int) $s->vote_count);
             $conts = $st->pluck('continuation_rate')->filter(fn ($x) => $x !== null)->map(fn ($x) => (float) $x);
+            $editorAvg = $editors[$w->id] ?? null;
             $days = self::subDays($mine, $ctx['tz']);
             $cad = $w->is_serial ? R::cadence(R::addDays($day, 1), 'daily', $days, $ex,
                 ['weeklyBreak' => $ctx['rules']['weeklyBreak'], 'maxMissedDays' => $ctx['rules']['maxMissedDays']]) : null;
             $missed = $cad ? count(array_filter(array_keys($cad['missed']), fn ($d) => $d >= $start && $d <= $day)) : 0;
             $firstSub = $mine->pluck('first_submitted_at')->filter()->map(fn ($t) => self::ms($t))->min();
             $out[$w->category_id]['rows'][] = ['workId' => $w->id, 'reads' => $reads, 'voteCount' => $vc,
-                'voteAvg' => $vc > 0 ? $vsum / $vc : null, 'continuation' => $conts->isNotEmpty() ? $conts->avg() : null,
+                'voteAvg' => $vc > 0 ? $vsum / $vc : null, 'continuation' => $conts->isNotEmpty() ? $conts->avg() : null, 'editorAvg' => $editorAvg,
                 'missedDays' => $missed, 'windowDays' => $ctx['lookback'], 'serial' => (bool) $w->is_serial,
                 'eligible' => (bool) $w->listed && ! $w->is_noncompeting && $counted->isNotEmpty(),
                 'submittedAt' => $firstSub ?? self::ms($w->first_published_at) ?? 0, 'firstPublishedAt' => self::ms($w->first_published_at)];
@@ -219,7 +224,7 @@ class ListService
             DB::transaction(function () use ($scored, $inputsBy, $ctx, $day, $categoryId, $listDate, $listStart, &$made) {
                 foreach ($scored as $s) {
                     $vals = ['formula_id' => $ctx['formulaId'], 'read_score' => $s['read'], 'vote_score' => $s['vote'],
-                        'continuation_score' => $s['continuation'], 'consistency_score' => $s['consistency'], 'total_score' => $s['total'],
+                        'continuation_score' => $s['continuation'], 'consistency_score' => $s['consistency'], 'editor_score' => $s['editor'], 'total_score' => $s['total'],
                         'eligible' => $s['eligible'], 'inputs' => json_encode($inputsBy[$s['workId']])];
                     DB::table('work_daily_scores')->upsert([['work_id' => $s['workId'], 'stat_date' => $day, ...$vals]], ['work_id', 'stat_date'], array_keys($vals));
                 }

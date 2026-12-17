@@ -137,13 +137,13 @@ class DiscoveryService
     {
         $q = DB::table('ranking_formulas');
         $f = ($formulaId ? $q->where('id', $formulaId) : $q->where('season_id', $seasonId)->orderByDesc('version'))
-            ->first(['w_verified_reads', 'w_votes', 'w_continuation', 'w_consistency', 'lookback_days']);
+            ->first(['w_verified_reads', 'w_votes', 'w_continuation', 'w_consistency', 'w_editor', 'lookback_days']);
         if (! $f) {
             return null;
         }
         $pct = fn ($n) => (int) round((float) $n * 100);
 
         return ['verifiedReads' => $pct($f->w_verified_reads), 'votes' => $pct($f->w_votes), 'continuation' => $pct($f->w_continuation),
-            'consistency' => $pct($f->w_consistency), 'lookbackDays' => (int) $f->lookback_days];
+            'consistency' => $pct($f->w_consistency), 'editor' => $pct($f->w_editor), 'lookbackDays' => (int) $f->lookback_days];
     }
 }
