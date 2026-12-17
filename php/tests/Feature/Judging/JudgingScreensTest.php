@@ -76,10 +76,10 @@ class JudgingScreensTest extends TestCase
         $me = $this->accountId('hakem1');
         $url = href('J-03', ['blindCode' => 'DY-0103']);
         $a = DB::table('judge_assignments')->where('judge_account_id', $me)->where('blind_code', 'DY-0103')->value('id');
-        $this->as('hakem1')->post($url, ['themeFit' => '70', 'intent' => 'draft'])->assertRedirect(href('J-03', ['blindCode' => 'DY-0103'], ['kaydedildi' => 1]));
+        $this->as('hakem1')->post($url, ['themeFit' => '3.5', 'intent' => 'draft'])->assertRedirect(href('J-03', ['blindCode' => 'DY-0103'], ['kaydedildi' => 1]));
         $this->assertTrue(DB::table('judge_score_drafts')->where('assignment_id', $a)->exists());
-        $this->as('hakem1')->get(href('J-03', ['blindCode' => 'DY-0103'], ['kaydedildi' => 1]))->assertOk()->assertSee('value="70"', false);
-        $body = ['themeFit' => '70', 'accuracy' => '72', 'literaryValue' => '68', 'originality' => '75', 'readerImpact' => '71', 'depth' => '73', 'plot' => '69',
+        $this->as('hakem1')->get(href('J-03', ['blindCode' => 'DY-0103'], ['kaydedildi' => 1]))->assertOk()->assertSee('value="3.5"', false);
+        $body = ['themeFit' => '3.5', 'accuracy' => '3.5', 'literaryValue' => '3', 'originality' => '4', 'readerImpact' => '3.5', 'depth' => '3.5', 'plot' => '3',
             'rationale' => 'Deneme yolun yorgunluğunu sakin bir dille anlatıyor; örnekler tutarlı ve yerinde seçilmiş.', 'shareWithAuthor' => 'on'];
         $this->as('hakem1')->from($url)->post($url, [...$body, 'rationale' => 'Kısa.'])->assertRedirect($url)->assertSessionHas('qlm_error');
         $this->as('hakem1')->post($url, $body)->assertRedirect(href('J-02'));

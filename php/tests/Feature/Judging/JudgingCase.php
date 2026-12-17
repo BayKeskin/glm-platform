@@ -120,8 +120,11 @@ abstract class JudgingCase extends AdminCase
         return $w;
     }
 
+    /** $total 0–100 ölçeğinde verilir; hakem formu 1–5 aldığı için ×1/20 çevrilir. */
     protected function scoreBody(float $total, array $o = []): array
     {
+        $total = max(1, $total / 20);
+
         return ['themeFit' => $total, 'accuracy' => $total, 'literaryValue' => $total, 'originality' => $total, 'readerImpact' => $total, 'depth' => $total, 'plot' => $total,
             'seriousAccuracyError' => false, 'accuracyErrorNote' => null,
             'rationale' => 'Mektubun sesi tutarlı; yolun ortasından yazılmış olması anlatıya gerilim katıyor.', 'shareWithAuthor' => true,

@@ -427,3 +427,7 @@ Ayrıntılı adımlar `docs/canliya-cikis.md`. Barındırma sağlayıcısı hen�
 - `RankReviewService` günlük çalışır (`qlm:gorev:kademe`): son 12 ayda en az 30 oy ve 3,0 ortalama tutmayan yapımcı/usta kademesi "dinlenmede" olur (`account_crafts.resting_since`); bir yıl sonra hâlâ tutmuyorsa bir kademe düşer; tutarsa dinlenmeden çıkar. Yapımcı, 3 yayımlı eser ve 3,5 ortalamayla otomatik usta olur. Eşikler belgede kesin değil: `config/qlm.php` `rank_review` (varsayım, Hocam'ın onayı beklenir).
 - Atölye geri bildirimi (`WorkshopFeedbackService`, göç 0019): kayıtlı üyeler taslak/özet paylaşır; üç alanlı geri bildirim (beğenilen, geliştirilebilir, öneri); kendi taslağına verilmez, bir taslağa bir kez. Henüz ekranı yok (yalnızca servis ve sınama).
 - Telefon: `accounts.phone` zaten tekil (bir telefon, bir hesap); SMS sağlayıcısı bağlanana dek doğrulama kodu gönderilemez.
+
+### Taslak 4: hakem ölçeği 1–5 ve atölye taslak sayfası
+- Hakem formu ve API'si belgedeki gibi 1–5 (yarım puan) alır; kayıt ve hesap 0–100'de kalır (girilen ×20), böylece ağırlıklar, eşikler ve eski puanlar değişmez. Okunurken ÷20 gösterilir. Eski, 0–100 girilmiş kayıtlı taslaklar yeniden girilmelidir.
+- Atölye taslakları `/atolyeler/{id}/taslaklar` (O-17'nin alt sayfası; ekran listesine ayrı kod eklenmedi, tuval dosyası yok). Atölye satırında kayıtlı üyeye "Taslaklar ve geri bildirim" bağlantısı görünür.

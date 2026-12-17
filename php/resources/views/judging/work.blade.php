@@ -31,7 +31,7 @@
       <fieldset class="jd-fieldset" @disabled($ro)>
         <legend class="jd-legend">{{ t($sp.'title') }}</legend>
         @foreach ($cols as $c)
-          <x-field :name="$c" type="number" :label="t($sp.'c_'.$c).' * · '.t($sp.'weight', ['pct' => round($w['weights'][$c] * 100)])" :value="$v[$c] ?? null" :help="t($sp.'h_'.$c)" min="0" max="100" step="0.5" inputmode="decimal"/>
+          <x-field :name="$c" type="number" :label="t($sp.'c_'.$c).' * · '.t($sp.'weight', ['pct' => round($w['weights'][$c] * 100)])" :value="$v[$c] ?? null" :help="t($sp.'h_'.$c)" min="1" max="5" step="0.5" inputmode="decimal"/>
         @endforeach
         <p class="jd-total">{{ $entered === count($cols) ? t($sp.'total', ['total' => $num($total)]) : t($sp.'totalPartial', ['total' => $num($total), 'n' => $entered]) }}</p>
         <x-check name="seriousAccuracyError" :label="t($sp.'accuracyError')" :checked="! empty($v['seriousAccuracyError'])"/>

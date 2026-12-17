@@ -212,4 +212,23 @@ class Phase2ScreensTest extends TestCase
         $this->fresh()->as('ahmet')->post(href('K-07').'/dil-sil', ['code' => 'ar'])->assertRedirect();
         $this->assertTrue(DB::table('languages')->where('code', 'ar')->exists());
     }
+
+    public function test_atolye_taslaklari_yalniz_kayitliya_acilir_ve_formdan_geri_bildirim_verilir(): void
+    {
+        $w = Secrets::uuid();
+        DB::table('workshops')->insert(['id' => $w, 'season_id' => DB::table('seasons')->value('id'), 'title' => 'Taslak atölyesi', 'language_code' => 'tr',
+            'host_account_id' => $this->accountId('mentor1'), 'starts_at' => Clock::db(Clock::now()->modify('+30 days')), 'min_age' => 18]);
+        foreach (['zeynep', 'ahmet'] as $p) {
+            DB::table('workshop_registrations')->insert(['workshop_id' => $w, 'account_id' => $this->accountId($p)]);
+        }
+        $url = href('O-17').'/'.$w.'/taslaklar';
+        $this->get($url)->assertRedirect();
+        $this->as('hakem1')->get($url)->assertStatus(403);
+        $this->as('zeynep')->post($url, ['kind' => 'draft', 'body' => str_repeat('Yolun başında bir kapı vardı. ', 3)])->assertRedirect($url);
+        $this->as('ahmet')->get($url)->assertOk()->assertSee('Yolun başında');
+        $d = DB::table('workshop_drafts')->value('id');
+        $this->as('ahmet')->post($url.'/'.$d, ['liked' => 'Açılış sahnesi', 'improve' => 'Sonu kısa', 'suggestion' => 'Bir sahne ekle'])->assertRedirect($url);
+        $this->as('zeynep')->get($url)->assertOk()->assertSee('Bir sahne ekle');
+        $this->as('zeynep')->post($url.'/'.$d, ['liked' => 'a', 'improve' => 'b', 'suggestion' => 'c'])->assertSessionHas('qlm_error');
+    }
 }
