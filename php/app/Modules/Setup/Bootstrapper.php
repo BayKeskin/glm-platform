@@ -105,6 +105,8 @@ class Bootstrapper
                 $g('letter', 'Mektup', 'writer', 'single', 'prose', null, 300, 1000, null, null),
                 $g('question', 'Soru yazısı', 'writer', 'single', 'prose', null, 150, 500, null, null),
             ]);
+            DB::table('genres')->insertOrIgnore(['code' => 'script', 'name_i18n' => '{"tr":"Senaryo"}', 'craft_code' => 'writer', 'publish_mode' => 'single',
+                'editor_mode' => 'prose', 'min_words' => 300, 'max_words' => 20000, 'min_rank' => 'producer']);
             // Düzey eserin hitap ettiği okuru gösterir, yazanın yaşını değil (Tefrika önerisi, 5. bölüm).
             DB::table('levels')->insertOrIgnore([
                 ['code' => 'primary', 'name_i18n' => '{"tr":"İlkokul düzeyi"}', 'reader_min_age' => 7, 'reader_max_age' => 10, 'sort_order' => 1],

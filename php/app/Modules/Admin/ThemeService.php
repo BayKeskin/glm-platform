@@ -14,7 +14,7 @@ use Illuminate\Support\Facades\DB;
  */
 class ThemeService
 {
-    public const GENRES = ['story', 'essay', 'poem', 'letter', 'question'];
+    public const GENRES = ['story', 'essay', 'poem', 'letter', 'question', 'script'];
 
     public const LEVELS = ['primary', 'middle', 'high', 'university', 'adult'];
 

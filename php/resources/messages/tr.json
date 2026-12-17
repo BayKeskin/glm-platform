@@ -4,6 +4,7 @@
     "deneme": "Deneme",
     "siir": "Şiir",
     "mektup": "Mektup",
+    "senaryo": "Senaryo",
     "soru": "Soru"
   },
   "genreNoun": {
@@ -11,6 +12,7 @@
     "essay": "deneme",
     "poem": "şiir",
     "letter": "mektup",
+    "script": "senaryo",
     "question": "soru yazısı"
   },
   "home": {
@@ -645,6 +647,7 @@
       "essay": "Deneme",
       "poem": "Şiir",
       "letter": "Mektup",
+      "script": "Senaryo",
       "question": "Soru yazısı"
     },
     "workStatus": {
@@ -1331,6 +1334,7 @@
       "essay": "Deneme",
       "poem": "Şiir",
       "letter": "Mektup",
+      "script": "Senaryo",
       "question": "Soru"
     },
     "queue": {
@@ -4374,6 +4378,8 @@
       "aiDetailField": "Açıklama yazın.",
       "genreInvalid": "Bu tür seçilemez. Listeden başka bir tür seçin.",
       "genreInvalidField": "Geçersiz tür.",
+      "genreRank": "Bu tür en az yazar kademesinden açılır. Önce bir eseriniz denetimden geçip yayımlanınca yazar olursunuz; sonra bu türde yazabilirsiniz.",
+      "genreRankField": "Bu tür henüz açık değil.",
       "levelInvalid": "Bu düzeyde yazamazsınız: düzey, eseri okuyacak kişinin yaşıdır. Yaşınıza uygun bir düzey seçin.",
       "levelInvalidField": "Bu düzey seçilemez.",
       "languageInvalid": "Bu dilde eser gönderimi kapalı. Başka bir dil seçin.",

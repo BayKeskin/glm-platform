@@ -411,3 +411,10 @@ Ayrıntılı adımlar `docs/canliya-cikis.md`. Barındırma sağlayıcısı hen�
 - Açık (Taslak 4'ten henüz uygulanmayanlar): haftalık adlandırma (liste son 7 günü hesaplar ama "günün" adıyla sunulur), hakem ölçütlerinin yedi ölçüte çevrilmesi, yazar panelinde editör puanı, Tema Yolu/Serbest Yol ayrımı ve Keşif Ödülü, Yeni Kalemler/Usta Kalemler grupları, Atölye, senaryo türü, telefonla okur doğrulaması (SMS sağlayıcısı sonra), kademe geçiş kuralları ve yıllık değerlendirme, ilkokul/ortaokul ve diğer düzeylerin ikinci yıl açılması.
 - Okur oyu (2026-12-17): oy formu tek 1-5 beğeni puanı sorar; puan `q_theme`, `q_thought`, `q_recommend` sütunlarına birlikte yazılır, böylece liste ve sonuç hesapları değişmez. Eski üç alanlı gövde kabul edilir. 14 yaş altı yalnızca "beğendim" oyu verir.
 - Editör puanı (2026-12-17, göç 0013): Y-02'de yedi ölçütlü puan formu (Dil ve anlatım 15, Üslup 15, Konuyu işleme 20, Gerçeklerle uyum 15, Akıcılık 10, Kurgu ve karakter 15, Tema ile bağ 10; Serbest Yol'da tema boş, ağırlığı konuyu işlemeye eklenir). İlk bölüm ve her beşinci bölüm "puanlanmalı" diye işaretlenir, karar engellenmez. Liste formülüne `w_editor` bileşeni eklendi (eski formüllerde 0; yeni varsayılan 30/30/25/10/5 = okuma/beğeni/editör/devam/düzenlilik).
+
+### Taslak 4 ikinci tur (2026-12-17)
+- Liste adları haftalık: "Haftanın İlk 10'u", "Haftanın birincisi" (hesap zaten son 7 günü kapsıyordu; "Günün sayısı" ana sayfa adı kaldı).
+- Kademe: ilk eseri denetimden geçip yayımlanan yazar adayı kendiliğinden "yazar" (producer) olur, süresiz; denetim kaydına `rank.auto_promote`. Usta yazar başvuru ve kurul yolunda kaldı.
+- Yol: eser sihirbazında Tema Yolu / Serbest Yol seçimi (`works.path`, göç 0014). Keşif Ödülü ve Yeni Kalemler / Usta Kalemler grupları henüz ödül hesabına işlenmedi.
+- Senaryo türü: `genres.min_rank` (göç 0015); senaryo en az yazar kademesinde açılır, kategori sezonda K-03'ten açılır.
+- Açık: hakem ölçütlerinin yedi ölçüte çevrilmesi (şimdi beş ölçüt), Atölye, telefonla okur doğrulaması, yıllık kademe değerlendirmesi ve "dinlenmede" etiketi, Keşif ve grup ödülleri.
