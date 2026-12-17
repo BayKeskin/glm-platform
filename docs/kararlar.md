@@ -418,3 +418,7 @@ Ayrıntılı adımlar `docs/canliya-cikis.md`. Barındırma sağlayıcısı hen�
 - Yol: eser sihirbazında Tema Yolu / Serbest Yol seçimi (`works.path`, göç 0014). Keşif Ödülü ve Yeni Kalemler / Usta Kalemler grupları henüz ödül hesabına işlenmedi.
 - Senaryo türü: `genres.min_rank` (göç 0015); senaryo en az yazar kademesinde açılır, kategori sezonda K-03'ten açılır.
 - Açık: hakem ölçütlerinin yedi ölçüte çevrilmesi (şimdi beş ölçüt), Atölye, telefonla okur doğrulaması, yıllık kademe değerlendirmesi ve "dinlenmede" etiketi, Keşif ve grup ödülleri.
+
+### Taslak 4: hakem ölçütleri ve ödül grupları (göç 0016, 0017)
+- Hakem puanı yedi ölçüt: konuya uygunluk, doğruluk, dil ve anlatım, üslup, akıcılık, derinlik, kurgu (göç 0016, `depth` ve `plot`). Ölçek 0–100 kaldı (belge 1–5). Eski sezon kurallarında yeni iki ölçütün ağırlığı 0 sayılır.
+- Tema Yolu eserleri "Yeni Kalemler" ve "Usta Kalemler" grubunda ayrı ilk üçe girer (grup, yazarın o zanaattaki kademesinden). Serbest Yol eseri ilk üçe girmez; düzeyin en üst sıradaki Serbest Yol eseri Keşif Ödülü alır (göç 0017).

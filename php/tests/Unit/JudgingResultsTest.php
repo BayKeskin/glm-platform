@@ -82,4 +82,21 @@ class JudgingResultsTest extends TestCase
         $this->assertSame(['first'], $pl['k']);
         $this->assertSame(['readers_choice'], $pl['l']);
     }
+
+    public function test_kesif_odulu_ve_gruplarda_ayri_derece(): void
+    {
+        $r = Results::compute([
+            self::input(['workId' => 'a', 'judgeScore' => 90, 'path' => 'theme', 'group' => 'new']),
+            self::input(['workId' => 'b', 'judgeScore' => 80, 'path' => 'theme', 'group' => 'master']),
+            self::input(['workId' => 'c', 'judgeScore' => 70, 'path' => 'theme', 'group' => 'new']),
+            self::input(['workId' => 'f', 'judgeScore' => 95, 'path' => 'free', 'group' => 'new']),
+            self::input(['workId' => 'g', 'judgeScore' => 60, 'path' => 'free', 'group' => 'new']),
+        ], self::PARAMS);
+        $pl = Results::placements($r, false, false);
+        $this->assertSame('first', $pl['a'][0]);
+        $this->assertSame('first', $pl['b'][0], 'Usta Kalemler kendi grubunda birinci');
+        $this->assertSame('second', $pl['c'][0]);
+        $this->assertSame('discovery', $pl['f'][0], 'Serbest Yol: Keşif Ödülü');
+        $this->assertArrayNotHasKey('g', $pl);
+    }
 }

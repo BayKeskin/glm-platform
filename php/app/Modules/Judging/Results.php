@@ -125,7 +125,7 @@ final class Results
                 'judgeScore' => $r['judgeScore'] === null ? null : self::r3($r['judgeScore']),
                 'accuracyAvg' => $r['accuracyAvg'] === null ? null : self::r3($r['accuracyAvg']), 'bonus' => $bonus,
                 'combined' => $combined, 'shortlisted' => $r['shortlisted'], 'eligible' => $reason === null && $combined !== null,
-                'reason' => $reason, 'rank' => null, 'tie' => false];
+                'reason' => $reason, 'rank' => null, 'tie' => false, 'path' => $r['path'] ?? 'theme', 'group' => $r['group'] ?? 'new'];
         }, $rows);
 
         return self::rankAll($out, $p['finalHeld']);
@@ -182,12 +182,32 @@ final class Results
     {
         $out = [];
         $el = array_values(array_filter($rows, fn ($r) => $r['eligible'] && $r['rank'] !== null));
+        usort($el, fn ($a, $b) => $a['rank'] <=> $b['rank']);
         if (! $noAward) {
+            // Tema Yolu'nda ilk üç, her grupta ("Yeni Kalemler", "Usta Kalemler") ayrı verilir; sıra, grup içindeki sıradır.
+            // Serbest Yol eseri ilk üçe girmez, düzeyin Keşif Ödülü'ne aday olur (en üst sıradaki bir eser).
+            $seen = [];
+            $discovered = false;
             foreach ($el as $r) {
                 if ($finalHeld && ! $r['shortlisted']) {
                     continue;
                 }
-                if ($k = self::PLACES[$r['rank'] - 1] ?? null) {
+                if (($r['path'] ?? 'theme') === 'free') {
+                    if (! $discovered) {
+                        $out[$r['workId']][] = 'discovery';
+                        $discovered = true;
+                    }
+
+                    continue;
+                }
+                $g = $r['group'] ?? 'new';
+                // Eşit sıradaki eserler grup içinde de aynı sırayı paylaşır (1, 1, 3).
+                $p = $seen[$g] ?? ['n' => 0, 'rank' => null, 'pos' => 0];
+                $p['n']++;
+                $p['pos'] = $p['rank'] === $r['rank'] ? $p['pos'] : $p['n'];
+                $p['rank'] = $r['rank'];
+                $seen[$g] = $p;
+                if ($k = self::PLACES[$p['pos'] - 1] ?? null) {
                     $out[$r['workId']][] = $k;
                 }
             }
