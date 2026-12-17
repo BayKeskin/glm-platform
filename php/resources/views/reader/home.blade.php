@@ -11,6 +11,23 @@
   <x-kicker>{{ implode(' · ', array_filter([$m['programName'], $m['organizer']])) }}</x-kicker>
 </div>
 
+@if ($continuing ?? [])
+  <section class="home-continue" aria-labelledby="home-continue-title">
+    <h2 id="home-continue-title" class="home-continue-title"><x-kicker as="span" strong>{{ t('home.continueTitle') }}</x-kicker></h2>
+    <ul class="home-continue-list">
+      @foreach ($continuing as $c)
+        <li>
+          <a class="home-continue-link" href="{{ href('S-04', ['workId' => $c['workId'], 'partNo' => $c['partNo']]) }}">
+            <span class="home-continue-name">{{ $c['title'] }}</span>
+            <span class="home-small">{{ $c['newPart'] ? t('home.continueNew', ['no' => $c['partNo']]) : t('home.continuePart_'.$c['pending'], ['no' => $c['partNo']]) }}</span>
+          </a>
+        </li>
+      @endforeach
+    </ul>
+    <x-text-link :href="href('S-01')">{{ t('home.continueAll') }}</x-text-link>
+  </section>
+@endif
+
 @if ($issue['empty'])
   @php $e = $issue['empty']; @endphp
   <x-empty-state :href="href('S-02')" :cta="t('home.emptyCta')"

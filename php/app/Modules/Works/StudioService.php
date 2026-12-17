@@ -38,6 +38,28 @@ class StudioService
             ->where('account_crafts.account_id', $accountId)->get(['crafts.code', 'crafts.rank_titles_i18n', 'account_crafts.rank']);
     }
 
+    /** Ana sayfadaki "Devam eden eserlerin" bloğu: açık eserler ve yazılacak bölüm (yan etkisiz, hafif sorgu). */
+    public function continuing(string $accountId): array
+    {
+        $works = DB::table('works')->where('author_account_id', $accountId)->whereIn('status', self::OPEN_STATUSES)
+            ->orderByDesc('updated_at')->limit(12)->get(['id', 'title']);
+        $parts = $this->parts($works->pluck('id')->all())->groupBy('work_id');
+        $out = [];
+        foreach ($works as $w) {
+            $ps = $parts[$w->id] ?? collect();
+            $p = $ps->firstWhere('status', 'changes_requested') ?? $ps->firstWhere('status', 'draft')
+                ?? $ps->firstWhere('status', 'scheduled') ?? $ps->first(fn ($x) => in_array($x->status, self::IN_REVIEW, true));
+            $out[] = [
+                'workId' => $w->id, 'title' => $w->title,
+                'partNo' => $p ? (int) $p->part_no : WorksBase::nextPart($ps),
+                'pending' => $p ? $p->status : null,
+                'newPart' => ! $p,
+            ];
+        }
+
+        return $out;
+    }
+
     // ------------------------------------------------------------ S-01
     public function home(string $accountId): array
     {

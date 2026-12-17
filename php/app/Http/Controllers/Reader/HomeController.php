@@ -4,6 +4,7 @@ namespace App\Http\Controllers\Reader;
 
 use App\Http\Controllers\Controller;
 use App\Modules\Reader\HomeService;
+use App\Modules\Works\StudioService;
 use App\Support\Taxonomy;
 use App\View\Menu;
 use Illuminate\Http\Request;
@@ -11,7 +12,7 @@ use Illuminate\Http\Request;
 /** O-01 Ana sayfa: günün sayısı. Köşe, düzey ve bölüm adres parametrelerindedir (?corner=deneme). */
 class HomeController extends Controller
 {
-    public function __construct(private readonly HomeService $home) {}
+    public function __construct(private readonly HomeService $home, private readonly StudioService $studio) {}
 
     public function show(Request $r)
     {
@@ -21,7 +22,7 @@ class HomeController extends Controller
         $selection = ['corner' => $q['corner'], 'level' => $q['level'], 'section' => $q['section']];
 
         return $this->page($r, 'reader.home', [
-            'issue' => $issue, 'selection' => $selection, 'themeTitle' => $issue['masthead']['themeTitle'], 'big' => true,
+            'continuing' => $viewer ? $this->studio->continuing($viewer->accountId) : [], 'issue' => $issue, 'selection' => $selection, 'themeTitle' => $issue['masthead']['themeTitle'], 'big' => true,
         ]);
     }
 
