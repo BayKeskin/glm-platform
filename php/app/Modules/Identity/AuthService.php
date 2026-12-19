@@ -3,6 +3,7 @@
 namespace App\Modules\Identity;
 
 use App\Mail\Mailer;
+use App\Mail\MailLog;
 use App\Modules\Admin\InviteService;
 use App\Modules\Reader\ReaderBase;
 use App\Support\ApiError;
@@ -11,6 +12,8 @@ use App\Support\DefaultLanguage;
 use App\Support\Secrets;
 use Illuminate\Database\UniqueConstraintViolationException;
 use Illuminate\Support\Facades\DB;
+use Illuminate\Support\Facades\Log;
+use Throwable;
 
 /**
  * Kayıt, doğrulama kodu, giriş ve şifre sıfırlama (auth.service.ts karşılığı).
@@ -431,29 +434,44 @@ class AuthService
     // ------------------------------------------------------------------ H-11
     public function requestPasswordReset(string $identifier): void
     {
+        // Ekranda her durumda aynı "gönderildi" bildirimi çıkar (adres var mı belli olmasın); neden gönderilmediği
+        // yalnızca günlüğe yazılır ("Şifre sıfırlama: …", alıcı maskeli) ve /kurulum'daki posta kayıtlarında görünür.
         $id = trim($identifier);
         $isEmail = str_contains($id, '@');
         $phone = $isEmail ? null : IdentityUtil::normalizePhone($id, 'TR');
         if (! $isEmail && ! $phone) {
+            Log::info('Şifre sıfırlama: tanınmayan giriş, gönderilmedi');
+
             return;
         }
         $acc = DB::table('accounts')->where($isEmail ? 'email' : 'phone', $isEmail ? IdentityUtil::normalizeEmail($id) : $phone)
             ->first(['id', 'email', 'phone', 'status']);
         if (! $acc || $acc->status === 'closed') {
+            Log::info('Şifre sıfırlama: '.MailLog::mask($id).' '.($acc ? 'hesabı kapalı' : 'adresiyle hesap yok').', gönderilmedi');
+
             return;
         }
         $recent = DB::table('password_resets')->where('account_id', $acc->id)
             ->where('created_at', '>', Clock::db(Clock::now()->modify('-'.AuthRules::RESEND_WAIT.' seconds')))->exists();
         if ($recent) {
+            Log::info('Şifre sıfırlama: '.MailLog::mask($id).' için '.AuthRules::RESEND_WAIT.' saniye içinde ikinci istek, gönderilmedi');
+
             return;
         }
         $token = Secrets::newToken();
+        $resetId = Secrets::uuid();
         DB::table('password_resets')->insert([
-            'id' => Secrets::uuid(), 'account_id' => $acc->id, 'token_hash' => Secrets::sha256($token),
+            'id' => $resetId, 'account_id' => $acc->id, 'token_hash' => Secrets::sha256($token),
             'expires_at' => Clock::db(Clock::now()->modify('+'.AuthRules::RESET_LINK_TTL.' seconds')), 'created_at' => Clock::db(),
         ]);
-        $this->mailer->send($acc->email ? 'email' : 'phone', $acc->email ?? $acc->phone, t('api.mail.resetSubject'),
-            t('api.mail.resetBody', ['minutes' => intdiv(AuthRules::RESET_LINK_TTL, 60), 'link' => url(href('H-11', [], ['bag' => $token]))]));
+        try {
+            $this->mailer->send($acc->email ? 'email' : 'phone', $acc->email ?? $acc->phone, t('api.mail.resetSubject'),
+                t('api.mail.resetBody', ['minutes' => intdiv(AuthRules::RESET_LINK_TTL, 60), 'link' => url(href('H-11', [], ['bag' => $token]))]));
+        } catch (Throwable $e) {
+            // Gönderilemeyen bağlantı kaydı silinir: yoksa yeniden deneme bekleme süresine takılıp sessizce düşerdi.
+            DB::table('password_resets')->where('id', $resetId)->delete();
+            throw $e;
+        }
     }
 
     /**

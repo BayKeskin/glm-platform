@@ -3,6 +3,8 @@
 namespace Tests\Feature\Launch;
 
 use App\Mail\LogMailer;
+use App\Mail\Mailer;
+use App\Mail\MailLog;
 use App\Mail\SmtpMailer;
 use App\Modules\Admin\InviteService;
 use App\Modules\Identity\AuthService;
@@ -16,6 +18,7 @@ use App\Support\FieldCrypto;
 use App\Support\Secrets;
 use Illuminate\Database\QueryException;
 use Illuminate\Support\Facades\DB;
+use Illuminate\Support\Facades\Log;
 use Tests\Feature\Admin\AdminCase;
 
 /** P9: ekip davetleri, başlangıç verisi ve ilk Üstad, şifreli yedek ve geri yükleme, kurulum ekranı, posta göndericisi. */
@@ -442,10 +445,68 @@ class LaunchTest extends AdminCase
         config(['qlm.setup_key' => 'sinama-anahtari', 'mail.default' => 'array']);
         $k = ['key' => 'sinama-anahtari', 'action' => 'testmail'];
         $this->post('/kurulum', $k + ['to' => 'gecersiz'])->assertSee(t('setup.testMailBad'));
-        $this->post('/kurulum', $k + ['to' => 'ben@sinama.qlm'])->assertSee(t('setup.testMailSent', ['to' => 'ben@sinama.qlm']));
+        $this->post('/kurulum', $k + ['to' => 'ben@sinama.qlm'])
+            ->assertSee(t('setup.testMailSent', ['to' => 'ben@sinama.qlm', 'from' => (string) config('mail.from.address'), 'reply' => '-']));
         $this->assertCount(1, app('mailer')->getSymfonyTransport()->messages());
         config(['mail.default' => 'log']);
         $this->post('/kurulum', $k + ['to' => 'ben@sinama.qlm'])->assertSee(t('setup.testMailLog'));
+    }
+
+    public function test_sifre_sifirlama_gonderilemezse_kayit_silinir_neden_gunluge_yazilir(): void
+    {
+        $this->register('unutan@sinama.qlm');
+        $id = DB::table('accounts')->where('email', 'unutan@sinama.qlm')->value('id');
+        $count = fn () => DB::table('password_resets')->where('account_id', $id)->count();
+        $before = $count();
+        Log::spy();
+        app()->instance(Mailer::class, new class implements Mailer
+        {
+            public function send(string $channel, string $to, string $subject, string $body): void
+            {
+                throw new \RuntimeException('Expected response code "250" but got code "550"');
+            }
+        });
+        $auth = fn () => app(AuthService::class);
+        $this->assertThrows(fn () => $auth()->requestPasswordReset('unutan@sinama.qlm'), \RuntimeException::class);
+        // Gönderilemeyen bağlantı bekleme süresini doldurmaz: hemen yeniden denenebilir.
+        $this->assertSame($before, $count());
+
+        app()->instance(Mailer::class, new LogMailer);
+        $auth()->requestPasswordReset('Unutan@Sinama.qlm');
+        $this->assertSame($before + 1, $count());
+        $this->assertSame('unutan@sinama.qlm', end(LogMailer::$sent)['to']);
+        $auth()->requestPasswordReset('unutan@sinama.qlm');
+        $auth()->requestPasswordReset('yok@sinama.qlm');
+        $this->assertSame($before + 1, $count());
+        $said = fn (string $part) => Log::shouldHaveReceived('info')->withArgs(fn ($m) => str_contains($m, $part));
+        $said('un***@sinama.qlm için 60 saniye içinde ikinci istek');
+        $said('yo***@sinama.qlm adresiyle hesap yok');
+    }
+
+    public function test_posta_gunlugu_maskeler_sunucu_yanitini_ayiklar_ve_kurulumda_gosterir(): void
+    {
+        $this->assertSame('fe***@yahoo.com', MailLog::mask('feyzalp@yahoo.com'));
+        $debug = "> MAIL FROM:<bilgi@ufkayolculuk.com>\r\n< 250 2.1.0 OK\r\n> DATA\r\n< 354 Go ahead\r\n> .\r\n< 250 2.0.0 OK  1734 x1-20 - gsmtp\r\n";
+        $this->assertSame('250 2.0.0 OK  1734 x1-20 - gsmtp', MailLog::serverReply($debug));
+        $this->assertNull(MailLog::serverReply(''));
+
+        $file = tempnam(sys_get_temp_dir(), 'qlmlog');
+        file_put_contents($file, "[2026-12-19 20:00:00] testing.INFO: Posta gönderildi → fe***@yahoo.com · Konu · sunucu: 250 OK\n"
+            ."[2026-12-19 20:00:01] testing.INFO: Başka bir şey\n#0 yığın satırı olay \n"
+            ."[2026-12-19 20:00:02] testing.ERROR: olay ab12cd34 {\"exception\":\"x\"}\n");
+        $lines = MailLog::recent(10, $file);
+        unlink($file);
+        $this->assertCount(2, $lines);
+        $this->assertStringContainsString('olay ab12cd34', $lines[0]);
+
+        config(['qlm.setup_key' => 'sinama-anahtari', 'mail.default' => 'smtp', 'mail.from.address' => 'hello@example.com',
+            'mail.mailers.smtp.host' => 'smtp.gmail.com', 'mail.mailers.smtp.port' => 465, 'mail.mailers.smtp.username' => 'bilgi@ufkayolculuk.com']);
+        $this->post('/kurulum', ['key' => 'sinama-anahtari'])->assertOk()
+            ->assertSee(t('setup.checkMailFrom', ['from' => 'hello@example.com', 'host' => 'smtp.gmail.com', 'port' => '465']))
+            ->assertSee(t('setup.checkMailFromDefault'))->assertSee(t('setup.mailLogTitle'));
+        config(['mail.from.address' => 'bilgi@baska.org']);
+        $this->post('/kurulum', ['key' => 'sinama-anahtari'])
+            ->assertSee(t('setup.checkMailFromMismatch', ['user' => 'ufkayolculuk.com', 'from' => 'baska.org']));
     }
 
     public function test_alan_anahtari_dondurulur(): void

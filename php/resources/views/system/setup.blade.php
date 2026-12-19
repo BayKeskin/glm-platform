@@ -35,6 +35,18 @@
       <x-text-link :submit="true" name="action" value="testmail">{{ t('setup.testMailRun') }}</x-text-link>
     </form>
 
+    <h2 class="q-subtitle">{{ t('setup.mailLogTitle') }}</h2>
+    <p class="q-hint">{{ t('setup.mailLogIntro') }}</p>
+    @if ($mailLog === [])
+      <p class="q-hint">{{ t('setup.mailLogEmpty') }}</p>
+    @else
+      <ul class="q-list q-log">
+        @foreach ($mailLog as $line)
+          <li><code>{{ $line }}</code></li>
+        @endforeach
+      </ul>
+    @endif
+
     <h2 class="q-subtitle">{{ t('setup.migrationsTitle') }}</h2>
     <form method="POST" action="{{ url('/kurulum') }}">
       @csrf
