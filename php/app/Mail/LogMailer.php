@@ -16,6 +16,6 @@ class LogMailer implements Mailer
             throw new \RuntimeException('E-posta/SMS göndericisi yapılandırılmadı');
         }
         self::$sent[] = compact('channel', 'to', 'subject', 'body');
-        Log::info("Posta {$channel} → {$to} · {$subject}\n{$body}");
+        Log::info("Posta günlüğe yazıldı {$channel} → {$to} · {$subject}\n{$body}");
     }
 }

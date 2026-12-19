@@ -39,7 +39,9 @@ return [
 
         'smtp' => [
             'transport' => 'smtp',
-            'scheme' => env('MAIL_SCHEME'),
+            // Gmail: 465 numaralı kapı örtük TLS ister (smtps). MAIL_SCHEME verilmezse MAIL_ENCRYPTION=ssl ya da
+            // port 465 smtps sayılır; Laravel 13 MAIL_ENCRYPTION'ı kendisi okumaz.
+            'scheme' => env('MAIL_SCHEME') ?: (in_array(strtolower((string) env('MAIL_ENCRYPTION')), ['ssl', 'smtps'], true) || (int) env('MAIL_PORT', 2525) === 465 ? 'smtps' : null),
             'url' => env('MAIL_URL'),
             'host' => env('MAIL_HOST', '127.0.0.1'),
             'port' => env('MAIL_PORT', 2525),

@@ -26,6 +26,27 @@
       @endforeach
     </ul>
 
+    <h2 class="q-subtitle">{{ t('setup.testMailTitle') }}</h2>
+    <p class="q-hint">{{ t('setup.testMailIntro') }}</p>
+    <form method="POST" action="{{ url('/kurulum') }}">
+      @csrf
+      <input type="hidden" name="key" value="{{ $key }}">
+      <x-field name="to" type="email" :label="t('setup.testMailTo')" required autocomplete="off" />
+      <x-text-link :submit="true" name="action" value="testmail">{{ t('setup.testMailRun') }}</x-text-link>
+    </form>
+
+    <h2 class="q-subtitle">{{ t('setup.mailLogTitle') }}</h2>
+    <p class="q-hint">{{ t('setup.mailLogIntro') }}</p>
+    @if ($mailLog === [])
+      <p class="q-hint">{{ t('setup.mailLogEmpty') }}</p>
+    @else
+      <ul class="q-list q-log">
+        @foreach ($mailLog as $line)
+          <li><code>{{ $line }}</code></li>
+        @endforeach
+      </ul>
+    @endif
+
     <h2 class="q-subtitle">{{ t('setup.migrationsTitle') }}</h2>
     <form method="POST" action="{{ url('/kurulum') }}">
       @csrf

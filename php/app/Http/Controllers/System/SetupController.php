@@ -4,6 +4,9 @@ namespace App\Http\Controllers\System;
 
 use App\Db\Migrator;
 use App\Http\Controllers\Controller;
+use App\Mail\Mailer;
+use App\Mail\MailLog;
+use App\Mail\SmtpMailer;
 use App\Modules\Ops\Backup;
 use App\Modules\Ops\BackupDrill;
 use App\Modules\Ops\FieldRekey;
@@ -54,6 +57,21 @@ class SetupController extends Controller
                     $error = $m;
                 });
                 $notice = t($sent ? 'setup.bootDone' : 'setup.bootDoneNoMail');
+            } elseif ($action === 'testmail') {
+                $to = trim((string) $r->input('to'));
+                if (! filter_var($to, FILTER_VALIDATE_EMAIL)) {
+                    $error = t('setup.testMailBad');
+                } elseif ((string) config('mail.default') === 'log') {
+                    $error = t('setup.testMailLog');
+                } else {
+                    try {
+                        app(Mailer::class)->send('email', $to, t('setup.testMailSubject'), t('setup.testMailBody', ['at' => Fmt::dateTime(Clock::now(), 'd MMMM y HH:mm')]));
+                        $notice = t('setup.testMailSent', ['to' => $to, 'from' => (string) config('mail.from.address'),
+                            'reply' => SmtpMailer::$lastReply ?? '-']);
+                    } catch (Throwable $e) {
+                        $error = t('setup.testMailFailed', ['message' => mb_substr($e->getMessage(), 0, 400)]);
+                    }
+                }
             } elseif ($action === 'backup') {
                 @set_time_limit(0);
                 $b = app(Backup::class)->dump();
@@ -90,6 +108,7 @@ class SetupController extends Controller
             'bootDefaults' => config('qlm.first_ustad'),
             'extraRoles' => Bootstrapper::EXTRA_ROLES,
             'backups' => Backup::files(),
+            'mailLog' => MailLog::recent(),
             'suggest' => [
                 'APP_KEY' => 'base64:'.base64_encode(random_bytes(32)),
                 'FIELD_KEYS' => '1:'.base64_encode(random_bytes(32)),
@@ -147,6 +166,9 @@ class SetupController extends Controller
         $mailer = (string) config('mail.default');
         $c[] = ['label' => t('setup.checkMail', ['mailer' => $mailer]), 'state' => $mailer === 'log' ? (config('qlm.production') ? 'missing' : 'warn') : 'ok',
             'note' => $mailer === 'log' ? t('setup.checkMailLog') : null];
+        if ($mailer !== 'log') {
+            $c[] = self::mailFromCheck();
+        }
         $c[] = self::taskCheck('yedek', 26 * 3600, 'setup.checkBackup', 'setup.checkBackupNever');
         $c[] = BackupDrill::configured() ? self::taskCheck('yedek-deneme', 8 * 86400, 'setup.checkDrill', 'setup.checkDrillNever')
             : ['label' => t('setup.checkDrillOff'), 'state' => 'warn', 'note' => t('setup.checkDrillOffNote')];
@@ -159,6 +181,31 @@ class SetupController extends Controller
         }
 
         return $c;
+    }
+
+    /**
+     * Gönderen adresi: varsayılan (example.com) kalmışsa ya da SMTP kullanıcısının alanından farklıysa alıcı sunucular
+     * (özellikle Yahoo, Outlook) iletiyi SPF/DKIM/DMARC uyuşmazlığıyla reddedebilir ya da gereksiz klasörüne atar.
+     * Parola gösterilmez; yalnızca sunucu, kapı ve adresler.
+     *
+     * @return array{label:string, state:string, note:?string}
+     */
+    private static function mailFromCheck(): array
+    {
+        $from = strtolower((string) config('mail.from.address'));
+        $user = strtolower((string) config('mail.mailers.smtp.username'));
+        $fromDomain = str_contains($from, '@') ? substr($from, strrpos($from, '@') + 1) : '';
+        $userDomain = str_contains($user, '@') ? substr($user, strrpos($user, '@') + 1) : '';
+        $label = t('setup.checkMailFrom', ['from' => $from ?: '-', 'host' => (string) config('mail.mailers.smtp.host'),
+            'port' => (string) config('mail.mailers.smtp.port')]);
+        if ($fromDomain === '' || $fromDomain === 'example.com') {
+            return ['label' => $label, 'state' => 'missing', 'note' => t('setup.checkMailFromDefault')];
+        }
+        if ($userDomain !== '' && $userDomain !== $fromDomain) {
+            return ['label' => $label, 'state' => 'warn', 'note' => t('setup.checkMailFromMismatch', ['user' => $userDomain, 'from' => $fromDomain])];
+        }
+
+        return ['label' => $label, 'state' => 'ok', 'note' => t('setup.checkMailFromNote', ['domain' => $fromDomain])];
     }
 
     private static function backupKeyOk(): bool

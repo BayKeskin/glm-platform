@@ -206,6 +206,12 @@ button {
   padding: var(--s-2) 0;
   border-bottom: var(--l-rule) solid var(--c-line);
 }
+/* Günlük satırları (/kurulum posta kayıtları): uzun satır kırılır */
+.q-log > li {
+  font-size: var(--t-label-size);
+  line-height: var(--t-label-line);
+  overflow-wrap: anywhere;
+}
 .q-check {
   display: flex;
   gap: var(--s-1);
