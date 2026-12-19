@@ -71,6 +71,31 @@ class AdminScreensTest extends AdminCase
         $this->as('serpil')->get(href('K-06', [], ['kayit' => 'gorev']))->assertOk()->assertSee($this->pen($u))->assertSee(t('admin.saved'));
     }
 
+    public function test_k06_gorevliler_listesi_eposta_rumuz_ve_rolleri_gosterir_yalniz_ustad_gorur(): void
+    {
+        $k06 = href('K-06');
+        $u = $this->account('ky-liste');
+        $this->give($u, 'editor');
+        $this->give($u, 'mentor');
+        $email = DB::table('accounts')->where('id', $u)->value('email');
+        // Görevli tablosu: rumuz, e-posta, roller; rol tanımlarında da rumuz görünür
+        $html = $this->as('serpil')->get($k06)->assertOk()->assertSee(t('admin.roles.staffTitle'))
+            ->assertSee($email)->assertSee('mailto:'.$email, false)->getContent();
+        $row = substr($html, strpos($html, '<td>'.$this->pen($u).'</td>'));
+        $row = substr($row, 0, strpos($row, '</tr>'));
+        $this->assertStringContainsString($email, $row);
+        $this->assertStringContainsString('Editör', $row);
+        $this->assertStringContainsString('Yol Gösterici', $row);
+        $this->assertSame(1, substr_count($html, '<td>'.$this->pen($u).'</td>'));
+        $this->assertMatchesRegularExpression('/kişi: [^<]*'.preg_quote($this->pen($u), '/').'/u', $html);
+        // Görevi kaldırılan kişi listeden düşer
+        DB::table('staff_roles')->where('account_id', $u)->update(['revoked_at' => now()]);
+        $this->as('serpil')->get($k06)->assertOk()->assertDontSee($email);
+        // Görevsiz kişi ekranı açamaz, e-posta sızmaz
+        $this->give($u, 'editor');
+        $this->as('zeynep')->get($k06)->assertDontSee($email);
+    }
+
     public function test_k06_roller_tanimlidir_ustad_yeni_rol_ekler_uzmanlik_alanlari_etiket_olur(): void
     {
         $k06 = href('K-06');

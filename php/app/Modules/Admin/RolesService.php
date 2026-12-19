@@ -7,6 +7,7 @@ use App\Support\ApiError;
 use App\Support\Clock;
 use App\Support\Secrets;
 use Illuminate\Database\QueryException;
+use Illuminate\Support\Collection;
 use Illuminate\Support\Facades\DB;
 
 /** K-06: roller ve görevler (F2, roles.service.ts). Her değişiklik denetim kaydına yazılır. */
@@ -32,7 +33,7 @@ class RolesService
             ->where(fn ($q) => $q->whereNull('sr.valid_until')->orWhere('sr.valid_until', '>', Clock::db()))
             ->orderBy('sr.role')->orderBy('p.pen_name')
             ->get(['sr.id', 'sr.account_id', 'p.pen_name', 'sr.role', 'sr.language_code', 'sr.craft_code', 'sr.specialties', 'sr.valid_from',
-                'sr.valid_until', 'a.two_factor_enabled', 'a.is_noncompeting', 's.season_year']);
+                'sr.valid_until', 'a.two_factor_enabled', 'a.is_noncompeting', 'a.email', 's.season_year']);
         $teachers = DB::table('institution_members as m')->join('institutions as i', 'i.id', '=', 'm.institution_id')
             ->join('profiles as p', 'p.account_id', '=', 'm.account_id')->where('m.member_role', 'teacher')->whereNull('m.approved_at')
             ->get(['m.institution_id', 'm.account_id', 'p.pen_name', 'i.name']);
@@ -45,18 +46,30 @@ class RolesService
             'pending' => [...$teachers->map(fn ($t) => ['kind' => 'teacher', 'id' => "{$t->institution_id}:{$t->account_id}", 'name' => $t->pen_name, 'who' => $t->name])->all(),
                 ...$insts->map(fn ($i) => ['kind' => 'institution', 'id' => $i->id, 'name' => $i->name, 'who' => null])->all()],
             'canGrantUstad' => ($r['has'])('coordinator'), 'seasonId' => $this->base->currentSeason()?->id,
-            'definitions' => $this->definitions(), 'tags' => RoleCatalog::tags(), 'actingRole' => $r['role']];
+            'definitions' => $this->definitions($rows), 'staff' => self::staff($rows), 'tags' => RoleCatalog::tags(), 'actingRole' => $r['role']];
     }
 
-    /** Tanımlı roller ve her rolde etkin kaç kişi olduğu. */
-    private function definitions(): array
+    /**
+     * Görevliler: her hesap bir kez, rumuz, e-posta ve etkin rolleriyle (Hocam, 2026-12-19). Görev 18 yaş altına verilmez;
+     * e-posta yalnızca bu ekranda, Üstad ve koordinatöre döner.
+     */
+    private static function staff(Collection $rows): array
     {
+        return $rows->groupBy('account_id')->map(fn ($g) => ['accountId' => $g->first()->account_id, 'penName' => $g->first()->pen_name,
+            'email' => $g->first()->email, 'roles' => $g->pluck('role')->unique()->values()->all()])
+            ->sortBy('penName', SORT_NATURAL | SORT_FLAG_CASE)->values()->all();
+    }
+
+    /** Tanımlı roller, her rolde etkin kaç kişi olduğu ve kimler olduğu (rumuz). */
+    private function definitions(Collection $rows): array
+    {
+        $members = $rows->groupBy('role')->map(fn ($g) => $g->pluck('pen_name')->unique()->sort(SORT_NATURAL | SORT_FLAG_CASE)->values()->all());
         $counts = DB::table('staff_roles')->whereNull('revoked_at')
             ->where(fn ($q) => $q->whereNull('valid_until')->orWhere('valid_until', '>', Clock::db()))
             ->groupBy('role')->selectRaw('role, COUNT(DISTINCT account_id) AS n')->pluck('n', 'role');
 
         return array_map(fn ($d) => ['code' => $d->code, 'name' => $d->name, 'system' => (bool) $d->is_system,
-            'people' => (int) ($counts[$d->code] ?? 0)], RoleCatalog::all());
+            'people' => (int) ($counts[$d->code] ?? 0), 'members' => $members[$d->code] ?? []], RoleCatalog::all());
     }
 
     /** Yeni rol tanımı (Üstad ya da koordinatör); denetim kaydına yazılır. */

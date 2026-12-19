@@ -19,12 +19,30 @@
   <ul class="ad-defs">
     @foreach ($d['definitions'] as $def)
       <li><span class="s-text">{{ $def['name'] }}</span>
-        <span class="s-small">{{ t('admin.roles.people', ['n' => $def['people']]) }}@unless ($def['system']) · {{ t('admin.roles.custom') }}@endunless</span></li>
+        <span class="s-small">{{ t('admin.roles.people', ['n' => $def['people']]) }}@if ($def['members']): {{ implode(', ', $def['members']) }}@endif @unless ($def['system']) · {{ t('admin.roles.custom') }}@endunless</span></li>
     @endforeach
   </ul>
   <x-form :action="$base.'/rol-ekle'" name="define" :submit="t('admin.roles.defineSubmit')" submit-as-link>
     <x-field name="roleName" :label="t('admin.roles.defineName').' *'" :help="t('admin.roles.defineHelp')" maxlength="80" autocomplete="off"/>
   </x-form>
+</section>
+<section class="s-section" id="gorevliler">
+  <h2 class="s-heading">{{ t('admin.roles.staffTitle') }}</h2>
+  <p class="s-small">{{ t('admin.roles.staffIntro', ['n' => count($d['staff'])]) }}</p>
+  @if ($d['staff'])
+    <table class="s-table">
+      <thead><tr><th scope="col">{{ t('admin.roles.penName') }}</th><th scope="col">{{ t('admin.roles.email') }}</th><th scope="col">{{ t('admin.roles.staffRoles') }}</th></tr></thead>
+      <tbody>
+        @foreach ($d['staff'] as $s)
+          <tr>
+            <td>{{ $s['penName'] }}</td>
+            <td>@if ($s['email'])<x-text-link :href="'mailto:'.$s['email']">{{ $s['email'] }}</x-text-link>@else<span class="s-small">{{ t('admin.roles.noEmail') }}</span>@endif</td>
+            <td>{{ implode(', ', array_map($roleName, $s['roles'])) }}</td>
+          </tr>
+        @endforeach
+      </tbody>
+    </table>
+  @endif
 </section>
 <section class="s-section">
   <h2 class="s-heading">{{ t('admin.roles.grantTitle') }}</h2>
