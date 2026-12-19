@@ -66,17 +66,28 @@ class AccountController extends Controller
     public function termsPost(Request $r)
     {
         $s = $this->requireAccount($r);
-        if ($r->input('terms') !== 'on' || $r->input('privacy') !== 'on') {
-            $fields = array_filter([
-                'terms' => $r->input('terms') === 'on' ? null : t('account.errors.consentField'),
-                'privacy' => $r->input('privacy') === 'on' ? null : t('account.errors.consentField'),
-            ]);
-            throw ApiError::make(400, 'validation', t('account.errors.consentBoth'), $fields);
+        // Yalnızca ekranda gösterilen (onay bekleyen) belgelerin kutuları istenir; biri zaten onaylıysa kutusu yoktur.
+        $pending = $this->profile->pendingConsents($s->accountId)['documents'];
+        $fields = [];
+        foreach ($pending as $d) {
+            $k = self::consentField($d['kind']);
+            if ($r->input($k) !== 'on') {
+                $fields[$k] = t('account.errors.consentField');
+            }
+        }
+        if ($fields) {
+            throw ApiError::make(400, 'validation', ProfileService::consentError(count($pending)), $fields);
         }
         $next = $this->profile->consent($s->accountId, array_values(array_filter((array) $r->input('doc', []), [Secrets::class, 'isUuid'])),
             $r->input('announcements') === 'on');
 
         return redirect(Flow::afterAuth($r, $next));
+    }
+
+    /** H-09 kutusunun alan adı (belge türünden). */
+    public static function consentField(string $kind): string
+    {
+        return $kind === 'terms' ? 'terms' : 'privacy';
     }
 
     // ------------------------------------------------------------------ H-12

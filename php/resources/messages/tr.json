@@ -233,6 +233,7 @@
       "mismatch": "Şifreler birbirine uymuyor. İki alana da aynı şifreyi yazın.",
       "mismatchField": "Şifreler aynı değil.",
       "consentBoth": "Devam etmek için kullanım şartlarını ve aydınlatma metnini onaylamanız gerekiyor. İki kutuyu da işaretleyin.",
+      "consentOne": "Devam etmek için gösterilen metni onaylamanız gerekiyor. Kutuyu işaretleyin.",
       "consentField": "Bu metni onaylamanız gerekiyor."
     },
     "notice": {

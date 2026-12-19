@@ -21,7 +21,7 @@
   <x-form :action="href('H-09')" :submit="t('account.terms.accept')">
     @foreach ($pending['documents'] as $d)<input type="hidden" name="doc[]" value="{{ $d['id'] }}">@endforeach
     @foreach ($pending['documents'] as $d)
-      @php($k = $d['kind'] === 'terms' ? 'terms' : 'privacy')
+      @php($k = \App\Http\Controllers\Account\AccountController::consentField($d['kind']))
       <x-check :name="$k" :label="t('account.terms.accept_'.$k)" />
       @if ((session('qlm_fields') ?? [])[$k] ?? null)<p class="f-error">{{ session('qlm_fields')[$k] }}</p>@endif
     @endforeach
