@@ -2324,7 +2324,12 @@
       "rolePick": "Rol seçin",
       "grantIntro": "Hesabı olan kişiye rumuzuyla rol verilir. Hesabı olmayan kişiyi davetle çağırın:",
       "languageHelp": "Editörlükte hangi dilin metinlerine bakacağı.",
-      "newTag": "Yeni etiket olarak ekle: {name}"
+      "newTag": "Yeni etiket olarak ekle: {name}",
+      "staffTitle": "Görevliler",
+      "staffIntro": "{n, plural, =0 {Henüz görevli yok.} other {Şu an # kişinin etkin görevi var. E-posta adresleri yalnızca Üstad ve koordinatöre görünür.}}",
+      "email": "E-posta",
+      "staffRoles": "Roller",
+      "noEmail": "e-posta kaydı yok"
     },
     "lists": {
       "metaTitle": "Liste denetimi",
