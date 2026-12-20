@@ -20,7 +20,7 @@ class WorkshopFeedbackService
     {
         $ok = DB::table('workshop_registrations')->where('workshop_id', $workshopId)->where('account_id', $accountId)->where('status', 'registered')->exists();
         if (! $ok) {
-            throw ApiError::make(403, 'workshop_not_member', t('api.workshop.notMember'));
+            throw ApiError::make(403, 'workshop_not_member', t('api.workshop.notMember'))->withGap('workshop_member');
         }
     }
 

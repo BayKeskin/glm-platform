@@ -12,14 +12,14 @@
   $defaultName = $byCode[$d['defaultLanguage']]['name'] ?? $d['defaultLanguage'];
   $kind = $modal['kind'] ?? null;
   $item = $modal['item'] ?? null;
-  $closedNoLegal = collect($d['regions'])->filter(fn ($r) => ! $r['isOpen'] && ! $r['legalReviewedAt'])->pluck('name')->all();
+  $closedNoLegal = collect($d['regions'])->filter(fn ($r) => ! $r['isOpen'] && ! $r['legalReviewedAt'])->values()->all();
   $onOff = fn (bool $on) => $on ? t($p.'on') : t($p.'off');
 @endphp
 @extends('layouts.app', ['title' => t($p.'title'), 'mainClass' => 's-wide', 'styles' => ['studio', 'admin'], 'noindex' => true])
 @section('content')
 @include('admin.crumbs', ['title' => t($p.'title')])
 @if (session('k07_notice'))<x-notice kind="ok">{{ session('k07_notice') }}</x-notice>@endif
-@if (session('qlm_error') && ! $kind && ! session('qlm_form'))<x-notice kind="warn">{{ session('qlm_error') }}</x-notice>@endif
+@if (session('qlm_error') && ! $kind && ! session('qlm_form'))<x-notice kind="warn">{{ session('qlm_error') }}@if (session('qlm_fix')) <x-gap-fix :fix="session('qlm_fix')"/>@endif</x-notice>@endif
 
 <section class="s-section ad-k07">
   <h2 class="s-heading">{{ t($p.'languagesTitle') }}</h2>
@@ -56,7 +56,7 @@
     </table>
   </div>
   @foreach ($d['languages'] as $l)
-    @if ($l['lowEditors'])<x-notice kind="warn">{{ t($p.'lowEditorsOf', ['name' => $l['name']]) }}</x-notice>@endif
+    @if ($l['lowEditors'])<x-notice kind="warn"><x-gap tag="span" :label="false" :fix="\App\Support\Gap::fix('low_editors')">{{ t($p.'lowEditorsOf', ['name' => $l['name']]) }}</x-gap></x-notice>@endif
   @endforeach
   <div class="q-actions">
     @if ($kind)
@@ -69,7 +69,9 @@
 
 <section class="s-section ad-k07">
   <h2 class="s-heading">{{ t($p.'regionsTitle') }}</h2>
-  @if ($closedNoLegal)<x-notice kind="warn">{{ t($p.'closedWarn', ['names' => implode(', ', $closedNoLegal)]) }}</x-notice>@endif
+  @foreach ($closedNoLegal as $r)
+    <x-notice kind="warn"><x-gap tag="span" :label="false" :fix="\App\Support\Gap::fix('region_closed', [], ['bolge' => $r['code']])">{{ t($p.'closedWarn', ['names' => $r['name']]) }}</x-gap></x-notice>
+  @endforeach
   <div class="ad-scroll">
     <table class="s-table ad-k07-table">
       <thead><tr>

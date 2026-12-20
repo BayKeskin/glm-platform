@@ -12,6 +12,7 @@ use App\Modules\Admin\ThemeService;
 use App\Modules\Ranking\ListAuditService;
 use App\Modules\Ranking\ListService;
 use App\Support\Clock;
+use App\Support\Gap;
 use App\Support\Secrets;
 use Illuminate\Database\QueryException;
 use Illuminate\Support\Facades\DB;
@@ -113,6 +114,46 @@ class AdminTest extends AdminCase
         $this->seasons->advance($this->coord, $id, 'announced');
 
         return $id;
+    }
+
+    // ------------------------------------------------------------------ K-02: eksiklerin giderme yolu
+    public function test_k02_eksikler_nasil_giderilecegini_ve_ilgili_ekrana_baglantiyi_verir(): void
+    {
+        $c = $this->coord;
+        $id = $this->season();
+        $fix = fn (string $me, string $b) => collect($this->seasons->page($me, $id)['selected']['blockerFixes'])->firstWhere('key', $b)['fix'] ?? null;
+
+        // Tema yok: koordinatöre "Temayı yaz", K-03'e bu sezonla
+        $f = $fix($c, 'theme_unapproved');
+        $this->assertSame('theme_missing', $f['key']);
+        $this->assertSame(href('K-03', [], ['sezon' => $id]), $f['href']);
+        $this->assertSame(t('gap.action.theme_missing'), $f['action']);
+        $this->assertNotSame('', $f['how']);
+
+        // Yazıldı ama onaya gönderilmedi
+        $this->themes->save($c, $id, 'tr', ['title' => 'Sınama', 'body' => 'Bu bir sınama temasının uzun metnidir.']);
+        $this->assertSame('theme_request', $fix($c, 'theme_unapproved')['key']);
+
+        // Onay bekliyor: koordinatör onaylayamaz, kimin onaylayacağı yazar; ilmî kurul üyesine "Temayı onayla"
+        $this->themes->requestReview($c, $id, 'tr');
+        $f = $fix($c, 'theme_unapproved');
+        $this->assertSame('theme_approve', $f['key']);
+        $this->assertNull($f['href']);
+        $this->assertSame(t('gap.whoOf.theme_approve'), $f['who']);
+        // İlmî kurul üyesi K-02'yi görmez; aynı eksik ona kendi bağlantısıyla çıkar
+        $f = $this->seasons->blockerFixes($this->theo, DB::table('seasons')->where('id', $id)->first(), ['theme_unapproved'])[0]['fix'];
+        $this->assertSame(href('K-03', [], ['sezon' => $id]), $f['href']);
+        $this->assertSame(t('gap.action.theme_approve'), $f['action']);
+
+        // Tarih eksik: aynı ekranda çizelgeye
+        DB::table('seasons')->where('id', $id)->update(['writing_starts_at' => null]);
+        $f = $fix($c, 'dates_missing');
+        $this->assertSame(href('K-02', [], ['sezon' => $id]).'#donem', $f['href']);
+        $this->assertSame(t('gap.action.dates_missing'), $f['action']);
+
+        // Görevi olmayan için bağlantı yok, kimin yapabileceği var
+        $this->assertSame(t('gap.who', ['roles' => mb_strtolower(t('api.roles.coordinator'))]), Gap::fix('no_formula', [], [], null, $this->ustad)['who']);
+        $this->assertNull(Gap::fix('no_formula', [], [], null, $this->ustad)['href']);
     }
 
     // ------------------------------------------------------------------ K-02, K-03, K-05: yaşam döngüsü

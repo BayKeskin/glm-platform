@@ -111,7 +111,7 @@ class LegalService
         $d = DB::table('legal_drafts')->where('id', AdminBase::uuid($id))->first() ?? throw ApiError::make(404, 'not_found', t('api.legal.draftNotFound'));
         // Kurulumun yazdığı taslaklar hukuk onayı bekler: işaret ve yer tutucu kaldıkça yayımlanmaz.
         if (preg_match('/\[TASLAK\]/iu', $d->title) || preg_match('/\[\[[^\]]*\]\]/u', $d->title."\n".$d->body)) {
-            throw ApiError::make(409, 'legal_draft_unfinished', t('api.legal.unfinished'));
+            throw ApiError::make(409, 'legal_draft_unfinished', t('api.legal.unfinished'))->withGap('legal_unfinished', [], ['taslak' => $id]);
         }
         if ($d->kind === 'contest_rules' && $this->inSeason() && ! $confirmNotAgainst) {
             throw ApiError::make(409, 'season_rules_change', t('api.legal.seasonRulesChange'));

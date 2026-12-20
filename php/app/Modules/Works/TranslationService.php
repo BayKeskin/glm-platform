@@ -214,7 +214,7 @@ class TranslationService
         $now = Clock::db();
         DB::transaction(function () use ($accountId, $workId, $b, $langs, $now) {
             $docId = DB::table('legal_documents')->where('kind', 'translation_license')->orderByDesc('effective_from')->value('id')
-                ?? throw ApiError::make(409, 'license_text_missing', t('api.translation.licenseMissing'));
+                ?? throw ApiError::make(409, 'license_text_missing', t('api.translation.licenseMissing'))->withGap('legal_publish');
             DB::table('translation_grants')->where('work_id', $workId)->lockForUpdate()->first();
             $consent = Secrets::uuid();
             DB::table('consents')->insert(['id' => $consent, 'account_id' => $accountId, 'document_id' => $docId,
@@ -325,7 +325,7 @@ class TranslationService
                 $tl = $docs->firstWhere('kind', 'translation_license');
                 $cl = $docs->firstWhere('kind', 'content_license');
                 if (! $tl || ! $cl) {
-                    throw ApiError::make(503, 'documents_missing', t('api.translation.documentsMissing'));
+                    throw ApiError::make(503, 'documents_missing', t('api.translation.documentsMissing'))->withGap('legal_publish');
                 }
                 $id = Secrets::uuid();
                 DB::table('works')->insert(['id' => $id, 'author_account_id' => $accountId, 'translator_account_id' => $accountId,

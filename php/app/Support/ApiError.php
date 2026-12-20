@@ -22,6 +22,17 @@ class ApiError extends RuntimeException
         parent::__construct($message);
     }
 
+    /** Giderme yolu (Gap kataloğu): [anahtar, ekran parametreleri, sorgu]. Formun üstünde hatanın altında gösterilir. */
+    public ?array $gap = null;
+
+    /** Hataya giderme yolu ekler: ekranda "ne yapılabilir" cümlesinin yanında ilgili ekrana bağlantı çıkar. */
+    public function withGap(string $key, array $params = [], array $query = []): self
+    {
+        $this->gap = [$key, $params, $query];
+
+        return $this;
+    }
+
     /** @param array<string,string> $fields */
     public static function make(int $status, string $code, string $message, array $fields = [], array $extra = []): self
     {
@@ -49,6 +60,9 @@ class ApiError extends RuntimeException
         $e = ['code' => $this->errorCode, 'message' => $this->getMessage()];
         if ($this->fields) {
             $e['fields'] = $this->fields;
+        }
+        if ($this->gap) {
+            $e['gap'] = $this->gap[0];
         }
 
         return ['error' => $e + $this->extra];

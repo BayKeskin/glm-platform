@@ -3,7 +3,7 @@
 @props(['name' => null])
 @if (! $name || session('qlm_form') === $name)
 @if (session('qlm_error'))
-<p class="q-error q-notice" role="alert">{{ session('qlm_error') }}</p>
+<p class="q-error q-notice" role="alert">{{ session('qlm_error') }}@if (session('qlm_fix')) <x-gap-fix :fix="session('qlm_fix')"/>@endif</p>
 @endif
 @if (session('qlm_notice'))
 <p class="q-notice" role="status">{{ session('qlm_notice') }}</p>

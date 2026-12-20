@@ -132,11 +132,11 @@ class ResultsService
         $note = Check::optText($note, 'note', 1000, 5);
         $c = $this->category($categoryId);
         if (! in_array($c->season_status, ['judging', 'results'], true)) {
-            throw ApiError::make(409, 'not_judging', t('api.results.notJudging'));
+            throw ApiError::make(409, 'not_judging', t('api.results.notJudging'))->withGap('season_advance');
         }
         $rd = $this->rounds($c->id);
         if (! $rd['ready'] || ! $rd['pre']) {
-            throw ApiError::make(409, 'rounds_open', t('api.results.roundsOpen'));
+            throw ApiError::make(409, 'rounds_open', t('api.results.roundsOpen'))->withGap('rounds_open');
         }
         $prev = DB::table('category_results')->where('category_id', $c->id)->first(['revision', 'announced_at']);
         if ($prev?->announced_at && ! $note) {

@@ -41,7 +41,7 @@ final class Anthology
         if (! $consentId) {
             $doc = DB::table('legal_documents')->where('kind', 'anthology_license')->orderByDesc('effective_from')->value('id');
             if (! $doc) {
-                throw ApiError::make(409, 'license_text_missing', t('api.anthology.licenseMissing'));
+                throw ApiError::make(409, 'license_text_missing', t('api.anthology.licenseMissing'))->withGap('legal_publish');
             }
             $consentId = Secrets::uuid();
             DB::table('consents')->insert(['id' => $consentId, 'account_id' => $o['accountId'], 'document_id' => $doc,

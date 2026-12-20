@@ -32,7 +32,7 @@
     @else
       <p class="s-text">{{ t('admin.season.blocked', ['to' => t('admin.status.'.$sel['nextStatus'])]) }}</p>
       <ul class="ad-plain">
-        @foreach ($sel['blockers'] as $b)<li class="s-text"><x-status-label kind="yellow">{{ t('admin.season.missing') }}</x-status-label> {{ t('admin.season.blocker_'.$b) }}</li>@endforeach
+        @foreach ($sel['blockerFixes'] as $b)<x-gap class="s-text" :fix="$b['fix']" data-gap="{{ $b['fix']['key'] }}">{{ $b['text'] }}</x-gap>@endforeach
       </ul>
     @endif
     @if ($page['canEdit'] && $sel['nextStatus'] && ! $sel['blockers'])
@@ -49,7 +49,7 @@
     @endif
   </section>
 
-  <section class="s-section">
+  <section class="s-section" id="donem">
     <h2 class="s-heading">{{ t('admin.season.datesTitle') }}</h2>
     @if (! $editable)<p class="s-small">{{ t('admin.season.datesLocked') }}</p>@endif
     <x-form :action="$base.'/kaydet'" name="season" :submit="$page['canEdit'] ? t('admin.season.save') : null">

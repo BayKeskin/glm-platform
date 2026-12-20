@@ -300,7 +300,7 @@ class StudioService
         }
         $docs = $this->documents($accountId);
         if (! $docs['license'] || ! $docs['rules']) {
-            throw ApiError::make(503, 'documents_missing', t('api.studio.documentsMissing'));
+            throw ApiError::make(503, 'documents_missing', t('api.studio.documentsMissing'))->withGap('legal_publish');
         }
 
         $season = $this->base->currentSeason();

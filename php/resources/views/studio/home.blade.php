@@ -47,7 +47,8 @@
 @if ($home['theme'])<p class="s-small">{{ t('studio.home.theme', ['title' => $home['theme']['title']]) }}</p>@endif
 
 @if ($home['start']['blocked'])
-  <p class="s-warn">{{ t('studio.home.blocked_'.$home['start']['blocked']) }}</p>
+  @php($gapKey = ['suspended' => 'account_suspended', 'banned' => 'submission_banned'][$home['start']['blocked']] ?? null)
+  <x-gap tag="p" class="s-warn" :label="false" :fix="$gapKey ? \App\Support\Gap::fix($gapKey) : null">{{ t('studio.home.blocked_'.$home['start']['blocked']) }}</x-gap>
 @elseif ($home['start']['limitFull'])
   <p class="s-warn">{{ t('studio.home.limitFull') }}</p>
 @endif

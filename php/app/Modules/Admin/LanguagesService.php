@@ -332,7 +332,7 @@ class LanguagesService
             return;
         }
         if (! $r->legal_reviewed_at) {
-            throw ApiError::make(409, 'legal_review_missing', t('api.languages.legalMissing'));
+            throw ApiError::make(409, 'legal_review_missing', t('api.languages.legalMissing'))->withGap('region_legal', [], ['bolge' => $code]);
         }
         DB::transaction(function () use ($me, $role, $r) {
             DB::table('regions')->where('code', $r->code)->update(['is_open' => true]);

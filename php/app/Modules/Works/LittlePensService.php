@@ -156,7 +156,7 @@ class LittlePensService
         }
         $teacher = $as === 'teacher' ? $this->teacherOf($me) : null;
         if ($as === 'teacher' && ! $teacher) {
-            throw ApiError::make(403, 'teacher_unverified', t('api.littlePens.teacherUnverified'));
+            throw ApiError::make(403, 'teacher_unverified', t('api.littlePens.teacherUnverified'))->withGap('teacher_unverified');
         }
         $max = $this->maxAge($me);
         if ($age > $max) {

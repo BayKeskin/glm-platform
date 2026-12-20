@@ -2,6 +2,7 @@
 
 namespace Tests\Feature\Admin;
 
+use App\Modules\Admin\SeasonService;
 use App\Modules\Identity\IdentityService;
 use App\Support\Clock;
 use App\Support\Secrets;
@@ -47,6 +48,31 @@ class AdminScreensTest extends AdminCase
                 ->assertRedirect($k02)->assertSessionHas('qlm_fields', fn ($f) => ($f['year'] ?? null) === $msg);
         }
         $this->assertFalse(DB::table('seasons')->where('season_year', 2026)->where('name_i18n', 'like', '%Sınama%')->exists());
+    }
+
+    public function test_k02_eksik_satirinda_giderme_baglantisi_gorunur_hata_da_baglanti_tasir(): void
+    {
+        $me = $this->accountId('serpil');
+        $id = app(SeasonService::class)->create($me, ['year' => 2099, 'name' => ['tr' => 'Sınama 2099'], 'appealDays' => 7,
+            'dates' => array_map(fn ($v) => $v ? new \DateTimeImmutable($v) : null, ['announceAt' => null, 'writingStartsAt' => '2099-02-01T00:00:00+03:00',
+                'writingEndsAt' => '2099-04-30T23:59:59+03:00', 'completionEndsAt' => '2099-05-15T23:59:59+03:00', 'readingEndsAt' => '2099-06-30T23:59:59+03:00',
+                'judgingEndsAt' => '2099-07-31T23:59:59+03:00', 'resultsAt' => '2099-08-15T12:00:00+03:00'])]);
+        DB::table('seasons')->where('id', $id)->update(['writing_starts_at' => null]);
+        $html = $this->as('serpil')->get(href('K-02', [], ['sezon' => $id]))->assertOk()->getContent();
+        foreach (['theme_missing' => href('K-03', [], ['sezon' => $id]), 'dates_missing' => href('K-02', [], ['sezon' => $id]).'#donem'] as $k => $to) {
+            $this->assertStringContainsString('href="'.e($to).'"', $html, $k);
+            $this->assertStringContainsString(e(t('gap.action.'.$k)), $html, $k);
+            $this->assertStringContainsString(e(t('gap.how.'.$k)), $html, $k);
+        }
+        $this->assertStringContainsString('id="donem"', $html);
+        $this->assertStringContainsString(e(t('admin.season.blocker_dates_missing_list', ['fields' => t('admin.season.date_writingStartsAt')])), $html);
+        $this->noRawKeys($html, 'K-02');
+
+        // Form hatası: bölge hukuk tarihi olmadan açılamaz; hatanın yanında bölgeyi düzenleme bağlantısı
+        $k07 = href('K-07');
+        DB::table('regions')->where('code', 'TR')->update(['legal_reviewed_at' => null, 'is_open' => false]);
+        $this->as('serpil')->from($k07)->post($k07.'/bolge-ac', ['code' => 'TR'])->assertRedirect($k07)
+            ->assertSessionHas('qlm_fix', fn ($f) => $f['key'] === 'region_legal' && $f['href'] === href('K-07', [], ['bolge' => 'TR']));
     }
 
     /** Çevrilmemiş ileti anahtarı ekranda görünmez. */

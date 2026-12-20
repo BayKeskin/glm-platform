@@ -240,7 +240,7 @@ class WorkshopService
         if ($genre !== null && ! DB::table('genres')->where('code', $genre)->exists()) {
             throw ApiError::make(422, 'validation', t('api.admin.validation'), ['genre' => t('api.admin.fieldChoice')]);
         }
-        $season = $this->base->currentSeason() ?? throw ApiError::make(409, 'no_season', t('api.workshop.noSeason'));
+        $season = $this->base->currentSeason() ?? throw ApiError::make(409, 'no_season', t('api.workshop.noSeason'))->withGap('no_season');
         DB::transaction(function () use ($me, $role, $season, $title, $desc, $lang, $genre, $min, $max, $host, $starts, $dur, $cap, $url) {
             $id = Secrets::uuid();
             DB::table('workshops')->insert(['id' => $id, 'season_id' => $season->id, 'title' => $title, 'description' => $desc,
