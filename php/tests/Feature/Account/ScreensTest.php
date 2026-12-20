@@ -3,6 +3,7 @@
 namespace Tests\Feature\Account;
 
 use App\Mail\LogMailer;
+use App\Modules\Identity\Legal;
 use App\Support\Clock;
 use App\Support\Secrets;
 use Illuminate\Support\Facades\DB;
@@ -74,6 +75,30 @@ class ScreensTest extends TestCase
             ->post(href('H-09'), ['doc' => $docs, 'terms' => 'on', 'privacy' => 'on'])->assertRedirect(href('O-01'));
         $this->assertSame('active', DB::table('accounts')->where('email', $email)->value('status'));
         $this->withUnencryptedCookie(config('qlm.session_cookie'), $token)->get(href('O-01'))->assertSee('Okuyucu');
+    }
+
+    public function test_yalniz_kullanim_sartlari_degisince_tek_kutu_istenir(): void
+    {
+        // Üstad iki metni de onaylamış; yalnızca kullanım şartlarının yeni sürümü yayımlanıyor.
+        $id = $this->accountId('serpil');
+        foreach (Legal::current($id) as $d) {
+            DB::table('consents')->insertOrIgnore(['id' => Secrets::uuid(), 'account_id' => $id, 'document_id' => $d['id'], 'granted_at' => Clock::db()]);
+        }
+        $this->assertSame([], Legal::pending($id));
+        $new = Secrets::uuid();
+        DB::table('legal_documents')->insert(['id' => $new, 'kind' => 'terms', 'version' => 'sinama-yeni', 'language_code' => 'tr',
+            'region_code' => null, 'title' => 'Yeni şartlar', 'body' => 'Yeni metin.', 'effective_from' => Clock::now()->modify('-1 minute')->format('Y-m-d H:i:s')]);
+        $this->assertSame([$new], array_column(Legal::pending($id), 'id'));
+
+        $this->as('serpil')->get(href('H-09'))->assertOk()->assertSee('Yeni şartlar')
+            ->assertSee(t('account.terms.accept_terms'))->assertDontSee(t('account.terms.accept_privacy'));
+        // Kutu işaretlenmezse tek kutudan söz eden hata; "iki kutu" denmez.
+        $this->as('serpil')->from(href('H-09'))->post(href('H-09'), ['doc' => [$new]])->assertRedirect(href('H-09'))
+            ->assertSessionHas('qlm_fields', fn ($f) => isset($f['terms']) && ! isset($f['privacy']));
+        // Yalnızca gösterilen kutu işaretlenince geçer.
+        $r = $this->as('serpil')->post(href('H-09'), ['doc' => [$new], 'terms' => 'on']);
+        $this->assertNotSame(href('H-09'), parse_url($r->headers->get('Location'), PHP_URL_PATH));
+        $this->assertSame([], Legal::pending($id));
     }
 
     public function test_hatali_giris_formun_ustunde_genel_ileti_sifre_geri_doldurulmaz(): void

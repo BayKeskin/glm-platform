@@ -159,6 +159,12 @@ class ProfileService
         ];
     }
 
+    /** Onay hatası, bekleyen belge sayısına göre ("iki kutu" yalnızca iki belge varken). */
+    public static function consentError(int $count): string
+    {
+        return t($count > 1 ? 'account.errors.consentBoth' : 'account.errors.consentOne');
+    }
+
     /** @param list<string> $documentIds */
     public function consent(string $accountId, array $documentIds, bool $announcements): string
     {
@@ -177,7 +183,7 @@ class ProfileService
         $ids = array_column($pending['documents'], 'id');
         $wanted = array_values(array_intersect($documentIds, $ids));
         if (count(array_unique($wanted)) !== count($ids)) {
-            throw ApiError::make(400, 'validation', t('account.errors.consentBoth'), ['documentIds' => t('api.consent.bothField')]);
+            throw ApiError::make(400, 'validation', self::consentError(count($ids)), ['documentIds' => t('api.consent.bothField')]);
         }
         DB::transaction(function () use ($accountId, $wanted, $announcements, $status) {
             foreach (array_unique($wanted) as $id) {
