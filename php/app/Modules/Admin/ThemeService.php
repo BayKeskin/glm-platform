@@ -267,7 +267,7 @@ class ThemeService
             throw ApiError::make(409, 'locked', t('api.theme.weightsLocked'));
         }
         if (! $c->is_open && $isOpen && ($missing = Experts::of($c->season_id, [$c])[$c->id]['missing'])) {
-            throw ApiError::make(409, 'missing_expert', t('api.theme.missingExpert'), array_fill_keys($missing, t('api.season.missing')));
+            throw ApiError::make(409, 'missing_expert', t('api.theme.missingExpert'), array_fill_keys($missing, t('api.season.missing')))->withGap('editor_expert');
         }
         $new = ['is_open' => $isOpen, 'judge_weight' => $judge, 'reader_weight' => $reader, 'min_votes' => $minVotes,
             'max_votes_per_reader' => $maxPer, 'public_ranking' => $public];

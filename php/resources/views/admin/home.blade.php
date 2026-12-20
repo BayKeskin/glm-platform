@@ -24,7 +24,7 @@
     @endif
   </section>
 @else
-  <p class="s-text">{{ t('admin.home.noSeason') }}</p>
+  <x-gap tag="p" class="s-text" :fix="\App\Support\Gap::fix('no_season')">{{ t('admin.home.noSeason') }}</x-gap>
 @endif
 @if ($d['today'])
   <section class="s-section">

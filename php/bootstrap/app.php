@@ -4,6 +4,7 @@ use App\Http\Middleware\ResolveSession;
 use App\Http\Middleware\SecurityHeaders;
 use App\Support\ApiError;
 use App\Support\ErrorPage;
+use App\Support\Gap;
 use Illuminate\Foundation\Application;
 use Illuminate\Foundation\Configuration\Exceptions;
 use Illuminate\Foundation\Configuration\Middleware;
@@ -43,12 +44,14 @@ return Application::configure(basePath: dirname(__DIR__))
                 return redirect(href('H-10'));
             }
             if ($r->isMethod('GET') || $r->isMethod('HEAD')) {
-                return response()->view('errors.page', ['status' => $e->status, 'message' => $e->getMessage(), 'viewer' => ErrorPage::viewer($r)], $e->status);
+                return response()->view('errors.page', ['status' => $e->status, 'message' => $e->getMessage(), 'viewer' => ErrorPage::viewer($r),
+                    'fix' => $e->gap ? Gap::fix(...$e->gap) : null], $e->status);
             }
 
             // Form gönderimi: aynı sayfaya, formun üstünde iki cümlelik hata ve alan hatalarıyla.
             return back()->withInput($r->except(SECRET_INPUTS))
-                ->with('qlm_error', $e->getMessage())->with('qlm_fields', $e->fields)->with('qlm_extra', $e->extra)->with('qlm_form', $r->input('_form'));
+                ->with('qlm_error', $e->getMessage())->with('qlm_fields', $e->fields)->with('qlm_extra', $e->extra)->with('qlm_form', $r->input('_form'))
+                ->with('qlm_fix', $e->gap ? Gap::fix(...$e->gap) : null);
         });
 
         $exceptions->render(function (TokenMismatchException $e, Request $r) {

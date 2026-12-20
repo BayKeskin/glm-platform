@@ -251,7 +251,7 @@ class ListAuditService
         $role = $this->writer($me);
         $date = Check::date($b['date'] ?? null);
         $reason = Check::reason($b['reason'] ?? null);
-        $s = $this->base->currentSeason() ?? throw ApiError::make(409, 'no_season', t('api.admin.noSeason'));
+        $s = $this->base->currentSeason() ?? throw ApiError::make(409, 'no_season', t('api.admin.noSeason'))->withGap('no_season');
         DB::transaction(function () use ($s, $date, $reason, $me, $role) {
             DB::table('season_excluded_days')->insertOrIgnore(['season_id' => $s->id, 'excluded_on' => $date, 'reason' => $reason,
                 'marked_by' => $me, 'marked_at' => Clock::db()]);
@@ -264,7 +264,7 @@ class ListAuditService
     {
         $role = $this->writer($me);
         $date = Check::date($date);
-        $s = $this->base->currentSeason() ?? throw ApiError::make(409, 'no_season', t('api.admin.noSeason'));
+        $s = $this->base->currentSeason() ?? throw ApiError::make(409, 'no_season', t('api.admin.noSeason'))->withGap('no_season');
         DB::table('list_runs')->where('season_id', $s->id)->where('stat_date', $date)->where('status', 'failed')->update(['attempts' => 0]);
         $res = $this->lists->runLogged($s->id, $date);
         AdminBase::audit($me, $role, 'list.rerun', 'season', $s->id, ['new' => ['date' => $date, 'result' => $res]]);

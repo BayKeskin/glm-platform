@@ -4,6 +4,7 @@ namespace App\Modules\Admin;
 
 use App\Support\ApiError;
 use App\Support\Clock;
+use App\Support\Gap;
 use App\Support\Secrets;
 use DateTimeImmutable;
 use DateTimeZone;
@@ -110,6 +111,49 @@ class SeasonService
         return $out;
     }
 
+    /**
+     * Her eksiğin giderme yolu (Gap): eksik => nasıl + bağlantı ya da kim. Tema eksiği hangi adımda kaldığına göre
+     * yazma, onaya gönderme ya da ilmî onay olarak ayrılır; ilmî onayı yalnızca ilahiyat uzmanı kurul üyesi verir.
+     *
+     * @return list<array{key:string, text:string, fix:array}>
+     */
+    public function blockerFixes(string $me, object $s, array $blockers): array
+    {
+        $season = ['sezon' => $s->id];
+
+        return array_map(function (string $b) use ($me, $s, $season) {
+            $text = t('admin.season.blocker_'.$b);
+            if ($b === 'theme_unapproved') {
+                $th = DB::table('themes')->where('season_id', $s->id)->whereNull('approved_at')->get(['title', 'review_requested_at']);
+                $all = DB::table('themes')->where('season_id', $s->id)->count();
+                if ($all === 0 || $th->contains(fn ($t) => trim((string) $t->title) === '')) {
+                    return ['key' => $b, 'text' => $text, 'fix' => Gap::fix('theme_missing', [], $season, null, $me)];
+                }
+                if ($th->contains(fn ($t) => ! $t->review_requested_at)) {
+                    return ['key' => $b, 'text' => $text, 'fix' => Gap::fix('theme_request', [], $season, null, $me)];
+                }
+                $theology = $this->base->roles($me)->contains(fn ($r) => $r->role === 'board_member' && in_array('theology', $r->specialties, true));
+
+                return ['key' => $b, 'text' => $text, 'fix' => Gap::fix('theme_approve', [], $season, $theology, $me)];
+            }
+            if ($b === 'dates_missing') {
+                // Hangi tarihin boş olduğu adıyla söylenir (ilan tarihi isteğe bağlıdır).
+                $empty = array_keys(array_filter(self::DATE_COLS, fn ($c, $k) => $k !== 'announceAt' && ! $s->{$c}, ARRAY_FILTER_USE_BOTH));
+                if ($empty) {
+                    $text = t('admin.season.blocker_dates_missing_list', ['fields' => implode(', ', array_map(fn ($k) => t('admin.season.date_'.$k), $empty))]);
+                }
+            }
+            if ($b === 'previous_season_active') {
+                $prev = DB::table('seasons')->where('program_id', $s->program_id)->where('id', '!=', $s->id)
+                    ->whereIn('status', ['writing', 'completion', 'reading', 'judging', 'results'])->orderBy('season_year')->value('id');
+
+                return ['key' => $b, 'text' => $text, 'fix' => Gap::fix($b, [], ['sezon' => $prev], null, $me)];
+            }
+
+            return ['key' => $b, 'text' => $text, 'fix' => Gap::fix($b, [], $season, null, $me)];
+        }, $blockers);
+    }
+
     public function page(string $me, ?string $selected): array
     {
         $st = $this->staff($me);
@@ -125,7 +169,8 @@ class SeasonService
             $detail = ['id' => $s->id, 'year' => (int) $s->season_year, 'name' => AdminBase::json($s->name_i18n), 'status' => $s->status,
                 'appealDays' => (int) $s->appeal_days, 'rulesLocked' => (bool) $s->rules_locked_at,
                 'dates' => array_map(fn ($c) => Clock::parse($s->{$c}), self::DATE_COLS), 'nextStatus' => AdminBase::nextOf($s->status),
-                'blockers' => $this->blockers($s),
+                'blockers' => $blockers = $this->blockers($s),
+                'blockerFixes' => $this->blockerFixes($me, $s, $blockers),
                 'extensions' => $ext->map(fn ($e) => ['id' => $e->id, 'field' => $e->field, 'oldValue' => Clock::parse($e->old_value),
                     'newValue' => Clock::parse($e->new_value), 'reason' => $e->reason, 'proposedBy' => $e->proposer, 'approvedBy' => $e->approver,
                     'status' => $e->status, 'canApprove' => $e->status === 'pending' && $e->proposed_by !== $me])->all(),

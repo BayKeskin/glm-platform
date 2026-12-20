@@ -218,7 +218,7 @@ class RoundsService
         $judges = array_flip(array_map(fn ($j) => $j->account_id, $this->base->judgesOf($c->season_id)));
         $bad = array_values(array_filter($pens, fn ($p) => ! isset($rows[$p]) || ! isset($judges[$rows[$p]])));
         if ($bad) {
-            throw ApiError::make(422, 'not_judge', t('api.judging.notJudge', ['names' => implode(', ', $bad)]), ['members' => t('api.judging.notJudgeField')]);
+            throw ApiError::make(422, 'not_judge', t('api.judging.notJudge', ['names' => implode(', ', $bad)]), ['members' => t('api.judging.notJudgeField')])->withGap('judge_role');
         }
         DB::transaction(function () use ($a, $me, $c, $rows, $pens) {
             $fin = DB::table('judging_rounds')->where('category_id', $c->id)->where('stage', 'final')->lockForUpdate()->first(['id', 'status']);
@@ -414,20 +414,20 @@ class RoundsService
             throw ApiError::make(409, 'not_planned', t('api.judging.notPlanned'));
         }
         if ($this->base->admin->season($r->season_id)->status !== 'judging') {
-            throw ApiError::make(409, 'not_judging', t('api.judging.notJudging'));
+            throw ApiError::make(409, 'not_judging', t('api.judging.notJudging'))->withGap('season_advance');
         }
         $page = $this->page($me, $r->season_id);
         $cat = collect($page['categories'])->firstWhere('categoryId', $r->category_id);
         $view = $cat ? collect($cat['rounds'])->firstWhere('roundId', $r->id) : null;
         if ($b = ($view['blockers'] ?? [])[0] ?? null) {
-            throw ApiError::make(409, $b, t('api.judging.blocker_'.$b));
+            throw ApiError::make(409, $b, t('api.judging.blocker_'.$b))->withGap($b);
         }
         // Yeterli hakem: her kod istenen sayıda hakeme atanmış olmalı
         if ($r->stage === 'preliminary' && $view) {
             $under = DB::table('judge_assignments')->where('round_id', $r->id)->whereIn('status', JudgingBase::ACTIVE)->groupBy('blind_code')
                 ->selectRaw('blind_code, COUNT(*) AS n')->pluck('n', 'blind_code');
             if ($under->count() < ($cat['codes'] ?? 0) || $under->contains(fn ($n) => (int) $n < (int) $r->judges_per_work)) {
-                throw ApiError::make(409, 'not_enough_judges', t('api.judging.blocker_not_enough_judges'));
+                throw ApiError::make(409, 'not_enough_judges', t('api.judging.blocker_not_enough_judges'))->withGap('not_enough_judges');
             }
         }
         DB::transaction(function () use ($a, $me, $r) {

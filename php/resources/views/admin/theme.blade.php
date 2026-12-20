@@ -11,7 +11,7 @@
 @include('admin.crumbs', ['title' => t('admin.theme.title')])
 @include('admin.picker', ['code' => 'K-03', 'seasons' => $page['seasons'], 'selected' => $id])
 @if (! $data)
-  <p class="s-text">{{ t('admin.noSeason') }}</p>
+  <x-gap tag="p" class="s-text" :fix="\App\Support\Gap::fix('no_season')">{{ t('admin.noSeason') }}</x-gap>
 @else
   @if ($locked)<p class="s-small">{{ t('admin.theme.locked') }}</p>@endif
   @foreach ($data['themes'] as $th)

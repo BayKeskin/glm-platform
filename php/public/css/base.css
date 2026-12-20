@@ -461,3 +461,27 @@ button {
   display: block;
   font-weight: 600;
 }
+
+/* Eksik satırı (x-gap): eksik, nasıl giderileceği ve ilgili ekrana bağlantı ya da kimin yapabileceği */
+.q-gap {
+  margin: 0 0 var(--s-1);
+}
+.q-gap-text {
+  display: block;
+}
+.q-gap-fix {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: baseline;
+  column-gap: var(--s-2);
+  font-family: var(--font-sans);
+  font-size: var(--t-ui-size);
+  color: var(--c-secondary);
+}
+.q-gap-who {
+  font-style: italic;
+}
+.q-gap-action {
+  color: var(--c-ink);
+  font-weight: 500;
+}

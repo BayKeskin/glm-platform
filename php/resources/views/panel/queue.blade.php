@@ -23,7 +23,7 @@
 <x-form-error name="page"/>
 
 @if ($page['guideLocked'])
-  <p class="s-warn">{{ t('review.queue.locked') }}</p>
+  <x-gap tag="p" class="s-warn" :label="false" :fix="\App\Support\Gap::fix('guide_unread')">{{ t('review.queue.locked') }}</x-gap>
   <div><x-primary-button :href="href('Y-10')">{{ t('review.queue.readGuide') }}</x-primary-button></div>
 @else
   <p class="s-text">{{ t('review.queue.stats', ['size' => $page['stats']['size'], 'near' => $page['stats']['nearDue'], 'mine' => $page['stats']['mine']]) }}</p>

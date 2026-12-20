@@ -27,7 +27,10 @@
 <p class="s-warn">{{ t('studio.submit.reminder', ['hours' => $c['typoFixHours']]) }}</p>
 
 @if ($c['blocker'])
-  <p class="s-warn" role="alert">{{ t('studio.submit.blocker_'.$c['blocker']) }}@if ($c['nextAvailableAt']) {{ t('studio.submit.nextRight', ['date' => $when($c['nextAvailableAt'])]) }}@endif</p>
+  @php($gapFix = match ($c['blocker']) {
+    'previous_rejected' => \App\Support\Gap::fix('previous_rejected', ['workId' => $c['workId'], 'partNo' => $c['partNo'] - 1]),
+    'suspended' => \App\Support\Gap::fix('account_suspended'), 'banned' => \App\Support\Gap::fix('submission_banned'), default => null })
+  <x-gap tag="p" class="s-warn" role="alert" :label="false" :fix="$gapFix">{{ t('studio.submit.blocker_'.$c['blocker']) }}@if ($c['nextAvailableAt']) {{ t('studio.submit.nextRight', ['date' => $when($c['nextAvailableAt'])]) }}@endif</x-gap>
   <div class="s-actions">
     <x-text-link :href="$back">{{ t('studio.submit.backToEditor') }}</x-text-link>
     <x-text-link :href="href('S-03', ['workId' => $c['workId']])">{{ t('studio.submit.toWork') }}</x-text-link>

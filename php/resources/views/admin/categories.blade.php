@@ -10,7 +10,7 @@
 @include('admin.crumbs', ['title' => t('admin.categories.title')])
 @include('admin.picker', ['code' => 'K-04', 'seasons' => $page['seasons'], 'selected' => $id])
 @if (! $data)
-  <p class="s-text">{{ t('admin.noSeason') }}</p>
+  <x-gap tag="p" class="s-text" :fix="\App\Support\Gap::fix('no_season')">{{ t('admin.noSeason') }}</x-gap>
 @else
   @if ($data['started'])<p class="s-small">{{ t('admin.categories.locked') }}</p>@endif
   @if (! $data['items'])<p class="s-text">{{ t('admin.categories.none') }}</p>@endif

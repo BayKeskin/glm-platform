@@ -73,7 +73,7 @@
           @if ($r['tiebreaks'] > 0 || $r['recusals'] > 0)<dt>{{ t($p.'n_events') }}</dt><dd>{{ t($p.'eventsLine', ['tiebreaks' => $r['tiebreaks'], 'recusals' => $r['recusals']]) }}</dd>@endif
         </dl>
         @if ($r['blockers'])
-          <ul class="ad-plain">@foreach ($r['blockers'] as $b)<li class="s-small"><x-status-label kind="yellow">{{ t($p.'blocker_'.$b) }}</x-status-label></li>@endforeach</ul>
+          <ul class="ad-plain">@foreach ($r['blockers'] as $b)<x-gap class="s-small" :fix="\App\Support\Gap::fix($b)">{{ t($p.'blocker_'.$b) }}</x-gap>@endforeach</ul>
         @endif
         @if ($can)
           <div class="ad-row">

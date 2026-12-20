@@ -140,7 +140,7 @@ class ReviewService
     {
         $this->base->need($editorId, 'editor');
         if ($this->guideLocked($editorId)) {
-            throw ApiError::make(409, 'guide_unread', t('api.review.guideUnread'));
+            throw ApiError::make(409, 'guide_unread', t('api.review.guideUnread'))->withGap('guide_unread');
         }
         DB::transaction(function () use ($editorId, $id) {
             $s = DB::table('submissions as s')->join('work_parts as p', 'p.id', '=', 's.part_id')->join('works as w', 'w.id', '=', 'p.work_id')

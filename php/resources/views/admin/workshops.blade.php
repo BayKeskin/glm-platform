@@ -44,7 +44,7 @@
 <section class="s-section">
   <h2 class="s-heading">{{ t($p.'newTitle') }}</h2>
   @if (! $d['hosts'])
-    <p class="s-text">{{ t($p.'noHosts') }}</p>
+    <x-gap tag="p" class="s-text" :fix="\App\Support\Gap::fix('mentor_role')">{{ t($p.'noHosts') }}</x-gap>
   @else
     <x-form :action="$base" name="create" :submit="t($p.'create')">
       <x-field name="title" :label="t($p.'name').' *'" maxlength="140"/>

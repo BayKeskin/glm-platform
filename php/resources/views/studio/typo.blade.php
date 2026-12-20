@@ -13,7 +13,7 @@
 @if ($v['rejectedNote'])<p class="s-warn">{{ t('studio.typo.rejected') }} {{ t('studio.typo.rejectedNote') }} {{ $v['rejectedNote'] }}</p>@endif
 
 @if ($v['blocker'])
-  <p class="s-warn" role="alert">{{ t('studio.typo.blocker_'.$v['blocker']) }}</p>
+  <x-gap tag="p" class="s-warn" role="alert" :label="false" :fix="$v['blocker'] === 'not_published' ? \App\Support\Gap::fix('not_published', ['workId' => $v['workId'], 'partNo' => $v['partNo']]) : null">{{ t('studio.typo.blocker_'.$v['blocker']) }}</x-gap>
   @if ($v['blocker'] === 'pending')<p class="s-small">{{ t('studio.typo.pendingNote') }}</p>@endif
   <div><x-text-link :href="$back">{{ t('studio.typo.cancel') }}</x-text-link></div>
 @else

@@ -11,7 +11,7 @@
 @include('admin.crumbs', ['title' => t('admin.rules.title')])
 @include('admin.picker', ['code' => 'K-05', 'seasons' => $page['seasons'], 'selected' => $id])
 @if (! $data)
-  <p class="s-text">{{ t('admin.noSeason') }}</p>
+  <x-gap tag="p" class="s-text" :fix="\App\Support\Gap::fix('no_season')">{{ t('admin.noSeason') }}</x-gap>
 @else
   <p class="s-text"><x-status-label :kind="$data['locked'] ? 'secondary' : 'yellow'">{{ $data['locked'] ? t('admin.rules.lockedLabel') : t('admin.rules.openLabel') }}</x-status-label>
     {{ $data['locked'] && $data['lockedAt'] ? t('admin.rules.lockedNote', ['at' => \App\Support\Fmt::dateTime($data['lockedAt'], 'd MMMM y')]) : t('admin.rules.openNote') }}</p>
