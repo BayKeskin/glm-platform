@@ -898,5 +898,14 @@
   "route": "/yonetim/ekip-daveti",
   "canvas": "K21.dc.html",
   "slice": 8
+ },
+ {
+  "code": "K-22",
+  "title": "Kullanıcılar",
+  "phase": 1,
+  "group": "yonetim",
+  "route": "/yonetim/kullanicilar",
+  "canvas": "K22.dc.html",
+  "slice": 8
  }
 ]

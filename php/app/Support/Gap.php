@@ -117,12 +117,12 @@ final class Gap
     public static function viewerRoles(?string $me = null): array
     {
         if ($me !== null) {
-            return app(AdminBase::class)->roles($me)->pluck('role')->unique()->values()->all();
+            return Taxonomy::effectiveRoles(app(AdminBase::class)->roles($me)->pluck('role')->unique()->values()->all());
         }
         $r = request();
         if (! $r->attributes->has('qlm.gapRoles')) {
             $s = $r->attributes->get('qlm.session');
-            $r->attributes->set('qlm.gapRoles', $s ? app(AdminBase::class)->roles($s->accountId)->pluck('role')->unique()->values()->all() : []);
+            $r->attributes->set('qlm.gapRoles', $s ? Taxonomy::effectiveRoles(app(AdminBase::class)->roles($s->accountId)->pluck('role')->unique()->values()->all()) : []);
         }
 
         return $r->attributes->get('qlm.gapRoles');

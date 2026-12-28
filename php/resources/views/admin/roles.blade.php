@@ -5,7 +5,8 @@
   $roleNames = collect($d['definitions'])->mapWithKeys(fn ($x) => [$x['code'] => $x['name']])->all();
   $roleName = fn ($c) => $roleNames[$c] ?? $c;
   // Üstad ve koordinatör rolünü yalnızca koordinatör verir; Üstad'ın listesinde görünmez.
-  $roleOptions = collect($roleNames)->reject(fn ($n, $c) => in_array($c, \App\Modules\Admin\RolesService::COORDINATOR_ONLY, true) && ! $d['canGrantUstad'])->all();
+  $roleOptions = collect($roleNames)->reject(fn ($n, $c) => in_array($c, \App\Modules\Admin\RolesService::COORDINATOR_ONLY, true) && ! $d['canGrantUstad'])
+    ->reject(fn ($n, $c) => $c === \App\Modules\Admin\RolesService::SUPERADMIN && ! $d['canGrantSuper'])->all();
   $tagNames = array_values($d['tags']);
   $pendingInst = array_values(array_filter($d['pending'], fn ($p) => $p['kind'] !== 'teacher'));
   $base = href('K-06');
@@ -67,7 +68,7 @@
         <span class="s-text">{{ t('admin.roles.line', ['who' => $x['penName'], 'role' => $roleName($x['role'])]) }}@if ($x['languageCode']) · {{ $x['languageCode'] }}@endif @if ($x['seasonYear']) · {{ $x['seasonYear'] }}@endif @if ($x['specialties']) · {{ implode(', ', \App\Modules\Admin\RoleCatalog::tagNames($x['specialties'], $d['tags'])) }}@endif</span>
         <span class="s-small">{{ t('admin.roles.since', ['at' => $date($x['validFrom'])]) }}@if ($x['validUntil']) {{ t('admin.roles.until', ['at' => $date($x['validUntil'])]) }}@endif
           <x-status-label :kind="$x['twoFactor'] ? 'green' : 'yellow'">{{ $x['twoFactor'] ? t('admin.roles.twoFactorOn') : t('admin.roles.twoFactorOff') }}</x-status-label></span>
-        @if (! in_array($x['role'], \App\Modules\Admin\RolesService::COORDINATOR_ONLY, true) || $d['canGrantUstad'])
+        @if ($x['role'] === \App\Modules\Admin\RolesService::SUPERADMIN ? $d['canGrantSuper'] && $x['accountId'] !== $viewer->accountId : (! in_array($x['role'], \App\Modules\Admin\RolesService::COORDINATOR_ONLY, true) || $d['canGrantUstad']))
           <x-confirm-action :action="$base.'/kaldir'" :label="t('admin.roles.revoke')" :consequence="t('admin.roles.revokeConsequence', ['who' => $x['penName']])" :confirm="t('admin.roles.revokeConfirm')" :cancel="t('admin.cancel')">
             <input type="hidden" name="roleId" value="{{ $x['id'] }}">
             <x-field name="reason" :label="t('admin.roles.reason').' *'" maxlength="500"/>

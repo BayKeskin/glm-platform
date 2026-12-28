@@ -27,15 +27,27 @@ final class Taxonomy
     public const PILOT_SECTIONS = ['everyone', 'authors'];
 
     public const STAFF_ROLES = [
-        'ustad', 'coordinator', 'editor', 'board_member', 'applications_board', 'judge', 'critic',
+        'superadmin', 'ustad', 'coordinator', 'editor', 'board_member', 'applications_board', 'judge', 'critic',
         'comment_moderator', 'data_officer', 'safeguarding_officer', 'legal_officer', 'mentor', 'translator_reviewer',
     ];
 
     /** Unvan sırası: üst çubukta ilk görev unvanı görünür (contracts titles.ts rolePriority). */
     public const ROLE_PRIORITY = [
-        'ustad', 'coordinator', 'editor', 'board_member', 'applications_board', 'judge', 'critic',
+        'superadmin', 'ustad', 'coordinator', 'editor', 'board_member', 'applications_board', 'judge', 'critic',
         'safeguarding_officer', 'data_officer', 'legal_officer', 'comment_moderator', 'mentor', 'translator_reviewer',
     ];
+
+    /**
+     * Süperadmin'in kapsadığı görevler (Hocam, 2026-12-28): bütün yönetim ekranları, koruma vakaları dahil. Yayın ve
+     * yarışma hükmü veren görevler (editör, hakem, kurul oyu) kapsam dışıdır; editör ile hakem ayrılığı korunur.
+     */
+    public const SUPERADMIN_COVERS = ['superadmin', 'coordinator', 'ustad', 'data_officer', 'legal_officer', 'safeguarding_officer'];
+
+    /** @param list<string> $roles @return list<string> verilmiş görevler ve süperadmin'in kapsadıkları */
+    public static function effectiveRoles(array $roles): array
+    {
+        return in_array('superadmin', $roles, true) ? array_values(array_unique([...$roles, ...self::SUPERADMIN_COVERS])) : $roles;
+    }
 
     public static function corners(): array
     {

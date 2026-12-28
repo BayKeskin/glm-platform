@@ -66,6 +66,9 @@ return [
     'first_ustad' => ['email' => env('FIRST_USTAD_EMAIL', ''), 'pen_name' => env('FIRST_USTAD_PEN_NAME', ''),
         'birth_date' => env('FIRST_USTAD_BIRTH_DATE', ''), 'organizer' => env('PROGRAM_ORGANIZER', 'Ufka Yolculuk')],
 
+    // İlk süperadmin'in adresi (/kurulum ya da qlm:superadmin). Yalnızca sunucudaki .env'de durur, depoya yazılmaz.
+    'superadmin_email' => env('QLM_SUPERADMIN_EMAIL', ''),
+
     // Yedek (P9): uygulama içi, tablo tablo, şifreli (libsodium) ve sıkıştırılmış döküm; storage/app/yedek. Anahtar
     // "base64 32 bayt"; kaybolursa yedekler açılamaz, sunucudan ayrı saklanır. Günlük yedek YEDEK_GUN gün, ayın ilk
     // günününki YEDEK_AYLIK_GUN gün tutulur. Uzak kopya CyberPanel yedeğiyle (docs/php-kurulum.md).

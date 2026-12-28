@@ -5,6 +5,8 @@ namespace App\Modules\Admin;
 use App\Support\ApiError;
 use App\Support\Clock;
 use App\Support\Secrets;
+use App\Support\Taxonomy;
+use Illuminate\Support\Collection;
 use Illuminate\Support\Facades\DB;
 
 /**
@@ -65,7 +67,13 @@ class AdminBase
      */
     public function need(string $accountId, string ...$allowed): array
     {
-        $rows = $this->roles($accountId)->filter(fn ($r) => in_array($r->role, $allowed, true))->values();
+        $mine = $this->roles($accountId);
+        $rows = $mine->filter(fn ($r) => in_array($r->role, $allowed, true))->values();
+        // Süperadmin kapsadığı görevlerin yetkisini taşır; denetim kaydına kendi rolüyle geçer.
+        if ($mine->contains('role', 'superadmin') && array_intersect($allowed, Taxonomy::SUPERADMIN_COVERS)) {
+            return ['role' => 'superadmin', 'has' => fn (string $r) => in_array($r, Taxonomy::SUPERADMIN_COVERS, true) || $rows->contains('role', $r),
+                'theology' => self::theology($rows)];
+        }
         if ($rows->isEmpty()) {
             throw ApiError::forbidden();
         }
@@ -73,7 +81,26 @@ class AdminBase
         $role = $rows->sortBy(fn ($r) => array_search($r->role, $order, true))->first()->role;
 
         return ['role' => $role, 'has' => fn (string $r) => $rows->contains('role', $r),
-            'theology' => $rows->contains(fn ($x) => $x->role === 'board_member' && in_array('theology', $x->specialties, true))];
+            'theology' => self::theology($rows)];
+    }
+
+    private static function theology(Collection $rows): bool
+    {
+        return $rows->contains(fn ($x) => $x->role === 'board_member' && in_array('theology', $x->specialties, true));
+    }
+
+    /** Hesapta kaldırılmamış süperadmin rolü var mı (hesap askıda olsa da). */
+    public static function isSuperadmin(string $accountId): bool
+    {
+        return DB::table('staff_roles')->where('account_id', $accountId)->where('role', 'superadmin')->whereNull('revoked_at')->exists();
+    }
+
+    /** Süperadmin hesabı askıya alınamaz ve silinemez: önce başka bir süperadmin rolü kaldırır (kilitlenme koruması). */
+    public static function protectSuperadmin(string $accountId): void
+    {
+        if (self::isSuperadmin($accountId)) {
+            throw ApiError::make(409, 'superadmin_protected', t('api.users.superProtected'));
+        }
     }
 
     /** Denetim kaydı (geniş yetkili işlemler). Kayıt değiştirilemez; düzeltme yeni kayıttır. */

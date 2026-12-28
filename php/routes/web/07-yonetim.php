@@ -3,6 +3,7 @@
 use App\Http\Controllers\Admin\AdminController as A;
 use App\Http\Controllers\Admin\ProtectionController as P;
 use App\Http\Controllers\Admin\StaffController as S;
+use App\Http\Controllers\Admin\UsersController as U;
 use App\Support\Screens;
 use Illuminate\Support\Facades\Route;
 
@@ -48,6 +49,12 @@ foreach (['/ver' => 'grant', '/kaldir' => 'revoke', '/dogrula' => 'verify', '/ya
 Route::get(Screens::pattern('K-21'), [S::class, 'invitesPage'])->name('K-21');
 foreach (['/gonder' => 'invite', '/geri-al' => 'inviteRevoke', '/hesap-ac' => 'inviteOpenDirect', '/sifre-baglantisi' => 'invitePasswordLink'] as $s => $m) {
     $post('K-21', $s, [S::class, $m]);
+}
+
+Route::get(Screens::pattern('K-22'), [U::class, 'index'])->name('K-22');
+foreach (['/ekle' => 'create', '/kaydet' => 'update', '/sifre-baglantisi' => 'passwordLink', '/askiya-al' => 'suspend', '/aski-kaldir' => 'unsuspend',
+    '/sil' => 'delete', '/rol-ver' => 'grant', '/rol-kaldir' => 'revoke'] as $s => $m) {
+    $post('K-22', $s, [U::class, $m]);
 }
 
 Route::get(Screens::pattern('K-08'), [S::class, 'listsPage'])->name('K-08');

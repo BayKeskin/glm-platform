@@ -16,10 +16,13 @@ class RolesService
     /** Yalnızca koordinatörün verebildiği ve kaldırabildiği roller. Rol listesi role_definitions'tadır (RoleCatalog). */
     public const COORDINATOR_ONLY = ['ustad', 'coordinator'];
 
+    /** Bu rolü yalnızca süperadmin verir ve kaldırır; kimse kendi süperadmin rolünü kaldıramaz. */
+    public const SUPERADMIN = 'superadmin';
+
     private const ADULT_AGE = 18;
 
     /** Bu görevi alan hesap yarışma dışı işaretlenir ve iki adımlı doğrulama beklenir (F2). */
-    private const NONCOMPETING = ['editor', 'judge', 'coordinator', 'ustad', 'board_member', 'data_officer'];
+    private const NONCOMPETING = ['superadmin', 'editor', 'judge', 'coordinator', 'ustad', 'board_member', 'data_officer'];
 
     private const CONTEST_STATUSES = ['draft', 'active', 'completed', 'incomplete'];
 
@@ -45,7 +48,7 @@ class RolesService
             'twoFactor' => (bool) $x->two_factor_enabled, 'noncompeting' => (bool) $x->is_noncompeting])->all(),
             'pending' => [...$teachers->map(fn ($t) => ['kind' => 'teacher', 'id' => "{$t->institution_id}:{$t->account_id}", 'name' => $t->pen_name, 'who' => $t->name])->all(),
                 ...$insts->map(fn ($i) => ['kind' => 'institution', 'id' => $i->id, 'name' => $i->name, 'who' => null])->all()],
-            'canGrantUstad' => ($r['has'])('coordinator'), 'seasonId' => $this->base->currentSeason()?->id,
+            'canGrantUstad' => ($r['has'])('coordinator'), 'canGrantSuper' => $r['role'] === self::SUPERADMIN, 'seasonId' => $this->base->currentSeason()?->id,
             'definitions' => $this->definitions($rows), 'staff' => self::staff($rows), 'tags' => RoleCatalog::tags(), 'actingRole' => $r['role']];
     }
 
@@ -116,6 +119,14 @@ class RolesService
         if ($role === 'coordinator' && ! ($r['has'])('coordinator')) {
             throw ApiError::make(403, 'forbidden', t('api.roles.coordinatorOnlyCoordinator'));
         }
+        if ($role === self::SUPERADMIN) {
+            if ($r['role'] !== self::SUPERADMIN) {
+                throw ApiError::make(403, 'forbidden', t('api.roles.superadminOnly'));
+            }
+            // Süresi dolup yönetimi kilitlemesin: süperadmin rolü sezona ve bitiş tarihine bağlanmaz.
+            $until = null;
+            $scoped = false;
+        }
         $target = $this->account($b['penName'] ?? null);
         // Karar (Hocam): görevli kendine görev veremez.
         if ($target->id === $me) {
@@ -181,7 +192,22 @@ class RolesService
         if (in_array($row->role, self::COORDINATOR_ONLY, true) && ! ($r['has'])('coordinator')) {
             throw ApiError::make(403, 'forbidden', t($row->role === 'ustad' ? 'api.roles.ustadRevoke' : 'api.roles.coordinatorRevoke'));
         }
+        if ($row->role === self::SUPERADMIN) {
+            if ($r['role'] !== self::SUPERADMIN) {
+                throw ApiError::make(403, 'forbidden', t('api.roles.superadminOnly'));
+            }
+            if ($row->account_id === $me) {
+                throw ApiError::make(409, 'self_revoke', t('api.roles.superadminSelf'));
+            }
+        }
         DB::transaction(function () use ($row, $reason, $me, $r) {
+            if ($row->role === self::SUPERADMIN) {
+                // Eşzamanlı iki kaldırma sistemi süperadminsiz bırakamaz: satırlar kilitlenir ve işlemi yapanın rolü yeniden bakılır.
+                $live = DB::table('staff_roles')->where('role', self::SUPERADMIN)->whereNull('revoked_at')->lockForUpdate()->pluck('account_id');
+                if (! $live->contains($me)) {
+                    throw ApiError::forbidden();
+                }
+            }
             if ($row->role === 'coordinator') {
                 // Etkin koordinatör satırları kilitlenir: eşzamanlı iki kaldırma son koordinatörü de düşüremez.
                 $live = DB::table('staff_roles')->where('role', 'coordinator')->whereNull('revoked_at')

@@ -265,6 +265,7 @@ class SafeguardingService
         DB::transaction(function () use ($me, $id, $reason) {
             $c = $this->mine($me, $id, true);
             DB::table('accounts')->where('id', $c->subject_account_id)->lockForUpdate()->first();
+            AdminBase::protectSuperadmin($c->subject_account_id);
             if ($this->frozen($c->subject_account_id)) {
                 throw ApiError::make(409, 'already_frozen', t('api.protection.alreadyFrozen'));
             }

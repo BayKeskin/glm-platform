@@ -4,6 +4,7 @@ namespace App\Modules\Review;
 
 use App\Support\ApiError;
 use App\Support\Clock;
+use App\Support\Taxonomy;
 use Illuminate\Support\Collection;
 use Illuminate\Support\Facades\DB;
 
@@ -47,7 +48,14 @@ class ReviewBase
         if (DB::table('accounts')->where('id', $accountId)->value('status') !== 'active') {
             throw ApiError::forbidden();
         }
-        $hit = $this->roles($accountId)->filter(fn ($r) => in_array($r->role, $allowed, true))->values();
+        $mine = $this->roles($accountId);
+        // Süperadmin kapsadığı görevleri (koordinatör, Üstad…) dil ve sezon sınırı olmadan taşır; editörlük kapsamda değildir.
+        if ($mine->contains('role', 'superadmin')) {
+            foreach (array_diff(Taxonomy::SUPERADMIN_COVERS, $mine->pluck('role')->all()) as $r) {
+                $mine->push((object) ['role' => $r, 'language_code' => null, 'specialties' => [], 'season_id' => null]);
+            }
+        }
+        $hit = $mine->filter(fn ($r) => in_array($r->role, $allowed, true))->values();
         if ($hit->isEmpty()) {
             throw ApiError::forbidden();
         }

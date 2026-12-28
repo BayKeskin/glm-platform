@@ -116,6 +116,9 @@ class InviteService
         if (in_array($staffRole, RolesService::COORDINATOR_ONLY, true) && ! ($need['has'])('coordinator')) {
             throw ApiError::make(403, 'forbidden', t($staffRole === 'ustad' ? 'api.roles.ustadOnlyCoordinator' : 'api.roles.coordinatorOnlyCoordinator'));
         }
+        if ($staffRole === 'superadmin' && $role !== 'superadmin') {
+            throw ApiError::make(403, 'forbidden', t('api.roles.superadminOnly'));
+        }
         $lang = $staffRole ? Check::optText($lang, 'languageCode', 8, 2) : null;
         if ($lang !== null && ! DB::table('languages')->where('code', $lang)->exists()) {
             throw ApiError::make(400, 'validation', t('api.admin.validation'), ['languageCode' => t('api.admin.fieldChoice')]);
@@ -221,6 +224,10 @@ class InviteService
             ->where('i.id', $id)->where('a.status', 'active')->whereNull('a.password_hash')->first(['a.id', 'p.pen_name']);
         if (! $acc) {
             throw ApiError::make(409, 'password_set', t('api.invite.passwordSet'));
+        }
+        // Süperadmin hesabının şifre bağlantısını yalnızca süperadmin üretir (K-22): yoksa hesap ele geçirilebilirdi.
+        if ($role !== 'superadmin' && AdminBase::isSuperadmin($acc->id)) {
+            throw ApiError::make(403, 'forbidden', t('api.roles.superadminOnly'));
         }
         $link = app(AuthService::class)->issueHandoverLink($acc->id);
         AdminBase::audit($me, $role, 'invite.password_link', 'account', $acc->id, ['reason' => 'Elden şifre bağlantısı yenilendi']);

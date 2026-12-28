@@ -56,6 +56,7 @@ panelden dosya yükleme ve bir cron satırı. Canlıya çıkıştan önceki ve s
 | `APP_KEY`, `FIELD_KEYS`, `OIDC_PAIRWISE_SALT`, `YEDEK_ANAHTARI` | 5. adımda kurulum ekranı rastgele değer önerir; oradan kopyalayın |
 | `QLM_REGISTRATION` | `invite` (ilk açılış yalnızca ekibe; herkese açmak için `open`) |
 | `FIRST_USTAD_EMAIL` (isteğe bağlı) | ilk Üstad'ın adresi; kurulum ekranındaki formu önceden doldurur. Depoya yazılmaz |
+| `QLM_SUPERADMIN_EMAIL` (isteğe bağlı) | süperadmin yapılacak kişinin adresi (7. adım). Depoya yazılmaz |
 | `DEV_AUTH`, `DEV_NOW` | bu iki satırı **silin** |
 
 **Anahtarları yedekleyin.** `FIELD_KEYS` (gerçek adları çözer), `YEDEK_ANAHTARI` (yedekleri açar) ve
@@ -99,6 +100,10 @@ veri ya da koruma sorumluluğunu da aynı hesaba verin.
 Hesap **şifresiz** açılır; ortak ya da varsayılan parola yoktur. Adrese şifre belirleme bağlantısı gider (30 dakika
 geçerli). E-posta gelmezse SMTP ayarlarını düzeltip `https://qlm.ufkayolculuk.com/sifre` sayfasından yeni bağlantı
 isteyin. Görevli girişinde ikinci adım kodu da e-postayla gelir.
+
+**Süperadmin.** `.env`'ye `QLM_SUPERADMIN_EMAIL` yazıp `/kurulum` ekranını yeniden açın, **Süperadmin** bölümünde
+**Süperadmin yap**'a basın. Hesap yoksa rumuz ve doğum tarihi sorulur; varsa rol o hesaba eklenir. Ekranda bir kez
+görünen bağlantı 24 saat geçerlidir; kişi şifresini onunla belirler. Kullanıcılar **Yönetim > Kullanıcılar** ekranından yönetilir.
 
 ## 8. Cloudflare (önerilen)
 

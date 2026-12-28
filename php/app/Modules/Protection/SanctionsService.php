@@ -122,6 +122,9 @@ class SanctionsService
         if ($p->account_id === $me) {
             throw ApiError::make(409, 'self', t('api.protection.selfSanction'));
         }
+        if ($kind === 'suspension') {
+            AdminBase::protectSuperadmin($p->account_id);
+        }
         if ($workId && DB::table('works')->where('id', $workId)->value('author_account_id') !== $p->account_id) {
             throw ApiError::make(422, 'work_mismatch', t('api.protection.workMismatch'), ['workId' => t('api.protection.workMismatchField')]);
         }

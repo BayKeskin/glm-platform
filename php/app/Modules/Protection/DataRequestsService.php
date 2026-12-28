@@ -247,6 +247,7 @@ class DataRequestsService
             if (! in_array($st, self::OPEN, true)) {
                 throw ApiError::make(409, 'request_closed', t('api.protection.requestTaken'));
             }
+            AdminBase::protectSuperadmin($r->account_id);
             $ended = $this->eraseAccount($r->account_id, $r->works_choice === 'keep_pen_name');
             DB::table('data_requests')->where('id', $r->id)->update(['status' => 'completed', 'completed_at' => Clock::db(), 'handled_by' => $me,
                 'result_note' => $note, 'retention_summary' => json_encode($retained['retained']), 'export_data' => null]);
@@ -258,6 +259,34 @@ class DataRequestsService
             $this->notify->closeFollows($w['id'], $w['title'], 'withdrawn');
         }
         Log::info("Silme tamamlandı: talep {$r->id}");
+    }
+
+    /**
+     * Süperadmin'in K-22'den doğrudan silmesi: talep ve 30 günlük bekleme aranmaz, sonuç A5 ile aynıdır (kişisel veri
+     * silinir, değiştirilemez kayıtlar kimliksiz hesaba bağlı kalır). Hesabın açık veri talepleri de kapanır.
+     */
+    public function eraseByAdmin(string $me, string $accountId, bool $keepWorks, string $reason): void
+    {
+        $role = $this->base->need($me, 'superadmin')['role'];
+        $ended = [];
+        DB::transaction(function () use ($me, $role, $accountId, $keepWorks, $reason, &$ended) {
+            $st = DB::table('accounts')->where('id', $accountId)->lockForUpdate()->value('status') ?? throw ApiError::notFound();
+            if ($st === 'closed') {
+                throw ApiError::make(409, 'account_closed', t('api.users.closed'));
+            }
+            AdminBase::protectSuperadmin($accountId);
+            $ended = $this->eraseAccount($accountId, $keepWorks);
+            $open = fn () => DB::table('data_requests')->where('account_id', $accountId)->whereIn('status', self::OPEN);
+            $done = ['completed_at' => Clock::db(), 'handled_by' => $me, 'result_note' => t('api.protection.erasedReason'), 'export_data' => null];
+            $open()->where('kind', 'erase')->update(['status' => 'completed', ...$done]);
+            $open()->update(['status' => 'rejected', ...$done]);
+            // Kayıtta rumuz ve adres yok; yalnızca kimliksizleşen hesabın kimliği.
+            AdminBase::audit($me, $role, 'user.delete', 'account', $accountId,
+                ['new' => ['works' => $keepWorks ? 'keep_pen_name' : 'remove', 'withdrawn' => count($ended)], 'reason' => $reason]);
+        });
+        foreach ($ended as $w) {
+            $this->notify->closeFollows($w['id'], $w['title'], 'withdrawn');
+        }
     }
 
     /**

@@ -431,3 +431,10 @@ Ayrıntılı adımlar `docs/canliya-cikis.md`. Barındırma sağlayıcısı hen�
 ### Taslak 4: hakem ölçeği 1–5 ve atölye taslak sayfası
 - Hakem formu ve API'si belgedeki gibi 1–5 (yarım puan) alır; kayıt ve hesap 0–100'de kalır (girilen ×20), böylece ağırlıklar, eşikler ve eski puanlar değişmez. Okunurken ÷20 gösterilir. Eski, 0–100 girilmiş kayıtlı taslaklar yeniden girilmelidir.
 - Atölye taslakları `/atolyeler/{id}/taslaklar` (O-17'nin alt sayfası; ekran listesine ayrı kod eklenmedi, tuval dosyası yok). Atölye satırında kayıtlı üyeye "Taslaklar ve geri bildirim" bağlantısı görünür.
+
+### Süperadmin ve Kullanıcılar paneli (Hocam, 2026-12-28; göç 0020)
+- `superadmin` rolü koordinatör, Üstad, veri, hukuk ve koruma görevlerinin yetkisini kapsar (`Taxonomy::SUPERADMIN_COVERS`). Koruma vakalarının süperadmine açılması Hocam'ın açık kararıdır; her bakış yine kayda yazılır. Editörlük, hakemlik ve kurul oyu kapsam dışıdır: editör ile hakem ayrılığı (kural 8) bozulmaz. Sonuçların iki ayrı kişi onayı da geçerlidir.
+- İlk süperadmin /kurulum ekranından, sunucudaki `.env`'de duran `QLM_SUPERADMIN_EMAIL` adresiyle açılır; depoda adres ya da parola yoktur. Sonrakileri yalnızca süperadmin verir.
+- Kilitlenme koruması: kişi kendine rol veremez, kendi süperadmin rolünü kaldıramaz, K-22'de kendi hesabını değiştiremez. Süperadmin rolü durdukça hesap askıya alınamaz, dondurulamaz ve silinemez.
+- K-22'den silme 30 günlük beklemeyi atlar, sonucu A5 ile aynıdır: kişisel veri silinir, değiştirilemez kayıtlar kimliksiz hesaba bağlı kalır. Rumuz yazılarak onaylanır.
+- Denetim kaydında e-posta maskeli, doğum tarihi yalnızca yıl olarak yazılır.
