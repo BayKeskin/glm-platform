@@ -2,6 +2,7 @@
 
 namespace App\Modules\Identity;
 
+use App\Modules\Admin\AdminBase;
 use App\Modules\Reader\ReaderBase;
 use App\Support\ApiError;
 use App\Support\AppealWindow;
@@ -104,6 +105,9 @@ class DataService
         $a = DB::table('accounts')->where('id', $me)->first(['birth_date', 'password_hash']);
         if ($self && $kind === 'erase' && ReaderBase::age($a->birth_date) < GuardianService::ADULT_AGE) {
             throw ApiError::make(403, 'guardian_needed', t('api.data.guardianNeeded'));
+        }
+        if ($kind === 'erase') {
+            AdminBase::protectSuperadmin($t['id']);
         }
         // Ele geçirilmiş oturumdan silme istenmesin: şifre girişteki bekleme kuralıyla yeniden doğrulanır.
         $attempt = $this->auth->beginAttempt(Secrets::sha256("password:{$me}"));

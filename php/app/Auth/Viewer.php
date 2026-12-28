@@ -2,6 +2,8 @@
 
 namespace App\Auth;
 
+use App\Support\Taxonomy;
+
 /**
  * Üst çubukta ve menüde görünen kullanıcı (contracts Viewer karşılığı).
  * displayName: 18 yaş üstünde "Ad SOYAD", 18 altında her zaman rumuz (değişmez kural 4).
@@ -25,6 +27,6 @@ final class Viewer
 
     public function has(string ...$roles): bool
     {
-        return (bool) array_intersect($roles, $this->roles);
+        return (bool) array_intersect($roles, Taxonomy::effectiveRoles($this->roles));
     }
 }

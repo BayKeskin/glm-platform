@@ -11,6 +11,7 @@ use App\Modules\Ops\Backup;
 use App\Modules\Ops\BackupDrill;
 use App\Modules\Ops\FieldRekey;
 use App\Modules\Setup\Bootstrapper;
+use App\Modules\Setup\SuperadminSetup;
 use App\Support\ApiError;
 use App\Support\ClientIp;
 use App\Support\Clock;
@@ -43,6 +44,7 @@ class SetupController extends Controller
         $notice = null;
         $error = null;
         $bootLog = null;
+        $handover = null;
         $action = (string) $r->input('action');
         try {
             if ($action === 'migrate') {
@@ -57,6 +59,9 @@ class SetupController extends Controller
                     $error = $m;
                 });
                 $notice = t($sent ? 'setup.bootDone' : 'setup.bootDoneNoMail');
+            } elseif ($action === 'superadmin') {
+                $handover = app(SuperadminSetup::class)->run($r->input('superPen'), $r->input('superBirth'));
+                $notice = t('setup.superDone', ['pen' => $handover['penName'], 'until' => Fmt::dateTime($handover['expiresAt'], 'd MMMM y HH:mm')]);
             } elseif ($action === 'testmail') {
                 $to = trim((string) $r->input('to'));
                 if (! filter_var($to, FILTER_VALIDATE_EMAIL)) {
@@ -105,6 +110,8 @@ class SetupController extends Controller
             'pending' => self::pending(),
             'booted' => Bootstrapper::done(),
             'bootLog' => $bootLog,
+            'super' => self::pending() === [] && Bootstrapper::done() ? SuperadminSetup::status() : null,
+            'superLink' => $handover['link'] ?? null,
             'bootDefaults' => config('qlm.first_ustad'),
             'extraRoles' => Bootstrapper::EXTRA_ROLES,
             'backups' => Backup::files(),

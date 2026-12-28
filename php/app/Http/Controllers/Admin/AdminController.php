@@ -13,6 +13,7 @@ use App\Modules\Admin\SeasonService;
 use App\Modules\Admin\ThemeService;
 use App\Support\ApiError;
 use App\Support\Secrets;
+use App\Support\Taxonomy;
 use Illuminate\Http\Request;
 
 /**
@@ -73,7 +74,7 @@ class AdminController extends Controller
     {
         $me = $this->staff($r, 'coordinator', 'ustad', 'data_officer', 'safeguarding_officer', 'legal_officer');
 
-        return $this->page($r, 'admin.home', ['d' => $this->dash->get($me), 'roles' => $this->viewer($r)->roles]);
+        return $this->page($r, 'admin.home', ['d' => $this->dash->get($me), 'roles' => Taxonomy::effectiveRoles($this->viewer($r)->roles)]);
     }
 
     // ------------------------------------------------------------------ K-02

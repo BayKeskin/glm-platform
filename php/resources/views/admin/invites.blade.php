@@ -4,24 +4,15 @@
   $date = fn ($x) => \App\Support\Fmt::dateTime($x, 'd MMMM y');
   $roleNames = collect($d['definitions'])->mapWithKeys(fn ($x) => [$x['code'] => $x['name']])->all();
   $roleName = fn ($c) => $roleNames[$c] ?? $c;
-  $roleOptions = collect($roleNames)->reject(fn ($n, $c) => in_array($c, \App\Modules\Admin\RolesService::COORDINATOR_ONLY, true) && ! $d['canGrantUstad'])->all();
+  $roleOptions = collect($roleNames)->reject(fn ($n, $c) => in_array($c, \App\Modules\Admin\RolesService::COORDINATOR_ONLY, true) && ! $d['canGrantUstad'])
+    ->reject(fn ($n, $c) => $c === \App\Modules\Admin\RolesService::SUPERADMIN && ! $d['canGrantSuper'])->all();
   $base = href('K-21');
 @endphp
 @extends('layouts.app', ['title' => t('admin.invites.metaTitle'), 'mainClass' => 's-wide', 'styles' => ['studio', 'admin'], 'noindex' => true])
 @section('content')
 @include('admin.crumbs', ['title' => t('admin.invites.title')])
 <p class="s-small">{{ $invites['inviteOnly'] ? t('admin.invites.modeInvite', ['days' => $invites['days']]) : t('admin.invites.modeOpen') }}</p>
-@if ($h = session('qlm_handover'))
-  {{-- Elden şifre bağlantısı yalnızca bu yanıtta bir kez görünür; günlüğe ve e-postaya yazılmaz. --}}
-  <x-notice kind="ok" :title="t('admin.invites.handoverTitle', ['pen' => $h['penName']])">
-    <p class="s-text">{{ t('admin.invites.handoverBody', ['until' => \App\Support\Fmt::dateTime(\App\Support\Clock::parse($h['expiresAt']), 'd MMMM y HH:mm')]) }}</p>
-    <div class="f-field">
-      <label for="f-handover" class="f-label">{{ t('admin.invites.handoverLink') }}</label>
-      <input id="f-handover" type="text" class="f-input" value="{{ $h['link'] }}" readonly aria-describedby="f-handover-h">
-      <p id="f-handover-h" class="f-help">{{ t('admin.invites.handoverHelp') }}</p>
-    </div>
-  </x-notice>
-@endif
+@include('admin.handover', ['help' => t('admin.invites.handoverHelp')])
 <section class="s-section">
   <h2 class="s-heading">{{ t('admin.invites.newTitle') }}</h2>
   <x-form :action="$base.'/gonder'" name="invite" :submit="t('admin.invites.send')">

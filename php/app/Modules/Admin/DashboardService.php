@@ -11,7 +11,7 @@ class DashboardService
 {
     /** Denetim kaydında yönetim işlemi sayılan eylem önekleri. */
     private const ADMIN_PREFIXES = ['season.', 'theme.', 'category.', 'role.', 'legal.', 'scripture.', 'fraud.', 'list.', 'program.', 'vote.',
-        'account.', 'institution.', 'teacher.', 'ranking.'];
+        'account.', 'user.', 'institution.', 'teacher.', 'ranking.'];
 
     public function __construct(private readonly AdminBase $base) {}
 

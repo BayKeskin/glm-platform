@@ -148,3 +148,10 @@ Tasarım: tuvalde `yonetim` sayfası (https://claude.ai/artifact/RKG3zr1WvzSQs4b
 - **Sorulan:** E-posta adresi*; not; rol (tanımlı rollerden, isteğe bağlı); rol dili; rol yalnızca bu sezon için.
 - **Eylemler:** Davet gönder; Daveti geri al.
 - **Durumlar:** Hesabı olan adrese davet gönderilmez; aynı adrese yeni davet eskisinin yerine geçer; Üstad ve koordinatör rolünü yalnızca koordinatör verir; rol hesap açılınca bütün görev kurallarıyla verilir, verilemezse nedeni görünür ve rol K-06'dan elle verilir.
+
+## K-22 Kullanıcılar
+- Faz: Faz 1 · Dilim: 8 · Yol: `/yonetim/kullanicilar` · Tuval: `K22.dc.html`
+- **Gösterilen:** Bütün hesaplar: rumuz, e-posta ya da telefon, durum, roller, son giriş; tek hesapta bilgiler, roller, askı.
+- **Sorulan:** Arama, durum ve rol süzgeci. Yeni hesap: e-posta*, rumuz*, doğum tarihi*. Düzenleme: rumuz*, e-posta*, doğum tarihi*, gerekçe*. Askı: gerekçe*, süre. Silme: eserlerin durumu*, gerekçe*, onay için rumuzun kendisi*.
+- **Eylemler:** Hesap aç; Bilgileri düzelt; Şifre bağlantısı üret; Rol ver ve kaldır; Askıya al ve askıyı kaldır; Hesabı sil.
+- **Durumlar:** Yalnızca süperadmin; her işlem ve her hesap açılışı denetim kaydına yazılır; kendi hesabı değiştirilemez; süperadmin rolü kaldırılmadan hesap askıya alınamaz ve silinemez; 18 yaş altı buradan açılmaz; şifre bağlantısı bir kez gösterilir; gerçek ad gösterilmez.

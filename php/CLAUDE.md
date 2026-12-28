@@ -14,6 +14,7 @@ php artisan serve                          # http://localhost:8000 ; /dev/oturum
 php artisan test && vendor/bin/pint --test && php scripts/mimari.php   # PR öncesi zorunlu
 php scripts/tokens.php                     # resources/tokens.json değişince public/css/tokens.css
 php artisan qlm:baslangic --eposta=… --rumuz=… --dogum=YYYY-AA-GG       # canlı başlangıç verisi (ya da /kurulum)
+php artisan qlm:superadmin --rumuz=… --dogum=YYYY-AA-GG                 # QLM_SUPERADMIN_EMAIL (ya da /kurulum)
 php artisan qlm:yedek | qlm:yedek-deneme | qlm:alan-anahtari            # yedek, geri yükleme denemesi, anahtar döndürme
 ```
 

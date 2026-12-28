@@ -27,6 +27,10 @@ class ApplicationsBoardService
         $board = $this->base->roles($me)->contains('role', 'applications_board');
         $ustad = $this->base->roles($me)->contains('role', 'ustad')
             ? DB::table('staff_roles')->where('account_id', $me)->where('role', 'ustad')->whereNull('revoked_at')->pluck('craft_code')->all() : [];
+        // Süperadmin Üstad yetkisini dal kapsamı olmadan taşır.
+        if ($this->base->roles($me)->contains('role', 'superadmin')) {
+            $ustad[] = null;
+        }
         if (! $board && ! $ustad) {
             throw ApiError::make(403, 'forbidden', t('api.board.applicationsOnly'));
         }

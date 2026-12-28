@@ -103,4 +103,5 @@ return [
     'K-19' => ['title' => 'Ayet ve hadis kaynakları', 'route' => '/yonetim/kaynaklar', 'phase' => 1, 'slice' => 8],
     'K-20' => ['title' => 'Uygulamalar ve dış anahtarlar', 'route' => '/yonetim/uygulamalar', 'phase' => 3, 'slice' => 13],
     'K-21' => ['title' => 'Ekibe davet', 'route' => '/yonetim/ekip-daveti', 'phase' => 1, 'slice' => 8],
+    'K-22' => ['title' => 'Kullanıcılar', 'route' => '/yonetim/kullanicilar', 'phase' => 1, 'slice' => 8],
 ];

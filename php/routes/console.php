@@ -8,6 +8,7 @@
 
 use App\Modules\Ops\FieldRekey;
 use App\Modules\Setup\Bootstrapper;
+use App\Modules\Setup\SuperadminSetup;
 use App\Support\ApiError;
 use App\Tasks\TaskRunner;
 use Illuminate\Support\Facades\Artisan;
@@ -47,6 +48,19 @@ Artisan::command('qlm:baslangic {--eposta=} {--rumuz=} {--dogum=} {--ek-rol=*} {
 
     return 0;
 })->purpose('Canlı başlangıç verisini ve ilk Üstad hesabını yazar (tekrar çalıştırılabilir)');
+
+Artisan::command('qlm:superadmin {--rumuz=} {--dogum=}', function () {
+    try {
+        $out = app(SuperadminSetup::class)->run($this->option('rumuz'), $this->option('dogum'));
+    } catch (ApiError $e) {
+        $this->error($e->getMessage());
+
+        return 1;
+    }
+    $this->info($out['penName'].': '.$out['link']);
+
+    return 0;
+})->purpose('QLM_SUPERADMIN_EMAIL adresine süperadmin rolü verir ve tek kullanımlık şifre bağlantısı üretir');
 
 Artisan::command('qlm:alan-anahtari', function () {
     foreach (FieldRekey::run() as $field => $n) {

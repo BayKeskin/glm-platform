@@ -122,3 +122,26 @@
 .ad-k07-modal .f-row > .f-field {
   flex: 1 1 calc(var(--s-6) + var(--s-5));
 }
+
+/* K-22 kullanıcılar: süzgeç satırı, yana kayan tablo, rol satırları. */
+.user-filter {
+  display: grid;
+  grid-template-columns: repeat(auto-fit, minmax(min(100%, calc(var(--s-6) * 3)), 1fr));
+  align-items: end;
+  gap: var(--s-2) var(--s-3);
+}
+.user-scroll {
+  overflow-x: auto;
+}
+.user-list {
+  list-style: none;
+  margin: 0;
+  padding: 0;
+}
+.user-list > li {
+  display: flex;
+  flex-direction: column;
+  gap: var(--s-1);
+  padding-block: var(--s-2);
+  border-bottom: var(--l-rule) solid var(--c-line);
+}

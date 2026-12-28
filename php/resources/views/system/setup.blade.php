@@ -87,6 +87,26 @@
         </form>
       @endif
 
+      @if ($super)
+        <h2 class="q-subtitle" id="superadmin">{{ t('setup.superTitle') }}</h2>
+        @if ($superLink)
+          {{-- Bağlantı yalnızca bu yanıtta görünür; günlüğe ve e-postaya yazılmaz. --}}
+          <x-field name="superLink" :label="t('admin.invites.handoverLink')" :value="$superLink" :hint="t('setup.superLinkHint')" readonly />
+        @endif
+        <p class="q-hint">{{ t('setup.super_'.$super['state'], ['email' => $super['email'] ?? '']) }}</p>
+        @if (in_array($super['state'], ['new', 'exists', 'done'], true))
+          <form method="POST" action="{{ url('/kurulum') }}">
+            @csrf
+            <input type="hidden" name="key" value="{{ $key }}">
+            @if ($super['state'] === 'new')
+              <x-field name="superPen" :label="t('setup.superPen')" :hint="t('setup.bootPenHint')" required maxlength="24" autocomplete="off" />
+              <x-field name="superBirth" type="date" :label="t('setup.superBirth')" required />
+            @endif
+            <x-text-link :submit="true" name="action" value="superadmin">{{ t($super['state'] === 'done' ? 'setup.superNewLink' : 'setup.superRun') }}</x-text-link>
+          </form>
+        @endif
+      @endif
+
       <h2 class="q-subtitle">{{ t('setup.backupTitle') }}</h2>
       <p class="q-hint">{{ t('setup.backupIntro') }}</p>
       <form method="POST" action="{{ url('/kurulum') }}">
