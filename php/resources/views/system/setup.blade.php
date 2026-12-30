@@ -107,6 +107,29 @@
         @endif
       @endif
 
+      @if ($testCount !== null)
+        <h2 class="q-subtitle" id="test-hesaplari">{{ t('setup.testTitle') }}</h2>
+        @if ($testLog)
+          <ul class="q-list">@foreach ($testLog as $l)<li>{{ $l }}</li>@endforeach</ul>
+        @endif
+        <p class="q-hint">{{ t('setup.testIntro', ['count' => $testCount]) }}</p>
+        <p class="q-hint">{{ t($loginCode ? 'setup.testCodeOn' : 'setup.testCodeOff') }}</p>
+        <form method="POST" action="{{ url('/kurulum') }}">
+          @csrf
+          <input type="hidden" name="key" value="{{ $key }}">
+          <x-field name="testList" type="textarea" :label="t('setup.testList')" :hint="t('setup.testListHint')" required rows="6" autocomplete="off" spellcheck="false" />
+          <x-text-link :submit="true" name="action" value="testaccounts">{{ t('setup.testRun') }}</x-text-link>
+        </form>
+        @if ($testCount > 0)
+          <form method="POST" action="{{ url('/kurulum') }}">
+            @csrf
+            <input type="hidden" name="key" value="{{ $key }}">
+            <x-field name="testConfirm" :label="t('setup.restoreConfirm', ['phrase' => t('setup.testPhrase')])" :hint="t('setup.testDeleteHint')" required autocomplete="off" />
+            <x-text-link :submit="true" name="action" value="testdelete">{{ t('setup.testDelete') }}</x-text-link>
+          </form>
+        @endif
+      @endif
+
       <h2 class="q-subtitle">{{ t('setup.backupTitle') }}</h2>
       <p class="q-hint">{{ t('setup.backupIntro') }}</p>
       <form method="POST" action="{{ url('/kurulum') }}">

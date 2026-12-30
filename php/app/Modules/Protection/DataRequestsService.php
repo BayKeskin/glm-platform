@@ -267,7 +267,17 @@ class DataRequestsService
      */
     public function eraseByAdmin(string $me, string $accountId, bool $keepWorks, string $reason): void
     {
-        $role = $this->base->need($me, 'superadmin')['role'];
+        $this->eraseNow($me, $this->base->need($me, 'superadmin')['role'], $accountId, $keepWorks, $reason);
+    }
+
+    /** /kurulum'dan geçici test hesabı silme (TestAccounts): işlemi yapan "system" olarak yazılır, eserler kaldırılır. */
+    public function eraseBySystem(string $accountId, string $reason): void
+    {
+        $this->eraseNow(null, 'system', $accountId, false, $reason);
+    }
+
+    private function eraseNow(?string $me, string $role, string $accountId, bool $keepWorks, string $reason): void
+    {
         $ended = [];
         DB::transaction(function () use ($me, $role, $accountId, $keepWorks, $reason, &$ended) {
             $st = DB::table('accounts')->where('id', $accountId)->lockForUpdate()->value('status') ?? throw ApiError::notFound();

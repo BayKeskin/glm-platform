@@ -9,6 +9,7 @@
 use App\Modules\Ops\FieldRekey;
 use App\Modules\Setup\Bootstrapper;
 use App\Modules\Setup\SuperadminSetup;
+use App\Modules\Setup\TestAccounts;
 use App\Support\ApiError;
 use App\Tasks\TaskRunner;
 use Illuminate\Support\Facades\Artisan;
@@ -61,6 +62,27 @@ Artisan::command('qlm:superadmin {--rumuz=} {--dogum=}', function () {
 
     return 0;
 })->purpose('QLM_SUPERADMIN_EMAIL adresine süperadmin rolü verir ve tek kullanımlık şifre bağlantısı üretir');
+
+Artisan::command('qlm:test-hesaplari {dosya?} {--sil}', function () {
+    $file = (string) $this->argument('dosya');
+    if (! $this->option('sil') && ! is_file($file)) {
+        $this->error(t('setup.testNoLines'));
+
+        return 1;
+    }
+    try {
+        $log = $this->option('sil') ? app(TestAccounts::class)->delete() : app(TestAccounts::class)->run((string) file_get_contents($file));
+    } catch (ApiError $e) {
+        $this->error($e->getMessage());
+
+        return 1;
+    }
+    foreach ($log as $l) {
+        $this->line('  '.$l);
+    }
+
+    return 0;
+})->purpose('Geçici test hesaplarını parola dosyasından açar ya da --sil ile siler');
 
 Artisan::command('qlm:alan-anahtari', function () {
     foreach (FieldRekey::run() as $field => $n) {

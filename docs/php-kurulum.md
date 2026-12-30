@@ -105,6 +105,10 @@ isteyin. Görevli girişinde ikinci adım kodu da e-postayla gelir.
 **Süperadmin yap**'a basın. Hesap yoksa rumuz ve doğum tarihi sorulur; varsa rol o hesaba eklenir. Ekranda bir kez
 görünen bağlantı 24 saat geçerlidir; kişi şifresini onunla belirler. Kullanıcılar **Yönetim > Kullanıcılar** ekranından yönetilir.
 
+**Geçici test hesapları.** `/kurulum`'daki **Geçici test hesapları** bölümüne parola dosyasının (`e-posta | rumuz | görev |
+parola`) içeriği yapıştırılır; sabit listedeki on yedi hesap göreviyle açılır. Parola dosyası depoya konmaz. Test bitince aynı
+bölümden **Bütün test hesaplarını sil** ile kapatın: bu hesapların bir kısmı koruma ve veri ekranlarını görür.
+
 ## 8. Cloudflare (önerilen)
 
 1. Alan adının DNS kaydını Cloudflare'de **turuncu bulut** (vekil) yapın. **SSL/TLS > Overview: Full (strict)**,
