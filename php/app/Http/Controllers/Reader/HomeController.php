@@ -4,6 +4,7 @@ namespace App\Http\Controllers\Reader;
 
 use App\Http\Controllers\Controller;
 use App\Modules\Reader\HomeService;
+use App\Modules\Waiting\WaitingService;
 use App\Modules\Works\StudioService;
 use App\Support\Taxonomy;
 use App\View\Menu;
@@ -12,7 +13,8 @@ use Illuminate\Http\Request;
 /** O-01 Ana sayfa: günün sayısı. Köşe, düzey ve bölüm adres parametrelerindedir (?corner=deneme). */
 class HomeController extends Controller
 {
-    public function __construct(private readonly HomeService $home, private readonly StudioService $studio) {}
+    public function __construct(private readonly HomeService $home, private readonly StudioService $studio,
+        private readonly WaitingService $waiting) {}
 
     public function show(Request $r)
     {
@@ -22,6 +24,8 @@ class HomeController extends Controller
         $selection = ['corner' => $q['corner'], 'level' => $q['level'], 'section' => $q['section']];
 
         return $this->page($r, 'reader.home', [
+            // Gün ana girişten başlar: kişiyi bekleyen işler günün sayısının üstünde durur.
+            'waiting' => $viewer ? $this->waiting->of($viewer) : [],
             'continuing' => $viewer ? $this->studio->continuing($viewer->accountId) : [], 'issue' => $issue, 'selection' => $selection, 'themeTitle' => $issue['masthead']['themeTitle'], 'big' => true,
         ]);
     }

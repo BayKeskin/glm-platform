@@ -24,8 +24,9 @@ php artisan qlm:yedek | qlm:yedek-deneme | qlm:alan-anahtari            # yedek,
 |---|---|
 | `app/Support` | Saat (`Clock`, DEV_NOW), `Secrets`, `FieldCrypto`, `ApiError`, `ClientIp`, `Screens`/`href()`, `Msg`/`t()`, `Taxonomy` |
 | `app/Auth` | Oturum (`Sessions`, çerez `qlm_oturum`), `Viewer` |
-| `app/Modules/<Modül>` | Servisler (Identity, Reader, Works, Review, Program, Protection, Ranking, Judging, Notify, Ai, Search, Admin, Setup, Ops) |
+| `app/Modules/<Modül>` | Servisler (Identity, Reader, Works, Review, Program, Protection, Ranking, Judging, Notify, Ai, Search, Admin, Setup, Ops, Waiting) |
 | `app/Modules/Setup`, `app/Modules/Ops` | Başlangıç verisi ve ilk Üstad (`Bootstrapper`); şifreli yedek (`Backup`), geri yükleme denemesi, alan anahtarı döndürme |
+| `app/Modules/Waiting` | Ana girişteki "Seni bekleyenler": rollere göre bekleyen işler; yetki ve sayım işin kendi servisinde |
 | `app/Mail` | `Mailer` arayüzü: `LogMailer` (MAIL_MAILER=log, geliştirme), `SmtpMailer` (canlı) |
 | `database/baslangic/yasal` | Taslak yasal metinler (hukuk onayıyla yayımlanır) |
 | `resources/tokens.json` | Tasarım belirteçlerinin tek kaynağı |
