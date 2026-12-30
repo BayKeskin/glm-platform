@@ -12,6 +12,7 @@ use App\Modules\Identity\IdentityService;
 use App\Modules\Judging\JudgingBase;
 use App\Modules\Protection\SanctionsService;
 use App\Modules\Setup\SuperadminSetup;
+use App\Support\Clock;
 use App\Support\Secrets;
 use Illuminate\Support\Facades\DB;
 
@@ -257,5 +258,75 @@ class SuperadminTest extends AdminCase
         app(SuperadminSetup::class)->run(null, null);
         $this->assertFalse(DB::table('sessions')->where('account_id', $id)->whereNull('revoked_at')->exists());
         $this->assertNotNull(DB::table('accounts')->where('id', $id)->value('password_hash'));
+    }
+
+    public function test_kisi_karti_uzmanligi_gosterir_verir_ve_rolu_kaldirmadan_degistirir(): void
+    {
+        $id = $this->account('uzman');
+        $pen = $this->pen($this->super);
+        $card = href('K-22', [], ['kisi' => $id]);
+        $this->as($pen)->post(href('K-22').'/rol-ver', ['accountId' => $id, 'role' => 'board_member', 'specialties' => 'Pedagoji', '_form' => 'grant'])->assertRedirect();
+        $row = fn () => DB::table('staff_roles')->where('account_id', $id)->whereNull('revoked_at')->sole();
+        $role = $row()->id;
+        $this->assertSame(['pedagogy'], json_decode($row()->specialties, true));
+        $this->as($pen)->get($card)->assertOk()->assertSee('· Pedagoji')->assertSee('spec['.$role.']', false);
+        $post = fn (string $v) => $this->as($pen)->from($card)->post(href('K-22').'/rol-uzmanlik',
+            ['accountId' => $id, 'roleId' => $role, 'spec' => [$role => $v], '_form' => 'spec-'.$role]);
+        $post('ilahiyat, Tefsir, ')->assertRedirect()->assertSessionMissing('qlm_error');
+        $this->assertSame($role, $row()->id);
+        $specs = json_decode($row()->specialties, true);
+        $this->assertSame('theology', $specs[0]);
+        $this->assertCount(2, $specs);
+        $this->as($pen)->get($card)->assertSee('· İlahiyat, Tefsir');
+        $this->assertStringContainsString('theology', $this->audited('role.specialties', $id)->new_data);
+        $post('Tefsir, İlahiyat')->assertSessionHas('qlm_error', t('api.roles.specialtiesSame'));
+        $post('x')->assertSessionHas('qlm_fields', ['spec.'.$role => t('api.roles.specialtiesInvalidField')]);
+        $post('')->assertSessionMissing('qlm_error');
+        $this->assertSame([], json_decode($row()->specialties, true));
+    }
+
+    public function test_uzmanlik_degistirme_yetki_sinirlarina_uyar(): void
+    {
+        $roles = app(RolesService::class);
+        $ustad = $this->account('ustadb');
+        $own = $this->give($ustad, 'ustad');
+        $board = $this->give($ustad, 'board_member');
+        $superRole = DB::table('staff_roles')->where('account_id', $this->super)->value('id');
+        $coordRole = $this->give($this->account('koord'), 'coordinator');
+        $critic = $this->account('elestiri');
+        $criticRole = $this->give($critic, 'critic');
+        // Kimse kendi uzmanlığını veremez: ilmî onay yetkisi uzmanlığa bağlıdır.
+        $this->assertSame('self_grant', $this->code(fn () => $roles->setSpecialties($ustad, $board, 'İlahiyat')));
+        $this->assertSame('forbidden', $this->code(fn () => $roles->setSpecialties($ustad, $coordRole, 'İlahiyat')));
+        $this->assertSame('forbidden', $this->code(fn () => $roles->setSpecialties($ustad, $superRole, 'İlahiyat')));
+        $this->assertSame('forbidden', $this->code(fn () => $roles->setSpecialties($critic, $own, 'İlahiyat')));
+        // Rol başka hesabın kartından değiştirilemez.
+        $this->assertSame('not_found', $this->code(fn () => $this->users()->setSpecialties($this->super, $ustad, $criticRole, 'İlahiyat')));
+        DB::table('staff_roles')->where('id', $criticRole)->update(['revoked_at' => Clock::db()]);
+        $this->assertSame('not_found', $this->code(fn () => $roles->setSpecialties($ustad, $criticRole, 'İlahiyat')));
+    }
+
+    public function test_davetteki_uzmanlik_iki_yolda_da_role_gecer(): void
+    {
+        config(['qlm.registration' => 'invite']);
+        $k21 = href('K-21');
+        $pen = $this->pen($this->super);
+        $mail = fn () => 'uz-'.substr(Secrets::uuid(), 0, 8).'@sinama.qlm';
+        $send = fn (string $e, string $role, string $spec) => $this->as($pen)->from($k21)->post($k21.'/gonder',
+            ['email' => $e, 'role' => $role, 'specialties' => $spec, 'seasonScoped' => 'on', '_form' => 'invite']);
+        $send($none = $mail(), '', 'İlahiyat')->assertSessionHas('qlm_error', t('api.invite.specialtiesNeedRole'));
+        $this->assertFalse(DB::table('registration_invites')->where('email', $none)->exists());
+        $specs = fn (string $p) => json_decode(DB::table('staff_roles')->where('account_id', $this->accountId($p))->value('specialties'), true);
+        // E-postasız hesap açma.
+        $send($a = $mail(), 'board_member', 'İlahiyat')->assertSessionMissing('qlm_error');
+        $this->as($pen)->get($k21)->assertOk()->assertSee('· İlahiyat');
+        $p1 = 'uza'.substr(Secrets::uuid(), 0, 6);
+        app(InviteService::class)->openDirect($this->super, DB::table('registration_invites')->where('email', $a)->value('id'), $p1, '1980-01-01');
+        $this->assertSame(['theology'], $specs($p1));
+        // Panelden açılan hesap bekleyen davetteki görevi alır (kayıtla aynı yol: grantPendingRole).
+        $send($b = $mail(), 'board_member', 'Pedagoji, İlahiyat')->assertSessionMissing('qlm_error');
+        $p2 = 'uzb'.substr(Secrets::uuid(), 0, 6);
+        $this->users()->create($this->super, ['email' => $b, 'penName' => $p2, 'birthDate' => '1980-01-01']);
+        $this->assertSame(['pedagogy', 'theology'], $specs($p2));
     }
 }

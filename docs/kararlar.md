@@ -438,3 +438,7 @@ Ayrıntılı adımlar `docs/canliya-cikis.md`. Barındırma sağlayıcısı hen�
 - Kilitlenme koruması: kişi kendine rol veremez, kendi süperadmin rolünü kaldıramaz, K-22'de kendi hesabını değiştiremez. Süperadmin rolü durdukça hesap askıya alınamaz, dondurulamaz ve silinemez.
 - K-22'den silme 30 günlük beklemeyi atlar, sonucu A5 ile aynıdır: kişisel veri silinir, değiştirilemez kayıtlar kimliksiz hesaba bağlı kalır. Rumuz yazılarak onaylanır.
 - Denetim kaydında e-posta maskeli, doğum tarihi yalnızca yıl olarak yazılır.
+
+### Uzmanlık alanı davette ve kişi kartında (Hocam, 2026-12-30; göç 0021)
+- K-21 davetine uzmanlık alanı eklendi (`registration_invites.role_specialties`); görev verilirken `staff_roles.specialties`'e geçer. Rolsüz davette uzmanlık kabul edilmez.
+- K-22 kişi kartı rolün uzmanlıklarını gösterir, rol verirken seçtirir ve verilmiş rolde rolü kaldırmadan değiştirir (`RolesService::setSpecialties`, kayıtta `role.specialties`). Kimse kendi uzmanlığını değiştiremez.

@@ -7,7 +7,6 @@
   // Üstad ve koordinatör rolünü yalnızca koordinatör verir; Üstad'ın listesinde görünmez.
   $roleOptions = collect($roleNames)->reject(fn ($n, $c) => in_array($c, \App\Modules\Admin\RolesService::COORDINATOR_ONLY, true) && ! $d['canGrantUstad'])
     ->reject(fn ($n, $c) => $c === \App\Modules\Admin\RolesService::SUPERADMIN && ! $d['canGrantSuper'])->all();
-  $tagNames = array_values($d['tags']);
   $pendingInst = array_values(array_filter($d['pending'], fn ($p) => $p['kind'] !== 'teacher'));
   $base = href('K-06');
 @endphp
@@ -52,9 +51,7 @@
     <x-field name="penName" :label="t('admin.roles.penName').' *'" maxlength="60"/>
     <x-field name="role" type="select" :label="t('admin.roles.role').' *'" :options="['' => t('admin.roles.rolePick')] + $roleOptions"/>
     <x-field name="languageCode" :label="t('admin.roles.language')" :help="t('admin.roles.languageHelp')" value="tr" maxlength="8"/>
-    <x-field name="specialties" :label="t('admin.roles.specialties')" :help="t('admin.roles.specialtiesHelp')" maxlength="400"
-      list="specialty-tags" :data-tags="json_encode($tagNames, JSON_UNESCAPED_UNICODE)" :data-new-label="t('admin.roles.newTag')"/>
-    <datalist id="specialty-tags">@foreach ($tagNames as $tag)<option value="{{ $tag }}"></option>@endforeach</datalist>
+    @include('admin.specialties-field', ['tags' => $d['tags']])
     <x-check name="seasonScoped" :label="t('admin.roles.seasonScoped')" :checked="true"/>
     <x-field name="validUntil" type="datetime-local" :label="t('admin.roles.validUntil')"/>
     <x-check name="moveWorksOutOfContest" :label="t('admin.roles.moveWorks')"/>

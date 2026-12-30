@@ -8,7 +8,7 @@
     ->reject(fn ($n, $c) => $c === \App\Modules\Admin\RolesService::SUPERADMIN && ! $d['canGrantSuper'])->all();
   $base = href('K-21');
 @endphp
-@extends('layouts.app', ['title' => t('admin.invites.metaTitle'), 'mainClass' => 's-wide', 'styles' => ['studio', 'admin'], 'noindex' => true])
+@extends('layouts.app', ['title' => t('admin.invites.metaTitle'), 'mainClass' => 's-wide', 'styles' => ['studio', 'admin'], 'scripts' => ['tags'], 'noindex' => true])
 @section('content')
 @include('admin.crumbs', ['title' => t('admin.invites.title')])
 <p class="s-small">{{ $invites['inviteOnly'] ? t('admin.invites.modeInvite', ['days' => $invites['days']]) : t('admin.invites.modeOpen') }}</p>
@@ -21,6 +21,7 @@
     <x-field name="role" type="select" :label="t('admin.invites.role')" :help="t('admin.invites.roleHelp')"
       :options="['' => t('admin.invites.roleNone')] + $roleOptions"/>
     <x-field name="languageCode" :label="t('admin.invites.language')" :help="t('admin.invites.languageHelp')" value="tr" maxlength="8"/>
+    @include('admin.specialties-field', ['tags' => $d['tags'], 'help' => t('admin.invites.specialtiesHelp')])
     <x-check name="seasonScoped" :label="t('admin.invites.seasonScoped')" :checked="true"/>
   </x-form>
 </section>
@@ -34,7 +35,7 @@
           <span class="s-small">{{ t('admin.invites.line', ['by' => $i['by'] ?? '—', 'at' => $date($i['createdAt']), 'until' => $date($i['expiresAt'])]) }}
             <x-status-label :kind="$i['state'] === 'used' ? 'green' : ($i['state'] === 'open' ? 'yellow' : 'secondary')">{{ t('admin.invites.state_'.$i['state']) }}</x-status-label></span>
           @if ($i['role'])
-            <span class="s-small">{{ $i['roleLanguage'] ? t('admin.invites.roleLineLang', ['role' => $roleName($i['role']), 'language' => $i['roleLanguage']]) : t('admin.invites.roleLine', ['role' => $roleName($i['role'])]) }}
+            <span class="s-small">{{ $i['roleLanguage'] ? t('admin.invites.roleLineLang', ['role' => $roleName($i['role']), 'language' => $i['roleLanguage']]) : t('admin.invites.roleLine', ['role' => $roleName($i['role'])]) }}@if ($i['roleSpecialties']) · {{ implode(', ', \App\Modules\Admin\RoleCatalog::tagNames($i['roleSpecialties'], $d['tags'])) }}@endif
               @if ($i['roleGranted'])<x-status-label kind="green">{{ t('admin.invites.roleGranted') }}</x-status-label>
               @elseif ($i['roleError'])<x-status-label kind="red">{{ t('admin.invites.roleFailed', ['reason' => $i['roleError']]) }}</x-status-label>
               @elseif ($i['state'] === 'open' || $i['state'] === 'used')<x-status-label kind="yellow">{{ t('admin.invites.roleWaiting') }}</x-status-label>@endif

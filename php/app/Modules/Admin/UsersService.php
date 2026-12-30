@@ -100,7 +100,8 @@ class UsersService
         $names = RoleCatalog::names();
         $roles = DB::table('staff_roles as sr')->leftJoin('seasons as s', 's.id', '=', 'sr.season_id')->where('sr.account_id', $a->id)->whereNull('sr.revoked_at')
             ->where(fn ($v) => $v->whereNull('sr.valid_until')->orWhere('sr.valid_until', '>', Clock::db()))->orderBy('sr.valid_from')
-            ->get(['sr.id', 'sr.role', 'sr.language_code', 'sr.valid_from', 's.season_year']);
+            ->get(['sr.id', 'sr.role', 'sr.language_code', 'sr.specialties', 'sr.valid_from', 's.season_year']);
+        $tags = RoleCatalog::tags();
         $sus = $this->suspensions($a->id);
         AdminBase::audit($me, $role, 'user.view', 'account', $a->id);
 
@@ -109,8 +110,9 @@ class UsersService
             'createdAt' => Clock::parse($a->created_at), 'lastLoginAt' => Clock::parse($a->last_login_at), 'hasPassword' => $a->password_hash !== null,
             'self' => $a->id === $me, 'closed' => $closed, 'super' => AdminBase::isSuperadmin($a->id),
             'roles' => $roles->map(fn ($r) => ['id' => $r->id, 'name' => $names[$r->role] ?? $r->role, 'language' => $r->language_code,
-                'seasonYear' => $r->season_year, 'since' => Clock::parse($r->valid_from)])->all(),
-            'roleNames' => $names,
+                'seasonYear' => $r->season_year, 'specialties' => RoleCatalog::tagNames(AdminBase::json($r->specialties), $tags),
+                'since' => Clock::parse($r->valid_from)])->all(),
+            'roleNames' => $names, 'tags' => $tags,
             'suspension' => $sus->isEmpty() ? null : ['reason' => $sus[0]->note_to_account, 'endsAt' => Clock::parse($sus[0]->ends_at)],
             'works' => DB::table('works')->where('author_account_id', $a->id)->whereNotIn('status', ['withdrawn', 'removed'])->count(),
             'children' => DB::table('guardian_links')->where('guardian_account_id', $a->id)->where('status', 'approved')->count(),
@@ -328,18 +330,30 @@ class UsersService
     {
         $this->role($me);
         $a = $this->target($me, $id);
-        $this->roles->grant($me, ['penName' => $a->pen_name, 'role' => $b['role'] ?? null, 'languageCode' => $b['languageCode'] ?? null, 'specialties' => [],
+        $this->roles->grant($me, ['penName' => $a->pen_name, 'role' => $b['role'] ?? null, 'languageCode' => $b['languageCode'] ?? null, 'specialties' => $b['specialties'] ?? [],
             'seasonScoped' => $b['seasonScoped'] ?? false, 'validUntil' => null, 'moveWorksOutOfContest' => $b['moveWorksOutOfContest'] ?? false]);
     }
 
-    public function revoke(string $me, string $id, string $roleId, mixed $reason): void
+    /** Rol bu hesabın değilse 404. */
+    private function ownRole(string $me, string $id, string $roleId): void
     {
         $this->role($me);
         $a = $this->target($me, $id);
         if (DB::table('staff_roles')->where('id', AdminBase::uuid($roleId))->value('account_id') !== $a->id) {
             throw ApiError::notFound();
         }
+    }
+
+    public function revoke(string $me, string $id, string $roleId, mixed $reason): void
+    {
+        $this->ownRole($me, $id, $roleId);
         $this->roles->revoke($me, $roleId, $reason);
+    }
+
+    public function setSpecialties(string $me, string $id, string $roleId, mixed $specialties): void
+    {
+        $this->ownRole($me, $id, $roleId);
+        $this->roles->setSpecialties($me, $roleId, $specialties, 'spec.'.$roleId);
     }
 
     // ---------------------------------------------------------------- alan denetimi
