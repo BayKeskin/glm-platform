@@ -16,13 +16,14 @@ use Illuminate\Support\Facades\DB;
  * bakar; Usta terfisine kurul ya da o dalın Üstad'ı. Üye kendi başvurusunu göremez; başvuranla çıkar çatışması beyan
  * eden üye görmez. Diğer üyelerin görüşü, üye kendi görüşünü yazdıktan sonra açılır. Aynı yöndeki görüşler eşiğe
  * (`application_quorum`) ulaşınca karar kesinleşir: kabulde basamak verilir, retta gerekçe başvurana gider.
+ * Süperadmin bütün başvuruları görür; kurul oyu kapsamında olmadığı için kurul başvurularını yalnızca izler.
  */
 class ApplicationsBoardService
 {
     public function __construct(private readonly ReviewBase $base, private readonly NotifyService $notify) {}
 
-    /** Üyenin bakabileceği dallar ve basamaklar. Kurulda da Üstad da değilse 403. */
-    private function canSee(string $me): \Closure
+    /** Üyenin görüş yazabileceği dallar ve basamaklar. Kurulda da Üstad da değilse 403. */
+    private function canVote(string $me): \Closure
     {
         $board = $this->base->roles($me)->contains('role', 'applications_board');
         $ustad = $this->base->roles($me)->contains('role', 'ustad')
@@ -39,9 +40,11 @@ class ApplicationsBoardService
         return fn (string $craft, string $target) => $board || ($target === 'master' && (in_array(null, $ustad, true) || in_array($craft, $ustad, true)));
     }
 
+    /** Üyenin gördüğü açık başvurular; `votable` yanlışsa yalnızca izler (süperadmin). */
     private function open(string $me)
     {
-        $see = $this->canSee($me);
+        $vote = $this->canVote($me);
+        $seesAll = $this->base->roles($me)->contains('role', 'superadmin');
         $conflicts = DB::table('conflict_declarations')->where('declarer_account_id', $me)->where('reason', '!=', 'none')
             ->whereNotNull('subject_account_id')->pluck('subject_account_id')->all();
 
@@ -51,7 +54,19 @@ class ApplicationsBoardService
             ->where('r.account_id', '!=', $me)->orderBy('r.created_at')
             ->get(['r.id', 'r.account_id', 'r.craft_code', 'r.target_rank', 'r.is_renewal', 'r.resume_text', 'r.publications', 'r.sample_text',
                 'r.created_at', 'r.status', 'r.season_id', 'c.name_i18n', 'p.pen_name'])
-            ->filter(fn ($r) => $see($r->craft_code, $r->target_rank) && ! in_array($r->account_id, $conflicts, true))->values();
+            ->each(function ($r) use ($vote) {
+                $r->votable = $vote($r->craft_code, $r->target_rank);
+            })
+            ->filter(fn ($r) => ($r->votable || $seesAll) && ! in_array($r->account_id, $conflicts, true))->values();
+    }
+
+    /** Geçerli başvuru kurulu görevi olan etkin hesap sayısı. */
+    private function boardSize(): int
+    {
+        return DB::table('staff_roles as s')->join('accounts as a', 'a.id', '=', 's.account_id')
+            ->where('s.role', 'applications_board')->where('a.status', 'active')->whereNull('s.revoked_at')
+            ->where(fn ($q) => $q->whereNull('s.valid_until')->orWhere('s.valid_until', '>', Clock::db()))
+            ->distinct()->count('s.account_id');
     }
 
     private function quorum(): int
@@ -75,7 +90,8 @@ class ApplicationsBoardService
             }
             $rec = ApplicationsService::craftRecord($r->account_id, $r->craft_code);
             $last = $r->is_renewal ? ApplicationsService::craftRecord($r->account_id, $r->craft_code, Clock::db(Clock::now()->modify('-365 days'))) : null;
-            $done = $mine !== null;
+            // İzleyen oy vermez: görüşlerin bağımsızlığı bozulmadığı için hepsini görür.
+            $done = $mine !== null || ! $r->votable;
             $items[] = ['id' => $r->id, 'craftName' => ReaderBase::i18n($r->name_i18n), 'targetRank' => $r->target_rank, 'renewal' => (bool) $r->is_renewal,
                 'penName' => $r->pen_name, 'createdAt' => Clock::parse($r->created_at),
                 // Yıllık yenilemede yalnızca önceki yılın özeti gösterilir.
@@ -87,15 +103,23 @@ class ApplicationsBoardService
                 'opinions' => $ops->filter(fn ($o) => $o->application_id === $r->id && ($done || $o->reviewer_account_id === $me))
                     ->map(fn ($o) => ['penName' => $o->pen_name, 'verdict' => $o->verdict, 'note' => $o->note, 'recused' => (bool) $o->recused,
                         'mine' => $o->reviewer_account_id === $me])->values()->all(),
-                'mineDone' => $done];
+                'mineDone' => $done, 'votable' => $r->votable];
         }
+        $quorum = $this->quorum();
 
-        return ['quorum' => $this->quorum(), 'items' => $items];
+        // Kurul yeter sayının altındaysa izlenen başvuru hiç sonuçlanamaz: ekranda eksik olarak söylenir.
+        return ['quorum' => $quorum, 'items' => $items,
+            'boardShort' => collect($items)->contains('votable', false) && $this->boardSize() < $quorum];
     }
 
     private function target(string $me, string $id): object
     {
-        return $this->open($me)->firstWhere('id', $id) ?? throw ApiError::notFound();
+        $r = $this->open($me)->firstWhere('id', $id) ?? throw ApiError::notFound();
+        if (! $r->votable) {
+            throw ApiError::make(403, 'forbidden', t('api.board.applicationsOnly'));
+        }
+
+        return $r;
     }
 
     public function recuse(string $me, string $id): void

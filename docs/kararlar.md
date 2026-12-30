@@ -454,3 +454,6 @@ Ayrıntılı adımlar `docs/canliya-cikis.md`. Barındırma sağlayıcısı hen�
 - Süperadminin onayı tek başına yeter. Arayüz metinleri bundan söz etmez (Hocam'ın isteği); denetim kaydında rolüyle görünür.
 - Onaylar `theme_approvals` tablosundadır; metin ya da kaynak değişince silinir, geçmişi `audit_log`'da kalır.
 - Akış F1'deki "ilmî ekip onaylar" ifadesinin yerini alır. Dinî kaynak ve doğruluk hatası denetiminde ilahiyat uzmanlığı kuralı değişmedi.
+
+### Yazarlar Bölümü başvurularını süperadmin de görür (2026-12-30)
+- Y-13'te süperadmin bütün açık başvuruları görür, kurul başvurularına görüş yazamaz (kurul oyu kapsam dışı). Kurul üyesi yeter sayının altındaysa ekran bunu söyler ve K-06'ya götürür.

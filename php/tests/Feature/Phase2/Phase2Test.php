@@ -258,6 +258,29 @@ class Phase2Test extends AdminCase
         $this->assertSame('forbidden', $this->code(fn () => $board->list($this->accountId('ahmet'))));
     }
 
+    public function test_superadmin_kurul_basvurusunu_gorur_ama_gorus_yazamaz_kurul_eksikse_ekran_soyler(): void
+    {
+        $board = $this->svc(ApplicationsBoardService::class);
+        $super = $this->accountId('can');
+        DB::table('staff_roles')->insert(['id' => Secrets::uuid(), 'account_id' => $super, 'role' => 'superadmin', 'granted_by' => $super,
+            'program_id' => DB::table('programs')->value('id'), 'valid_from' => Clock::db(Clock::now()->modify('-1 day'))]);
+        $id = $this->svc(ApplicationsService::class)->apply($this->account('basvuru-izlenen'), $this->applyBody());
+        $board->verdict($this->accountId('kurul2'), $id, ['verdict' => 'approve', 'note' => null]);
+        $seen = collect($board->list($super)['items'])->firstWhere('id', $id);
+        $this->assertFalse($seen['votable']);
+        $this->assertCount(1, $seen['opinions']);
+        $this->assertFalse($board->list($super)['boardShort']);
+        $this->assertSame('forbidden', $this->code(fn () => $board->verdict($super, $id, ['verdict' => 'approve', 'note' => null])));
+        $this->assertSame('forbidden', $this->code(fn () => $board->recuse($super, $id)));
+        // Üstad kurul başvurusunu görmez (yalnızca Usta terfisi)
+        $this->assertNull(collect($board->list($this->accountId('serpil'))['items'])->firstWhere('id', $id));
+        $page = $this->as('can')->get(href('Y-13'))->assertOk()->assertSee('basvuru-izlenen')->assertSee(t('faz2.board.watchOnly'))
+            ->assertDontSee(t('faz2.board.boardShort'));
+        $this->assertStringNotContainsString('value="'.$id.'"', $page->getContent());
+        DB::table('staff_roles')->where('role', 'applications_board')->update(['revoked_at' => Clock::db()]);
+        $this->get(href('Y-13'))->assertOk()->assertSee(t('faz2.board.boardShort'))->assertSee(href('K-06'));
+    }
+
     public function test_cikar_catismasi_beyan_eden_kurul_uyesi_basvuruyu_gormez_gorusten_sonra_geri_cekilen_sinira_sayilir(): void
     {
         $apps = $this->svc(ApplicationsService::class);
