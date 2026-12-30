@@ -67,9 +67,10 @@ final class Gap
      * @param  array<string, string|int>  $params  ekran parametreleri ve sorgu (sezon gibi)
      * @param  bool|null  $can  bakanın yetkisi servis tarafından belli ise (ör. ilmî onay); yoksa görevlerden
      * @param  string|null  $me  bakan hesap servis tarafından belli ise; yoksa isteğin oturumu
+     * @param  array<string, string|int>  $text  "nasıl" cümlesindeki sayı ve adlar
      * @return array{key:string, how:string, href:?string, action:?string, who:?string}
      */
-    public static function fix(string $key, array $params = [], array $query = [], ?bool $can = null, ?string $me = null): array
+    public static function fix(string $key, array $params = [], array $query = [], ?bool $can = null, ?string $me = null, array $text = []): array
     {
         [$screen, $roles] = self::CATALOG[$key] ?? throw new \InvalidArgumentException("Bilinmeyen eksik: {$key}");
         $anchor = self::CATALOG[$key][2] ?? null;
@@ -80,7 +81,7 @@ final class Gap
             $href = null;
         }
 
-        return ['key' => $key, 'how' => t('gap.how.'.$key), 'href' => $href, 'action' => $href ? t('gap.action.'.$key) : null,
+        return ['key' => $key, 'how' => t('gap.how.'.$key, $text), 'href' => $href, 'action' => $href ? t('gap.action.'.$key) : null,
             'who' => $can || $roles === [] ? null : self::who($key, $roles)];
     }
 
@@ -97,10 +98,11 @@ final class Gap
     }
 
     /** "Bunu koordinatör ya da Üstad yapabilir." Özel cümlesi olan eksik (ör. ilmî onay) onu kullanır. */
-    private static function who(string $key, array $roles): string
+    private static function who(string $key, array $roles): ?string
     {
         if (Msg::has('gap.whoOf.'.$key)) {
-            return t('gap.whoOf.'.$key);
+            // Boş cümle: kimin yapacağı "nasıl" cümlesinde zaten yazar (tema onayı).
+            return t('gap.whoOf.'.$key) ?: null;
         }
         // Cümle içinde küçük harf; "Üstad" unvandır, büyük kalır.
         $names = array_map(fn ($r) => $r === 'ustad' ? t('api.roles.'.$r) : mb_strtolower(t('api.roles.'.$r)), $roles);

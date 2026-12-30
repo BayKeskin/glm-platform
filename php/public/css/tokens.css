@@ -97,6 +97,8 @@
   --l-sheet-width: 760px;
   --l-notes-width: 280px;
   --l-side-width: 220px;
+  --l-card-side: 340px;
+  --l-window-width: 560px;
   --l-radius-sheet: 6px;
   --m-fast: 150ms;
   --m-base: 200ms;

@@ -20,9 +20,9 @@
 <section class="s-section">
   <h2 class="s-heading">{{ t($p.'rules') }}</h2>
   @if (! $d['rules'])<p class="s-text">{{ t($p.'noRules') }}</p>@endif
-  <ul class="ad-plain">
+  <ul class="yn-plain">
     @foreach ($d['rules'] as $r)
-      <li class="ad-item">
+      <li class="yn-item">
         <span class="s-text"><strong>{{ $r['genreName'] }}</strong></span>
         @if ($r['image'])<span class="s-small">{{ t($p.'ruleImage', ['formats' => implode(', ', $r['image']['mime']), 'mb' => round($r['image']['maxBytes'] / 1e6)]) }}</span>@endif
         @if ($r['video'])<span class="s-small">{{ t($p.'ruleVideo', ['formats' => implode(', ', $r['video']['mime']), 'mb' => round($r['video']['maxBytes'] / 1e6), 'seconds' => $r['video']['maxSeconds']]) }}@if ($r['video']['afterScript']) {{ t($p.'afterScript') }}@endif</span>@endif
@@ -36,9 +36,9 @@
 <section class="s-section">
   <h2 class="s-heading">{{ t($p.'files') }}</h2>
   @if (! $d['items'])<p class="s-text">{{ t($p.'noFiles') }}</p>@endif
-  <ul class="ad-plain">
+  <ul class="yn-plain">
     @foreach ($d['items'] as $i => $m)
-      <li class="ad-item">
+      <li class="yn-item">
         <span class="s-text">{{ $m['kind'] === 'link' ? $m['externalUrl'] : ($m['fileName'] ?? t($p.'kind_'.$m['kind'])) }}
           <x-status-label :kind="$kind($m['status'])">{{ t($p.'status_'.$m['status']) }}</x-status-label></span>
         <span class="s-small">{{ t($p.'kind_'.$m['kind']) }}@if ($m['failureReason']) · {{ $m['failureReason'] }}@endif</span>

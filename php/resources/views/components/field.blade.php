@@ -1,5 +1,6 @@
 {{-- Etiketli alan (Field.tsx). Alan altı uyarı ya da yardım metni aria-describedby ile bağlanır. Şifre hiç yeniden doldurulmaz.
      type=text|email|password|number|time|tel|date|textarea|select; select için options = [değer => etiket]. --}}
+@aware(['window' => null])
 @props(['name', 'label', 'type' => 'text', 'value' => null, 'hint' => null, 'help' => null, 'required' => false, 'options' => [], 'autocomplete' => null, 'id' => null])
 @php
   $help ??= $hint;
@@ -15,11 +16,13 @@
       }
   }
   $key = str_replace(['[]', '[', ']'], ['', '.', ''], $name);
-  $err = (session('qlm_fields') ?? [])[$key] ?? null;
+  // Pencere içinde yalnızca o pencereden dönen hata ve eski değer kullanılır; aynı adlı alanlar birbirine karışmaz.
+  $mine = old('_window') === $window;
+  $err = $mine ? ((session('qlm_fields') ?? [])[$key] ?? null) : null;
   // Aynı ekranda aynı adlı iki alan varsa (ör. sezon düzenleme ve yeni sezon) etiket doğru alana bağlansın diye id verilir.
-  $id ??= 'f-'.preg_replace('/[^a-z0-9]+/i', '-', $name);
+  $id ??= 'f-'.($window ? $window.'-' : '').preg_replace('/[^a-z0-9]+/i', '-', $name);
   $note = $err ? $id.'-e' : ($help ? $id.'-h' : null);
-  $current = $type === 'password' ? '' : old($key, $value);
+  $current = $type === 'password' ? '' : ($mine ? old($key, $value) : $value);
 @endphp
 <div class="f-field">
   <label for="{{ $id }}" class="f-label">{{ $label }}</label>

@@ -18,121 +18,148 @@
 @endphp
 @extends('layouts.app', ['title' => t('admin.season.metaTitle'), 'mainClass' => 's-wide', 'styles' => ['studio', 'admin'], 'noindex' => true])
 @section('content')
-@include('admin.crumbs', ['title' => t('admin.season.title')])
+<x-admin-head :title="t('admin.season.title')" :saved="$saved">
+  @if ($page['canEdit'])
+    <x-slot:action>
+      <x-window window="w-new" :title="t('admin.season.newTitle')" :label="t('admin.season.newTitle')" :kind="$sel ? 'sec' : 'pri'">
+        <x-form :action="$base.'/yeni'" name="new" :submit="t('admin.season.newSubmit')">
+          <div class="f-row">
+            <x-field name="year" id="f-new-year" type="number" :label="t('admin.season.year').' *'" :value="$nextYear" :min="$minYear" :max="$maxYear" step="1" :help="$yearHelp"/>
+            <x-field name="appealDays" id="f-new-appealDays" type="number" :label="t('admin.season.appealDays').' *'" value="7" min="1" max="60" step="1" :help="t('admin.season.appealDaysHelp')"/>
+          </div>
+          <x-field name="name_tr" id="f-new-name" :label="t('admin.season.name').' *'"/>
+          @foreach ($dates as $k)<x-field :name="$k" :id="'f-new-'.$k" type="datetime-local" :label="t('admin.season.date_'.$k).' *'"/>@endforeach
+        </x-form>
+      </x-window>
+    </x-slot:action>
+  @endif
+</x-admin-head>
 @include('admin.picker', ['code' => 'K-02', 'seasons' => $page['seasons'], 'selected' => $sel['id'] ?? null])
 @if ($sel)
-  <section class="s-section">
-    <h2 class="s-heading">{{ t('admin.season.seasonTitle', ['year' => $sel['year']]) }}</h2>
-    <p class="s-text"><x-status-label kind="secondary">{{ t('admin.status.'.$sel['status']) }}</x-status-label> {{ $sel['rulesLocked'] ? t('admin.season.locked') : t('admin.season.unlocked') }}</p>
-    <h3 class="s-heading">{{ t('admin.season.blockersTitle') }}</h3>
-    @if ($sel['nextStatus'] === null)
-      <p class="s-text">{{ t('admin.season.last') }}</p>
+  @php($next = $sel['nextStatus'] ? t('admin.status.'.$sel['nextStatus']) : null)
+  <x-card :title="t('admin.season.seasonTitle', ['year' => $sel['year']])">
+    <x-slot:status><x-status-label kind="secondary">{{ t('admin.status.'.$sel['status']) }}</x-status-label></x-slot:status>
+    @if ($page['canEdit'] && $next && ! $sel['blockers'])
+      <x-slot:actions>
+        @if ($sel['status'] === 'draft')
+          <x-act :action="$base.'/duyur'" :fields="['seasonId' => $sel['id']]" kind="pri">{{ t('admin.season.announce') }}</x-act>
+        @else
+          <x-act-confirm window="w-advance" :action="$base.'/gecis'" kind="sec" :label="t('admin.season.advance', ['to' => $next])"
+            :consequence="t('admin.season.advanceConsequence', ['to' => $next])" :confirm="t('admin.season.advanceConfirm')">
+            <input type="hidden" name="seasonId" value="{{ $sel['id'] }}"><input type="hidden" name="from" value="{{ $sel['status'] }}">
+          </x-act-confirm>
+        @endif
+      </x-slot:actions>
+    @endif
+    <p class="yn-soft">{{ $sel['rulesLocked'] ? t('admin.season.locked') : t('admin.season.unlocked') }}</p>
+    <h3 class="yn-legend">{{ t('admin.season.blockersTitle') }}</h3>
+    @if ($next === null)
+      <p class="yn-text">{{ t('admin.season.last') }}</p>
     @elseif (! $sel['blockers'])
-      <p class="s-text">{{ t('admin.season.ready', ['to' => t('admin.status.'.$sel['nextStatus'])]) }}</p>
+      <p class="yn-text">{{ t('admin.season.ready', ['to' => $next]) }}</p>
     @else
-      <p class="s-text">{{ t('admin.season.blocked', ['to' => t('admin.status.'.$sel['nextStatus'])]) }}</p>
-      <ul class="ad-plain">
-        @foreach ($sel['blockerFixes'] as $b)<x-gap class="s-text" :fix="$b['fix']" data-gap="{{ $b['fix']['key'] }}">{{ $b['text'] }}</x-gap>@endforeach
+      <p class="yn-text">{{ t('admin.season.blocked', ['to' => $next]) }}</p>
+      <ul class="yn-plain">
+        @foreach ($sel['blockerFixes'] as $b)<x-gap class="yn-text" :fix="$b['fix']" data-gap="{{ $b['fix']['key'] }}">{{ $b['text'] }}</x-gap>@endforeach
       </ul>
     @endif
-    @if ($page['canEdit'] && $sel['nextStatus'] && ! $sel['blockers'])
-      <div class="ad-row">
-        @if ($sel['status'] === 'draft')
-          <form method="POST" action="{{ $base }}/duyur">@csrf<input type="hidden" name="seasonId" value="{{ $sel['id'] }}"><x-primary-button type="submit">{{ t('admin.season.announce') }}</x-primary-button></form>
-        @else
-          <x-confirm-link :action="$base.'/gecis'" :label="t('admin.season.advance', ['to' => t('admin.status.'.$sel['nextStatus'])])"
-            :consequence="t('admin.season.advanceConsequence', ['to' => t('admin.status.'.$sel['nextStatus'])])" :confirm="t('admin.season.advanceConfirm')">
-            <input type="hidden" name="seasonId" value="{{ $sel['id'] }}"><input type="hidden" name="from" value="{{ $sel['status'] }}">
-          </x-confirm-link>
-        @endif
-      </div>
-    @endif
-  </section>
+  </x-card>
 
-  <section class="s-section" id="donem">
-    <h2 class="s-heading">{{ t('admin.season.datesTitle') }}</h2>
-    @if (! $editable)<p class="s-small">{{ t('admin.season.datesLocked') }}</p>@endif
-    <x-form :action="$base.'/kaydet'" name="season" :submit="$page['canEdit'] ? t('admin.season.save') : null">
-      <input type="hidden" name="seasonId" value="{{ $sel['id'] }}">
-      <x-field name="name_tr" :label="t('admin.season.name').' *'" :value="$sel['name']['tr'] ?? ''" :disabled="! $page['canEdit']"/>
-      @if (! $editable)<input type="hidden" name="year" value="{{ $sel['year'] }}">@endif
-      <x-field name="year" type="number" :label="t('admin.season.year').' *'" :value="$sel['year']" :disabled="! $editable"
-        :min="min($minYear, $sel['year'])" :max="$maxYear" step="1" :help="$editable ? $yearHelp : null"/>
-      <x-field name="appealDays" type="number" :label="t('admin.season.appealDays').' *'" :value="$sel['appealDays']" :disabled="! $page['canEdit']"
-        min="1" max="60" step="1" :help="$page['canEdit'] ? t('admin.season.appealDaysHelp') : null"/>
-      @foreach ($dates as $k)
-        @if (! $editable)<input type="hidden" name="{{ $k }}" value="{{ $local($sel['dates'][$k]) }}">@endif
-        <x-field :name="$k" type="datetime-local" :label="t('admin.season.date_'.$k).' *'" :value="$local($sel['dates'][$k])" :disabled="! $editable"/>
-      @endforeach
-    </x-form>
-  </section>
+  <x-card :title="t('admin.season.datesTitle')" id="donem">
+    @if ($page['canEdit'])
+      <x-slot:actions>
+        <x-window window="w-edit" :title="t('admin.season.editWindow')" :sub="t('admin.season.seasonTitle', ['year' => $sel['year']])" :label="t('admin.edit')" small>
+          <x-form :action="$base.'/kaydet'" name="season" :submit="t('admin.season.save')">
+            <input type="hidden" name="seasonId" value="{{ $sel['id'] }}">
+            <x-field name="name_tr" :label="t('admin.season.name').' *'" :value="$sel['name']['tr'] ?? ''"/>
+            <div class="f-row">
+              @if ($editable)
+                <x-field name="year" type="number" :label="t('admin.season.year').' *'" :value="$sel['year']" :min="min($minYear, $sel['year'])" :max="$maxYear" step="1" :help="$yearHelp"/>
+              @else
+                <input type="hidden" name="year" value="{{ $sel['year'] }}">
+              @endif
+              <x-field name="appealDays" type="number" :label="t('admin.season.appealDays').' *'" :value="$sel['appealDays']" min="1" max="60" step="1" :help="t('admin.season.appealDaysHelp')"/>
+            </div>
+            @foreach ($dates as $k)
+              @if ($editable)<x-field :name="$k" type="datetime-local" :label="t('admin.season.date_'.$k).' *'" :value="$local($sel['dates'][$k])"/>
+              @else<input type="hidden" name="{{ $k }}" value="{{ $local($sel['dates'][$k]) }}">@endif
+            @endforeach
+            @if (! $editable)<p class="yn-soft">{{ t('admin.season.datesLocked') }}</p>@endif
+          </x-form>
+        </x-window>
+        @if (! $editable && $sel['status'] !== 'archived')
+          <x-window window="w-extend" :title="t('admin.season.extendTitle')" :sub="t('admin.season.seasonTitle', ['year' => $sel['year']])" :label="t('admin.season.extendButton')" small>
+            <x-form :action="$base.'/uzatma'" name="extend" :submit="t('admin.season.extendSubmit')">
+              <input type="hidden" name="seasonId" value="{{ $sel['id'] }}">
+              <p class="yn-soft">{{ t('admin.season.extendHelp') }}</p>
+              <x-field name="field" type="select" :label="t('admin.season.extField').' *'" :options="collect($extFields)->mapWithKeys(fn ($x) => [$x => t('admin.season.ext_'.$x)])->all()"/>
+              <x-field name="newValue" type="datetime-local" :label="t('admin.season.extNew').' *'"/>
+              <x-field name="reason" type="textarea" :label="t('admin.season.extReason').' *'" rows="3" maxlength="500"/>
+            </x-form>
+          </x-window>
+        @endif
+      </x-slot:actions>
+    @endif
+    @if (! $editable)<p class="yn-soft">{{ t('admin.season.datesLocked') }}</p>@endif
+    <dl class="yn-kv">
+      <div><dt>{{ t('admin.season.name') }}</dt><dd>{{ $sel['name']['tr'] ?? '—' }}</dd></div>
+      @foreach ($dates as $k)<div><dt>{{ t('admin.season.date_'.$k) }}</dt><dd>{{ $sel['dates'][$k] ? $when($sel['dates'][$k]) : t('admin.season.dateNone') }}</dd></div>@endforeach
+      <div><dt>{{ t('admin.season.appealLabel') }}</dt><dd>{{ t('admin.season.days', ['n' => $sel['appealDays']]) }}</dd></div>
+    </dl>
+  </x-card>
 
   @if ($sel['extensions'])
-    <section class="s-section">
-      <h2 class="s-heading">{{ t('admin.season.extTitle') }}</h2>
-      <ul class="ad-plain">
+    <x-card :title="t('admin.season.extTitle')">
+      <ul class="yn-rows">
         @foreach ($sel['extensions'] as $e)
-          <li class="ad-item">
-            <span class="s-text">{{ t('admin.season.extLine', ['field' => t('admin.season.ext_'.$e['field']), 'from' => $when($e['oldValue']), 'to' => $when($e['newValue']), 'who' => $e['proposedBy']]) }}
-              <x-status-label :kind="$e['status'] === 'approved' ? 'green' : 'yellow'">{{ t('admin.season.extStatus_'.$e['status']) }}</x-status-label></span>
-            <span class="s-small">{{ $e['reason'] }}</span>
-            @if ($e['canApprove'])<x-post-link :action="$base.'/uzatma-onay'" :fields="['extensionId' => $e['id']]">{{ t('admin.season.extApprove') }}</x-post-link>@endif
+          <li>
+            <div class="yn-row-main">
+              <span class="yn-row-title">{{ t('admin.season.extLine', ['field' => t('admin.season.ext_'.$e['field']), 'from' => $when($e['oldValue']), 'to' => $when($e['newValue']), 'who' => $e['proposedBy']]) }}
+                <x-status-label :kind="$e['status'] === 'approved' ? 'green' : 'yellow'">{{ t('admin.season.extStatus_'.$e['status']) }}</x-status-label></span>
+              <span class="yn-soft">{{ $e['reason'] }}</span>
+            </div>
+            @if ($e['canApprove'])<x-act :action="$base.'/uzatma-onay'" :fields="['extensionId' => $e['id']]" small>{{ t('admin.season.extApprove') }}</x-act>@endif
           </li>
         @endforeach
       </ul>
-    </section>
-  @endif
-
-  @if ($page['canEdit'] && ! $editable && $sel['status'] !== 'archived')
-    <section class="s-section">
-      <h2 class="s-heading">{{ t('admin.season.extendTitle') }}</h2>
-      <p class="s-small">{{ t('admin.season.extendHelp') }}</p>
-      <x-form :action="$base.'/uzatma'" name="extend" :submit="t('admin.season.extendSubmit')" submit-as-link>
-        <input type="hidden" name="seasonId" value="{{ $sel['id'] }}">
-        <x-field name="field" type="select" :label="t('admin.season.extField')" :options="collect($extFields)->mapWithKeys(fn ($x) => [$x => t('admin.season.ext_'.$x)])->all()"/>
-        <x-field name="newValue" type="datetime-local" :label="t('admin.season.extNew').' *'"/>
-        <x-field name="reason" type="textarea" :label="t('admin.season.extReason').' *'" rows="3" maxlength="500"/>
-      </x-form>
-    </section>
-  @endif
-
-  @if ($page['canEdit'] && $sel['canCancel'])
-    <section class="s-section">
-      <x-confirm-action :action="$base.'/iptal'" :label="t('admin.season.cancel')" :consequence="t('admin.season.cancelConsequence')" :confirm="t('admin.season.cancelConfirm')" :cancel="t('admin.cancel')">
-        <input type="hidden" name="seasonId" value="{{ $sel['id'] }}">
-        <x-field name="reason" :label="t('admin.season.cancelReason').' *'" maxlength="500"/>
-      </x-confirm-action>
-    </section>
+    </x-card>
   @endif
 @else
-  <p class="s-text">{{ t('admin.season.noSeason') }}</p>
+  <p class="yn-soft">{{ t('admin.season.noSeason') }}</p>
 @endif
 
-@if ($page['canEdit'])
-  <section class="s-section">
-    {{-- Karar (Hocam, 2026-12-10): sezon açık bir "Sezonu oluştur" düğmesiyle kurulur. Form kapalı durur; açılınca
-         ekrandaki tek görünür asıl eylem odur. Hiç sezon yoksa form baştan açıktır. --}}
-    <details class="rv-details" @if(session('qlm_form') === 'new' || ! $sel) open @endif>
-      <summary>{{ t('admin.season.newTitle') }}</summary>
-      <x-form :action="$base.'/yeni'" name="new" :submit="t('admin.season.newSubmit')">
-        <x-field name="year" id="f-new-year" type="number" :label="t('admin.season.year').' *'" :value="$nextYear" :min="$minYear" :max="$maxYear" step="1" :help="$yearHelp"/>
-        <x-field name="name_tr" id="f-new-name" :label="t('admin.season.name').' *'"/>
-        <x-field name="appealDays" id="f-new-appealDays" type="number" :label="t('admin.season.appealDays').' *'" value="7" min="1" max="60" step="1" :help="t('admin.season.appealDaysHelp')"/>
-        @foreach ($dates as $k)<x-field :name="$k" :id="'f-new-'.$k" type="datetime-local" :label="t('admin.season.date_'.$k).' *'"/>@endforeach
-      </x-form>
-    </details>
-  </section>
+<x-card :title="t('admin.season.programTitle')">
+  @if ($page['canEdit'])
+    <x-slot:actions>
+      <x-window window="w-program" :title="t('admin.season.programEdit')" :label="t('admin.edit')" small>
+        <x-form :action="$base.'/program'" name="program" :submit="t('admin.season.programSave')">
+          <x-field name="name_tr" id="f-program-name" :label="t('admin.season.programName').' *'" :value="$p['name']['tr'] ?? ''"/>
+          <x-field name="organizer" :label="t('admin.season.organizer').' *'" :value="$p['organizer']"/>
+          <x-field name="regionCode" :label="t('admin.season.region')" :value="$p['regionCode'] ?? ''" maxlength="2"/>
+          <x-field name="defaultLanguage" :label="t('admin.season.defaultLanguage').' *'" :value="$p['defaultLanguage']"/>
+          <x-field name="timezone" :label="t('admin.season.timezone').' *'" :value="$p['timezone']"/>
+        </x-form>
+      </x-window>
+    </x-slot:actions>
+  @endif
+  <dl class="yn-kv">
+    <div><dt>{{ t('admin.season.programName') }}</dt><dd>{{ $p['name']['tr'] ?? '—' }}</dd></div>
+    <div><dt>{{ t('admin.season.programShort') }}</dt><dd>{{ $p['slug'] }}</dd></div>
+    <div><dt>{{ t('admin.season.organizer') }}</dt><dd>{{ $p['organizer'] }}</dd></div>
+    <div><dt>{{ t('admin.season.region') }}</dt><dd>{{ $p['regionCode'] ?? '—' }}</dd></div>
+    <div><dt>{{ t('admin.season.defaultLanguage') }}</dt><dd>{{ $p['defaultLanguage'] }}</dd></div>
+    <div><dt>{{ t('admin.season.timezone') }}</dt><dd>{{ $p['timezone'] }}</dd></div>
+  </dl>
+</x-card>
+@if ($sel && $page['canEdit'] && $sel['canCancel'])
+  <x-card :title="t('admin.season.dangerTitle')">
+    <x-slot:actions>
+      <x-act-confirm window="w-cancel" :action="$base.'/iptal'" :label="t('admin.season.cancel')" :sub="t('admin.season.seasonTitle', ['year' => $sel['year']])" :consequence="t('admin.season.cancelConsequence')" :confirm="t('admin.season.cancelConfirm')" small>
+        <input type="hidden" name="seasonId" value="{{ $sel['id'] }}">
+        <x-field name="reason" :label="t('admin.season.cancelReason').' *'" :help="t('admin.reasonHelp')" maxlength="500"/>
+      </x-act-confirm>
+    </x-slot:actions>
+    <p class="yn-soft">{{ t('admin.season.cancelConsequence') }}</p>
+  </x-card>
 @endif
-
-<section class="s-section">
-  <h2 class="s-heading">{{ t('admin.season.programTitle') }}</h2>
-  <x-form :action="$base.'/program'" name="program" :submit="$page['canEdit'] ? t('admin.season.programSave') : null" submit-as-link>
-    <x-field name="name_tr" id="f-program-name" :label="t('admin.season.programName').' *'" :value="$p['name']['tr'] ?? ''" :disabled="! $page['canEdit']"/>
-    <x-field name="shortName" :label="t('admin.season.programShort')" :value="$p['slug']" disabled/>
-    <x-field name="organizer" :label="t('admin.season.organizer').' *'" :value="$p['organizer']" :disabled="! $page['canEdit']"/>
-    <x-field name="regionCode" :label="t('admin.season.region')" :value="$p['regionCode'] ?? ''" maxlength="2" :disabled="! $page['canEdit']"/>
-    <x-field name="defaultLanguage" :label="t('admin.season.defaultLanguage').' *'" :value="$p['defaultLanguage']" :disabled="! $page['canEdit']"/>
-    <x-field name="timezone" :label="t('admin.season.timezone').' *'" :value="$p['timezone']" :disabled="! $page['canEdit']"/>
-  </x-form>
-</section>
 @endsection

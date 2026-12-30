@@ -12,7 +12,7 @@
     const list = document.createElement('ul');
     const id = `tags-${++seq}`;
     list.id = id;
-    list.className = 'ad-tags';
+    list.className = 'yn-tags';
     list.setAttribute('role', 'listbox');
     list.hidden = true;
     input.removeAttribute('list');

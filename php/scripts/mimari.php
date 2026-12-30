@@ -5,6 +5,8 @@
  * - Okur tarafı (app/Modules/Reader, app/Http/Controllers/Reader) yalnızca reader_* görünümlerini sorgular;
  *   works, work_parts, part_revisions tablolarını adıyla anamaz.
  * - Hakem tarafı (app/Modules/Judging/Judge*) yalnızca judge_* görünümlerini kullanır.
+ * - Sınıf adı "ad-" ile başlamaz: reklam engelleyiciler (EasyList: .ad-item, .ad-row, .ad-scroll …) bu öğeleri
+ *   gizler. Yönetim paneli öneki "yn-"dir (2026-12-11: canlıda K-07 tabloları ve K-21 listesi görünmedi).
  */
 $root = dirname(__DIR__);
 $rules = [
@@ -26,6 +28,13 @@ foreach ($rules as $rule) {
                     $bad[] = substr($f->getPathname(), strlen($root) + 1).": '{$t}' tablosu okur/hakem kodunda kullanılamaz";
                 }
             }
+        }
+    }
+}
+foreach (['resources/views', 'public/css', 'public/js'] as $d) {
+    foreach (new RecursiveIteratorIterator(new RecursiveDirectoryIterator("$root/$d")) as $f) {
+        if ($f->isFile() && preg_match('/\b(?:class(?:Name)?\s*=\s*["\'][^"\']*|\.)\bad-[a-z0-9]/i', (string) file_get_contents($f->getPathname()))) {
+            $bad[] = substr($f->getPathname(), strlen($root) + 1).': "ad-" önekli sınıf reklam engelleyicide gizlenir; "yn-" kullanın';
         }
     }
 }

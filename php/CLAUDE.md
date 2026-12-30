@@ -32,7 +32,7 @@ php artisan qlm:yedek | qlm:yedek-deneme | qlm:alan-anahtari            # yedek,
 | `app/Http/Controllers/<Grup>` | Ekran denetleyicileri (Reader, Account, Studio, Panel, Admin, Judging, Guardian) |
 | `routes/web/*.php` | Dilim başına yol dosyası; yol `Screens::pattern('O-05')`, ad ekran kodu |
 | `routes/tasks.php` | İşçiler (cron): artisan komutu + `TaskRunner::run()` + `Schedule::...->withoutOverlapping()` |
-| `resources/views/<grup>` | Blade ekranları; ortak bileşenler `components/` (x-site-header, x-primary-button, x-text-link, x-confirm-action, x-status-label, x-kicker, x-rule, x-prose, x-field, x-form-error, x-subbar) |
+| `resources/views/<grup>` | Blade ekranları; ortak bileşenler `components/` (x-site-header, x-primary-button, x-text-link, x-confirm-action, x-status-label, x-kicker, x-rule, x-prose, x-field, x-form-error, x-subbar); yönetim için x-admin-head, x-card, x-window, x-act-confirm (onay penceresi), x-act (tek düğmelik gönderim) |
 | `public/css` | `tokens.css` (üretilir), `base.css`, `header.css`, ekran grubu başına bir dosya (layout'a `styles` ile) |
 | `resources/messages/tr.json` | Arayüz metinleri (ICU). Türkçe metin bileşende yazılmaz: `t('anahtar', [...])` |
 | `database/sql` | Sıralı SQL göçleri (`DELIMITER $$` destekli, `{{COLLATE}}` yer tutucusu) |

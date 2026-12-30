@@ -54,7 +54,9 @@ class UsersService
             $b->whereExists(fn ($x) => $x->from('staff_roles as sr')->whereColumn('sr.account_id', 'a.id')->where('sr.role', $f['rol'])
                 ->whereNull('sr.revoked_at')->where(fn ($v) => $v->whereNull('sr.valid_until')->orWhere('sr.valid_until', '>', Clock::db())));
         }
-        $total = $b->count();
+        // Özet cümlesi: süzgeçteki hesapların duruma göre sayısı.
+        $counts = (clone $b)->groupBy('a.status')->selectRaw('a.status, count(*) as n')->pluck('n', 'status')->map(fn ($n) => (int) $n)->all();
+        $total = array_sum($counts);
         $pages = max(1, (int) ceil($total / self::PAGE_SIZE));
         $page = min($pages, max(1, (int) $s('sayfa')));
         $rows = $b->orderByRaw('p.pen_name IS NULL')->orderBy('p.pen_name')->orderBy('a.id')->limit(self::PAGE_SIZE)->offset(($page - 1) * self::PAGE_SIZE)
@@ -65,7 +67,7 @@ class UsersService
         return ['items' => $rows->map(fn ($r) => ['id' => $r->id, 'penName' => $r->pen_name, 'contact' => $r->status === 'closed' ? null : ($r->email ?? $r->phone),
             'status' => $r->status, 'lastLoginAt' => Clock::parse($r->last_login_at),
             'roles' => ($roles[$r->id] ?? collect())->pluck('role')->unique()->map(fn ($c) => $names[$c] ?? $c)->values()->all()])->all(),
-            'total' => $total, 'page' => $page, 'pages' => $pages, 'filters' => $f, 'roleNames' => $names];
+            'total' => $total, 'counts' => $counts, 'page' => $page, 'pages' => $pages, 'filters' => $f, 'roleNames' => $names];
     }
 
     // ---------------------------------------------------------------- hesap

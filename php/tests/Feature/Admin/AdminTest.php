@@ -52,6 +52,8 @@ class AdminTest extends AdminCase
 
     private string $theo2;
 
+    private string $board3;
+
     private const RULES = ['weeklyBreak' => 1, 'maxMissedDays' => 3, 'minPartWords' => 5, 'childWeeklyParts' => 2, 'childUntilAge' => 14,
         'typoFixHours' => 24, 'reviewTargetHours' => 6, 'reviewDueHours' => 24, 'participationSerial' => 1, 'participationSingle' => 1,
         'consistencyBonusPct' => 5, 'judgeDivergence' => 15];
@@ -82,6 +84,7 @@ class AdminTest extends AdminCase
         $this->give($this->legalOfficer, 'legal_officer');
         $this->give($this->theo, 'board_member', ['theology']);
         $this->give($this->theo2, 'board_member', ['theology']);
+        $this->give($this->board3 = $this->account('y-kurul3'), 'board_member');
         // Sürmekte olan örnek sezonlar "önceki sezon etkin" eksiği doğurur; sınama süresince arşive alınır.
         DB::table('seasons')->whereIn('season_year', [2026, 2027])->update(['status' => 'archived']);
     }
@@ -98,13 +101,59 @@ class AdminTest extends AdminCase
         return $this->seasons->create($this->coord, ['year' => 2099, 'name' => ['tr' => 'Sınama 2099'], 'appealDays' => 7, 'dates' => $this->dates()]);
     }
 
+    /** Üç kurul üyesi onaylar (uzmanlık alanı aranmaz). */
+    private function approveTheme(string $id): void
+    {
+        foreach ([$this->theo, $this->theo2, $this->board3] as $b) {
+            $this->themes->approve($b, $id, 'tr');
+        }
+    }
+
+    public function test_tema_uc_kurul_uyesiyle_ya_da_tek_basina_superadminle_onaylanir(): void
+    {
+        $id = $this->season();
+        $approved = fn () => DB::table('themes')->where('season_id', $id)->value('approved_at') !== null;
+        $th = fn (string $me) => collect($this->themes->page($me, $id)['themes'])->firstWhere('language', 'tr');
+        $write = function (string $body) use ($id) {
+            $this->themes->save($this->coord, $id, 'tr', ['title' => 'Sınama', 'body' => $body]);
+            $this->themes->requestReview($this->coord, $id, 'tr');
+        };
+        $write('Bu bir sınama temasının uzun metnidir.');
+        $this->themes->approve($this->theo, $id, 'tr');
+        $this->assertSame('wrong_state', $this->code(fn () => $this->themes->approve($this->theo, $id, 'tr')), 'aynı üye iki kez sayılmaz');
+        $this->themes->approve($this->theo2, $id, 'tr');
+        $this->assertFalse($approved(), 'iki onay yetmez');
+        $this->assertCount(2, $th($this->coord)['approvedBy']);
+        $this->assertSame([false, false, true], [$th($this->coord)['canApprove'], $th($this->theo)['canApprove'], $th($this->board3)['canApprove']]);
+
+        // Metin değişince onaylar sıfırlanır; eski hâli gören üyenin onayı kaydedilmez.
+        $seen = $th($this->board3)['requestedAt'];
+        $write('Bu bir sınama temasının değişmiş metnidir.');
+        $this->assertSame([], $th($this->coord)['approvedBy']);
+        DB::table('themes')->where('season_id', $id)->update(['review_requested_at' => '2098-01-01 00:00:00']);
+        $this->assertSame('wrong_state', $this->code(fn () => $this->themes->approve($this->board3, $id, 'tr', $seen)));
+        $this->approveTheme($id);
+        $this->assertTrue($approved());
+
+        // Süperadminin onayı tek başına yeter.
+        $super = $this->account('y-super');
+        $this->give($super, 'superadmin');
+        $write('Bu bir sınama temasının üçüncü metnidir.');
+        $this->assertFalse($approved());
+        $this->as($this->pen($super))->get(href('K-03', [], ['sezon' => $id]))->assertOk()->assertSee(t('admin.theme.approve'))
+            ->assertSee('en az 3 kurul üyesinin onayı ile mümkündür')->assertDontSee('ilahiyat uzmanı');
+        $this->as($this->pen($super))->post(href('K-03').'/onay', ['seasonId' => $id, 'language' => 'tr', 'seen' => $th($super)['requestedAt']]);
+        $this->assertTrue($approved());
+        $this->assertSame('superadmin', DB::table('audit_log')->where('action', 'theme.approve')->where('actor_account_id', $super)->value('actor_role'));
+    }
+
     /** Tema onaylı, kategori ve formül hazır, yazım dönemindeki 2099 sezonu. */
     private function writingSeason(): string
     {
         $id = $this->season();
         $this->themes->save($this->coord, $id, 'tr', ['title' => 'Sınama', 'body' => 'Bu bir sınama temasının uzun metnidir.']);
         $this->themes->requestReview($this->coord, $id, 'tr');
-        $this->themes->approve($this->theo, $id, 'tr');
+        $this->approveTheme($id);
         $this->seasons->announce($this->coord, $id, 'draft');
         $this->give($this->theo, 'editor', ['theology'], ['season_id' => $id, 'language_code' => 'tr']);
         $this->themes->createCategory($this->coord, $id, ['genreCode' => 'story', 'levelCode' => 'high', 'section' => 'everyone', 'languageCode' => 'tr']);
@@ -134,13 +183,14 @@ class AdminTest extends AdminCase
         $this->themes->save($c, $id, 'tr', ['title' => 'Sınama', 'body' => 'Bu bir sınama temasının uzun metnidir.']);
         $this->assertSame('theme_request', $fix($c, 'theme_unapproved')['key']);
 
-        // Onay bekliyor: koordinatör onaylayamaz, kimin onaylayacağı yazar; ilmî kurul üyesine "Temayı onayla"
+        // Onay bekliyor: koordinatör onaylayamaz, kimin onaylayacağı yazar; kurul üyesine "Temayı onayla"
         $this->themes->requestReview($c, $id, 'tr');
         $f = $fix($c, 'theme_unapproved');
         $this->assertSame('theme_approve', $f['key']);
         $this->assertNull($f['href']);
-        $this->assertSame(t('gap.whoOf.theme_approve'), $f['who']);
-        // İlmî kurul üyesi K-02'yi görmez; aynı eksik ona kendi bağlantısıyla çıkar
+        $this->assertNull($f['who']);
+        $this->assertStringContainsString('en az 3 kurul üyesinin onayı ile mümkündür. Kurul üyelerine haber verin.', $f['how']);
+        // Kurul üyesi K-02'yi görmez; aynı eksik ona kendi bağlantısıyla çıkar
         $f = $this->seasons->blockerFixes($this->theo, DB::table('seasons')->where('id', $id)->first(), ['theme_unapproved'])[0]['fix'];
         $this->assertSame(href('K-03', [], ['sezon' => $id]), $f['href']);
         $this->assertSame(t('gap.action.theme_approve'), $f['action']);
@@ -171,13 +221,13 @@ class AdminTest extends AdminCase
         $this->themes->save($c, $id, 'tr', ['title' => 'Sınama', 'body' => 'Bu bir sınama temasının uzun metnidir.']);
         $this->assertSame('wrong_state', $this->code(fn () => $this->themes->approve($this->theo, $id, 'tr')), 'önce onaya gönderilmeli');
         $this->themes->requestReview($c, $id, 'tr');
-        $this->assertSame('forbidden', $this->code(fn () => $this->themes->approve($c, $id, 'tr')), 'ilmî ekip dışı onaylayamaz');
-        $this->themes->approve($this->theo, $id, 'tr');
+        $this->assertSame('forbidden', $this->code(fn () => $this->themes->approve($c, $id, 'tr')), 'kurul üyesi olmayan onaylayamaz');
+        $this->approveTheme($id);
         // Onaylı metin değişirse onay düşer
         $this->themes->save($c, $id, 'tr', ['title' => 'Sınama', 'body' => 'Bu bir sınama temasının değişmiş metnidir.']);
         $this->assertSame('blocked', $this->code(fn () => $this->seasons->announce($c, $id, 'draft')));
         $this->themes->requestReview($c, $id, 'tr');
-        $this->themes->approve($this->theo2, $id, 'tr');
+        $this->approveTheme($id);
         $this->seasons->announce($c, $id, 'draft');
         $this->assertSame('announced', $this->seasons->page($c, $id)['selected']['status']);
 

@@ -17,15 +17,15 @@
 @endphp
 @extends('layouts.app', ['title' => t($p.'title'), 'mainClass' => 's-wide', 'styles' => ['studio', 'admin'], 'noindex' => true])
 @section('content')
-@include('admin.crumbs', ['title' => t($p.'title')])
+<x-admin-head :title="t($p.'title')">
+  <x-slot:action><a href="{{ href('K-07', [], ['dil' => 'yeni']) }}" class="{{ $kind ? 'q-outline' : 'q-primary' }}">{{ t($p.'addLanguageButton') }}</a></x-slot:action>
+</x-admin-head>
 @if (session('k07_notice'))<x-notice kind="ok">{{ session('k07_notice') }}</x-notice>@endif
-@if (session('qlm_error') && ! $kind && ! session('qlm_form'))<x-notice kind="warn">{{ session('qlm_error') }}@if (session('qlm_fix')) <x-gap-fix :fix="session('qlm_fix')"/>@endif</x-notice>@endif
 
-<section class="s-section ad-k07">
-  <h2 class="s-heading">{{ t($p.'languagesTitle') }}</h2>
-  <p class="s-small">{{ t($p.'defaultLine', ['name' => $defaultName]) }}</p>
-  <div class="ad-scroll">
-    <table class="s-table ad-k07-table">
+<x-card :title="t($p.'languagesTitle')">
+  <p class="yn-soft">{{ t($p.'defaultLine', ['name' => $defaultName]) }}</p>
+  <div class="yn-frame">
+    <table class="yn-table is-stack">
       <thead><tr>
         <th scope="col">{{ t($p.'colLanguage') }}</th><th scope="col">{{ t($p.'colCode') }}</th><th scope="col">{{ t($p.'colDirection') }}</th>
         <th scope="col">{{ t($p.'colUi') }}</th><th scope="col">{{ t($p.'colContent') }}</th><th scope="col">{{ t($p.'colUsage') }}</th>
@@ -36,20 +36,20 @@
         <tr>
           <td><span dir="{{ $l['direction'] }}" lang="{{ $l['code'] }}">{{ $l['name'] }}</span>
             @if ($l['isDefault']) <x-status-label kind="accent">{{ t($p.'isDefault') }}</x-status-label>@endif</td>
-          <td>{{ $l['code'] }}</td>
-          <td>{{ t($p.'dir_'.$l['direction']) }}</td>
-          <td><x-status-label :kind="$l['uiEnabled'] ? 'green' : 'secondary'">{{ $onOff($l['uiEnabled']) }}</x-status-label></td>
-          <td><x-status-label :kind="$l['contentEnabled'] ? 'green' : 'secondary'">{{ $onOff($l['contentEnabled']) }}</x-status-label></td>
-          <td>{{ $LS::usageText($l['usage']) }}</td>
-          <td class="ad-k07-acts">
+          <td data-label="{{ t($p.'colCode') }}">{{ $l['code'] }}</td>
+          <td data-label="{{ t($p.'colDirection') }}">{{ t($p.'dir_'.$l['direction']) }}</td>
+          <td data-label="{{ t($p.'colUi') }}"><x-status-label :kind="$l['uiEnabled'] ? 'green' : 'secondary'">{{ $onOff($l['uiEnabled']) }}</x-status-label></td>
+          <td data-label="{{ t($p.'colContent') }}"><x-status-label :kind="$l['contentEnabled'] ? 'green' : 'secondary'">{{ $onOff($l['contentEnabled']) }}</x-status-label></td>
+          <td data-label="{{ t($p.'colUsage') }}">{{ $LS::usageText($l['usage']) }}</td>
+          <td class="is-acts"><div class="yn-acts">
             @if (! $l['isDefault'] && $l['uiEnabled'])
-              <x-post-link :action="$base.'/varsayilan'" :fields="['code' => $l['code']]">{{ t($p.'makeDefault') }}</x-post-link>
+              <x-act :action="$base.'/varsayilan'" :fields="['code' => $l['code']]" small>{{ t($p.'makeDefault') }}</x-act>
             @endif
-            <x-text-link :href="href('K-07', [], ['dil' => $l['code']])">{{ t($p.'edit') }}</x-text-link>
+            <a class="q-outline iyn-soft" href="{{ href('K-07', [], ['dil' => $l['code']]) }}">{{ t($p.'edit') }}</a>
             @if (! $l['isDefault'])
-              <x-text-link :href="href('K-07', [], ['sil-dil' => $l['code']])" class="q-danger">{{ t($p.'delete') }}</x-text-link>
+              <a class="q-outline iyn-soft is-danger" href="{{ href('K-07', [], ['sil-dil' => $l['code']]) }}">{{ t($p.'delete') }}</a>
             @endif
-          </td>
+          </div></td>
         </tr>
       @endforeach
       </tbody>
@@ -58,22 +58,15 @@
   @foreach ($d['languages'] as $l)
     @if ($l['lowEditors'])<x-notice kind="warn"><x-gap tag="span" :label="false" :fix="\App\Support\Gap::fix('low_editors')">{{ t($p.'lowEditorsOf', ['name' => $l['name']]) }}</x-gap></x-notice>@endif
   @endforeach
-  <div class="q-actions">
-    @if ($kind)
-      <x-text-link :href="href('K-07', [], ['dil' => 'yeni'])">{{ t($p.'addLanguageButton') }}</x-text-link>
-    @else
-      <x-primary-button :href="href('K-07', [], ['dil' => 'yeni'])">{{ t($p.'addLanguageButton') }}</x-primary-button>
-    @endif
-  </div>
-</section>
+</x-card>
 
-<section class="s-section ad-k07">
-  <h2 class="s-heading">{{ t($p.'regionsTitle') }}</h2>
+<x-card :title="t($p.'regionsTitle')">
+  <x-slot:actions><a class="q-outline iyn-soft" href="{{ href('K-07', [], ['bolge' => 'yeni']) }}">{{ t($p.'addRegionLink') }}</a></x-slot:actions>
   @foreach ($closedNoLegal as $r)
     <x-notice kind="warn"><x-gap tag="span" :label="false" :fix="\App\Support\Gap::fix('region_closed', [], ['bolge' => $r['code']])">{{ t($p.'closedWarn', ['names' => $r['name']]) }}</x-gap></x-notice>
   @endforeach
-  <div class="ad-scroll">
-    <table class="s-table ad-k07-table">
+  <div class="yn-frame">
+    <table class="yn-table is-stack">
       <thead><tr>
         <th scope="col">{{ t($p.'colRegion') }}</th><th scope="col">{{ t($p.'colCode') }}</th><th scope="col">{{ t($p.'colDefaultLanguage') }}</th>
         <th scope="col">{{ t($p.'colMinAge') }}</th><th scope="col">{{ t($p.'colGuardian') }}</th><th scope="col">{{ t($p.'colVote') }}</th>
@@ -84,35 +77,34 @@
       @foreach ($d['regions'] as $r)
         <tr>
           <td>{{ $r['name'] }}</td>
-          <td>{{ $r['code'] }}</td>
-          <td>{{ $r['defaultLanguageName'] }}</td>
-          <td>{{ $r['minAccountAge'] }}</td>
-          <td>{{ t($p.'underAge', ['n' => $r['guardianUntilAge']]) }}</td>
-          <td>{{ $r['fullVoteMinAge'] }}</td>
-          <td>{{ $r['legalReviewedAt'] ? \App\Support\Fmt::dateTime($r['legalReviewedAt'], 'd MMMM y') : t($p.'legalNone') }}</td>
+          <td data-label="{{ t($p.'colCode') }}">{{ $r['code'] }}</td>
+          <td data-label="{{ t($p.'colDefaultLanguage') }}">{{ $r['defaultLanguageName'] }}</td>
+          <td data-label="{{ t($p.'colMinAge') }}">{{ $r['minAccountAge'] }}</td>
+          <td data-label="{{ t($p.'colGuardian') }}">{{ t($p.'underAge', ['n' => $r['guardianUntilAge']]) }}</td>
+          <td data-label="{{ t($p.'colVote') }}">{{ $r['fullVoteMinAge'] }}</td>
+          <td data-label="{{ t($p.'colLegal') }}">{{ $r['legalReviewedAt'] ? \App\Support\Fmt::dateTime($r['legalReviewedAt'], 'd MMMM y') : t($p.'legalNone') }}</td>
           <td><x-status-label :kind="$r['isOpen'] ? 'green' : ($r['legalReviewedAt'] ? 'secondary' : 'red')">{{ $onOff($r['isOpen']) }}</x-status-label></td>
-          <td class="ad-k07-acts">
+          <td class="is-acts"><div class="yn-acts">
             @if ($r['isOpen'])
-              <span class="s-small">{{ t($p.'openLocked') }}</span>
+              <span class="yn-soft">{{ t($p.'openLocked') }}</span>
             @else
               @if ($r['legalReviewedAt'])
-                <x-post-link :action="$base.'/bolge-ac'" :fields="['code' => $r['code']]">{{ t($p.'openRegion') }}</x-post-link>
+                <x-act :action="$base.'/bolge-ac'" :fields="['code' => $r['code']]" small>{{ t($p.'openRegion') }}</x-act>
               @endif
-              <x-text-link :href="href('K-07', [], ['bolge' => $r['code']])">{{ t($p.'edit') }}</x-text-link>
-              <x-text-link :href="href('K-07', [], ['sil-bolge' => $r['code']])" class="q-danger">{{ t($p.'delete') }}</x-text-link>
+              <a class="q-outline iyn-soft" href="{{ href('K-07', [], ['bolge' => $r['code']]) }}">{{ t($p.'edit') }}</a>
+              <a class="q-outline iyn-soft is-danger" href="{{ href('K-07', [], ['sil-bolge' => $r['code']]) }}">{{ t($p.'delete') }}</a>
             @endif
-          </td>
+          </div></td>
         </tr>
       @endforeach
       </tbody>
     </table>
   </div>
-  <div class="q-actions"><x-text-link :href="href('K-07', [], ['bolge' => 'yeni'])">{{ t($p.'addRegionLink') }}</x-text-link></div>
-</section>
+</x-card>
 
 @if ($kind)
 <div class="s-scrim">
-<div class="s-modal ad-k07-modal" role="dialog" aria-modal="true" aria-labelledby="k07-modal-title">
+<div class="s-modal yn-k07-modal" role="dialog" aria-modal="true" aria-labelledby="k07-modal-title">
 
 @if ($kind === 'language')
   @php $l = $item; @endphp
@@ -142,27 +134,27 @@
       <x-check name="isDefault" value="1" :label="t($p.'makeDefaultCheck')" :disabled="! ($l['uiEnabled'] ?? false)"/>
       @if (! ($l['uiEnabled'] ?? false))<p class="f-help">{{ t($p.'defaultClosedHelp') }}</p>@endif
     @endif
-    <x-slot:secondary><x-text-link :href="$base">{{ t($p.'cancel') }}</x-text-link></x-slot:secondary>
+    <x-slot:secondary><a class="q-outline" href="{{ $base }}">{{ t($p.'cancel') }}</a></x-slot:secondary>
   </x-form>
   @if ($l)
     @php $list = ! $l['uiEnabled'] ? $l['uiChecks'] : (! $l['contentEnabled'] ? $l['contentChecks'] : []); @endphp
     @if ($list)
       <h2 class="s-heading">{{ t($p.(! $l['uiEnabled'] ? 'checksUi' : 'checksContent')) }}</h2>
-      <ul class="ad-plain ad-k07-checks">
+      <ul class="yn-plain yn-k07-checks">
         @foreach ($list as $c)
-          <li class="ad-k07-check">
-            <span class="s-text">{{ t($p.'check_'.$c['key'], ['value' => $c['value'] ?? 0]) }}</span>
+          <li class="yn-k07-check">
+            <span class="yn-text">{{ t($p.'check_'.$c['key'], ['value' => $c['value'] ?? 0]) }}</span>
             <x-status-label :kind="$c['met'] ? 'green' : 'red'">{{ $c['met'] ? t($p.'met') : t($p.'notMet') }}</x-status-label>
             @if (! $c['met'] && in_array($c['key'], $recordable, true))
-              <x-post-link :action="$base.'/olcut'" :fields="['code' => $l['code'], 'check' => $c['key']]">{{ t($p.'record') }}</x-post-link>
+              <x-act :action="$base.'/olcut'" :fields="['code' => $l['code'], 'check' => $c['key']]" small>{{ t($p.'record') }}</x-act>
             @endif
           </li>
         @endforeach
       </ul>
       @if (collect($list)->every(fn ($c) => $c['met']))
-        <x-post-link :action="$base.'/ac'" :fields="['code' => $l['code'], 'target' => $l['uiEnabled'] ? 'content' : 'ui']">{{ $l['uiEnabled'] ? t($p.'openContent') : t($p.'openUi') }}</x-post-link>
+        <x-act :action="$base.'/ac'" :fields="['code' => $l['code'], 'target' => $l['uiEnabled'] ? 'content' : 'ui']" small>{{ $l['uiEnabled'] ? t($p.'openContent') : t($p.'openUi') }}</x-act>
       @else
-        <p class="s-small">{{ t($p.'checksPending') }}</p>
+        <p class="yn-soft">{{ t($p.'checksPending') }}</p>
       @endif
     @else
       <x-notice kind="ok">{{ t($p.'allOpen') }}</x-notice>
@@ -204,7 +196,7 @@
       <x-field name="dataResidency" :label="t($p.'residency').' *'" :help="t($p.'residencyHelp')" :placeholder="t($p.'residencyPlaceholder')" maxlength="40" :value="$e['dataResidency'] ?? null"/>
       <x-field name="legalReviewedAt" type="date" :label="t($p.'legalReviewedAt')" :value="($e['legalReviewedAt'] ?? null)?->format('Y-m-d')"/>
     </div>
-    <x-slot:secondary><x-text-link :href="$base">{{ t($p.'cancel') }}</x-text-link></x-slot:secondary>
+    <x-slot:secondary><a class="q-outline" href="{{ $base }}">{{ t($p.'cancel') }}</a></x-slot:secondary>
   </x-form>
 
 @else
@@ -217,17 +209,17 @@
   @if ($blocked || $uses)
     <h1 class="s-title" id="k07-modal-title">{{ t($p.'cannotDeleteTitle', ['name' => $item['name']]) }}</h1>
     <x-notice kind="warn">{{ trim(($uses ?? '').' '.($blocked ?? '')) }}</x-notice>
-    @if ($uses)<p class="s-small">{{ t($p.($isLang ? 'moveFirstLanguage' : 'moveFirstRegion')) }}</p>@endif
-    <div class="q-actions"><x-text-link :href="$base">{{ t($p.'closeModal') }}</x-text-link></div>
+    @if ($uses)<p class="yn-soft">{{ t($p.($isLang ? 'moveFirstLanguage' : 'moveFirstRegion')) }}</p>@endif
+    <div class="q-actions"><a class="q-outline" href="{{ $base }}">{{ t($p.'closeModal') }}</a></div>
   @else
     <h1 class="s-title" id="k07-modal-title">{{ t($p.($isLang ? 'deleteLanguageTitle' : 'deleteRegionTitle'), ['name' => $item['name']]) }}</h1>
     <x-form-error/>
-    <p class="s-text">{{ t($p.($isLang ? 'deleteLanguageConsequence' : 'deleteRegionConsequence'), ['name' => $item['name'], 'code' => $item['code']]) }}</p>
+    <p class="yn-text">{{ t($p.($isLang ? 'deleteLanguageConsequence' : 'deleteRegionConsequence'), ['name' => $item['name'], 'code' => $item['code']]) }}</p>
     <form method="POST" action="{{ $base.($isLang ? '/dil-sil' : '/bolge-sil') }}" class="q-actions">
       @csrf
       <input type="hidden" name="code" value="{{ $item['code'] }}">
       <button type="submit" class="q-danger-fill">{{ t($p.($isLang ? 'confirmDeleteLanguage' : 'confirmDeleteRegion')) }}</button>
-      <x-text-link :href="$base">{{ t($p.'cancel') }}</x-text-link>
+      <a class="q-outline" href="{{ $base }}">{{ t($p.'cancel') }}</a>
     </form>
   @endif
 @endif

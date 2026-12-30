@@ -9,8 +9,8 @@ use Illuminate\Database\UniqueConstraintViolationException;
 use Illuminate\Support\Facades\DB;
 
 /**
- * K-03 tema ve kaynaklar, K-04 kategoriler (theme.service.ts). Tema ve kaynaklar ilmî onaydan (ilahiyat uzmanı kurul
- * üyesi) geçer; metin ya da kaynak değişince onay düşer. Yazım başlayınca tema, kaynak ve kategori kuralları sabittir.
+ * K-03 tema ve kaynaklar, K-04 kategoriler (theme.service.ts). Tema ve kaynaklar ilmî onaydan (en az üç
+ * kurul üyesi) geçer; metin ya da kaynak değişince onay düşer. Yazım başlayınca tema, kaynak ve kategori kuralları sabittir.
  */
 class ThemeService
 {
@@ -39,6 +39,7 @@ class ThemeService
     private static function unapprove(string $themeId): void
     {
         DB::table('themes')->where('id', $themeId)->update(['approved_by' => null, 'approved_at' => null, 'review_requested_at' => null]);
+        DB::table('theme_approvals')->where('theme_id', $themeId)->delete();
     }
 
     // ------------------------------------------------------------ K-03
@@ -51,20 +52,26 @@ class ThemeService
             ->get(['themes.id', 'themes.language_code', 'themes.title', 'themes.body', 'themes.approved_at', 'themes.review_requested_at', 'profiles.pen_name as approver']);
         $res = $themes->isEmpty() ? collect() : DB::table('theme_resources')->whereIn('theme_id', $themes->pluck('id')->all())
             ->orderBy('sort_order')->orderBy('title')->get()->groupBy('theme_id');
+        $votes = $themes->isEmpty() ? collect() : DB::table('theme_approvals as a')->join('profiles as p', 'p.account_id', '=', 'a.account_id')
+            ->whereIn('a.theme_id', $themes->pluck('id')->all())->orderBy('a.approved_at')->get(['a.theme_id', 'a.account_id', 'p.pen_name'])->groupBy('theme_id');
+        $can = $this->canApprove($me);
         $codes = collect(DB::table('languages')->where('content_enabled', true)->pluck('code'))->merge($themes->pluck('language_code'))->unique()
             ->sort(fn ($a, $b) => $a === $p->default_language ? -1 : ($b === $p->default_language ? 1 : strcmp($a, $b)))->values();
 
         return ['seasonId' => $s->id, 'seasonStatus' => $s->status, 'defaultLanguage' => $p->default_language,
-            'themes' => $codes->map(function ($code) use ($themes, $res) {
+            'themes' => $codes->map(function ($code) use ($themes, $res, $votes, $can, $me) {
                 $t = $themes->firstWhere('language_code', $code);
+                $by = $t ? ($votes[$t->id] ?? collect()) : collect();
+                $review = $t && $t->review_requested_at && ! $t->approved_at;
 
                 return ['language' => $code, 'title' => $t->title ?? '', 'body' => $t->body ?? '',
                     'status' => $t?->approved_at ? 'approved' : ($t?->review_requested_at ? 'review' : 'draft'),
-                    'approvedBy' => $t->approver ?? null, 'approvedAt' => Clock::parse($t->approved_at ?? null),
+                    'approvedBy' => $by->pluck('pen_name')->all() ?: array_filter([$t->approver ?? null]),
+                    'canApprove' => $review && $can && ! $by->contains('account_id', $me), 'requestedAt' => $t->review_requested_at ?? null, 'approvedAt' => Clock::parse($t->approved_at ?? null),
                     'resources' => ($t ? ($res[$t->id] ?? collect()) : collect())->map(fn ($x) => ['id' => $x->id, 'kind' => $x->kind, 'title' => $x->title,
                         'body' => $x->body, 'genreCode' => $x->genre_code, 'levelCode' => $x->level_code, 'sortOrder' => (int) $x->sort_order])->values()->all()];
             })->all(),
-            'canEdit' => ($r['has'])('coordinator'), 'canApprove' => $r['theology'], 'locked' => ! in_array($s->status, self::OPEN, true)];
+            'canEdit' => ($r['has'])('coordinator'), 'approvalsNeeded' => self::approvalsNeeded($s), 'locked' => ! in_array($s->status, self::OPEN, true)];
     }
 
     public function save(string $me, string $seasonId, mixed $language, array $b): void
@@ -80,8 +87,8 @@ class ThemeService
         DB::transaction(function () use ($s, $language, $title, $body, $me, $role) {
             $cur = DB::table('themes')->where('season_id', $s->id)->where('language_code', $language)->lockForUpdate()->first(['id', 'title']);
             if ($cur) {
-                DB::table('themes')->where('id', $cur->id)->update(['title' => $title, 'body' => $body, 'approved_by' => null, 'approved_at' => null,
-                    'review_requested_at' => null]);
+                DB::table('themes')->where('id', $cur->id)->update(['title' => $title, 'body' => $body]);
+                self::unapprove($cur->id);
             } else {
                 DB::table('themes')->insert(['id' => Secrets::uuid(), 'season_id' => $s->id, 'language_code' => $language, 'title' => $title, 'body' => $body]);
             }
@@ -103,33 +110,62 @@ class ThemeService
         $s = $this->base->season($seasonId);
         $t = $this->theme($s->id, $language);
         DB::transaction(function () use ($t, $s, $language, $me, $role) {
+            // Önceki hâle verilen onaylar yeni isteğe sayılmaz.
+            self::unapprove($t->id);
             DB::table('themes')->where('id', $t->id)->update(['review_requested_at' => Clock::db()]);
             AdminBase::audit($me, $role, 'theme.request_review', 'season', $s->id, ['new' => ['language' => $language]]);
         });
     }
 
-    /** Yalnızca onaya gönderilen hâl onaylanır: bu arada metin ya da kaynak değiştiyse onay kaydedilmez. */
+    /**
+     * Yalnızca onaya gönderilen hâl onaylanır: bu arada metin ya da kaynak değiştiyse onay kaydedilmez. Tema, gereken sayıda
+     * kurul üyesi onaylayınca onaylı sayılır; süperadminin onayı tek başına yeter (Hocam, 2026-12-30).
+     */
     public function approve(string $me, string $seasonId, mixed $language, ?string $seenRequestedAt = null): void
     {
-        $r = $this->base->need($me, 'board_member');
-        if (! $r['theology']) {
-            throw ApiError::forbidden();
-        }
+        [$role, $alone] = $this->approver($me) ?? throw ApiError::forbidden();
         $language = self::lang($language);
         $s = $this->base->season($seasonId);
-        $t = $this->theme($s->id, $language);
-        if (! $t->review_requested_at) {
-            throw ApiError::make(409, 'wrong_state', t('api.theme.notRequested'));
-        }
-        // Ekranın gösterdiği hâl (istek anı) verildiyse o hâlle karşılaştırılır.
-        $at = $seenRequestedAt ?? $t->review_requested_at;
-        DB::transaction(function () use ($t, $s, $language, $at, $me, $r) {
-            if (! DB::table('themes')->where('id', $t->id)->where('review_requested_at', $at)
-                ->update(['approved_by' => $me, 'approved_at' => Clock::db()])) {
+        $id = $this->theme($s->id, $language)->id;
+        DB::transaction(function () use ($id, $s, $language, $seenRequestedAt, $me, $role, $alone) {
+            $t = DB::table('themes')->where('id', $id)->lockForUpdate()->first(['approved_at', 'review_requested_at']);
+            // Ekranın gösterdiği hâl (istek anı) verildiyse o hâlle karşılaştırılır.
+            if ($seenRequestedAt !== null && $t?->review_requested_at !== $seenRequestedAt) {
                 throw ApiError::make(409, 'wrong_state', t('api.theme.changed'));
             }
-            AdminBase::audit($me, $r['role'], 'theme.approve', 'season', $s->id, ['new' => ['language' => $language]]);
+            if (! $t?->review_requested_at) {
+                throw ApiError::make(409, 'wrong_state', t('api.theme.notRequested'));
+            }
+            if ($t->approved_at || DB::table('theme_approvals')->where('theme_id', $id)->where('account_id', $me)->exists()) {
+                throw ApiError::make(409, 'wrong_state', t('api.theme.alreadyApproved'));
+            }
+            DB::table('theme_approvals')->insert(['theme_id' => $id, 'account_id' => $me, 'approved_at' => Clock::db()]);
+            $n = DB::table('theme_approvals')->where('theme_id', $id)->count();
+            $done = $alone || $n >= self::approvalsNeeded($s);
+            if ($done) {
+                DB::table('themes')->where('id', $id)->update(['approved_by' => $me, 'approved_at' => Clock::db()]);
+            }
+            AdminBase::audit($me, $role, 'theme.approve', 'season', $s->id, ['new' => ['language' => $language, 'approvals' => $n, 'approved' => $done]]);
         });
+    }
+
+    /** Temayı onaylayabilir mi: [rol, tek başına yeter mi]; yetkisi yoksa null. */
+    private function approver(string $me): ?array
+    {
+        $roles = $this->base->roles($me)->pluck('role');
+
+        return $roles->contains('superadmin') ? ['superadmin', true] : ($roles->contains('board_member') ? ['board_member', false] : null);
+    }
+
+    public function canApprove(string $me): bool
+    {
+        return $this->approver($me) !== null;
+    }
+
+    /** Gereken kurul üyesi onayı sayısı (seasons.rules theme_approvals). */
+    public static function approvalsNeeded(object $season): int
+    {
+        return max(1, (int) (AdminBase::json($season->rules)['theme_approvals'] ?? 3));
     }
 
     private static function resourceBody(array $b): array

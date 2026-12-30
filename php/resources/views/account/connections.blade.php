@@ -13,9 +13,9 @@
 @if (! $rows)
   <p class="s-text">{{ t($p.'none') }}</p>
 @else
-  <ul class="ad-plain">
+  <ul class="yn-plain">
     @foreach ($rows as $c)
-      <li class="ad-item">
+      <li class="yn-item">
         <span class="s-text"><strong>{{ $c['name'] }}</strong></span>
         <span class="s-small">{{ t($p.'colScopes') }}: {{ implode(', ', array_map(fn ($s) => t('identity.scope.'.$s), $c['scopes'])) }}</span>
         <span class="s-small">{{ t($p.'colAt') }}: {{ $date($c['grantedAt']) }}</span>
