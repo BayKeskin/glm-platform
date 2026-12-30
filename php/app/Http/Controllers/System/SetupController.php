@@ -12,6 +12,7 @@ use App\Modules\Ops\BackupDrill;
 use App\Modules\Ops\FieldRekey;
 use App\Modules\Setup\Bootstrapper;
 use App\Modules\Setup\SuperadminSetup;
+use App\Modules\Setup\TestAccounts;
 use App\Support\ApiError;
 use App\Support\ClientIp;
 use App\Support\Clock;
@@ -45,6 +46,7 @@ class SetupController extends Controller
         $error = null;
         $bootLog = null;
         $handover = null;
+        $testLog = null;
         $action = (string) $r->input('action');
         try {
             if ($action === 'migrate') {
@@ -62,6 +64,16 @@ class SetupController extends Controller
             } elseif ($action === 'superadmin') {
                 $handover = app(SuperadminSetup::class)->run($r->input('superPen'), $r->input('superBirth'));
                 $notice = t('setup.superDone', ['pen' => $handover['penName'], 'until' => Fmt::dateTime($handover['expiresAt'], 'd MMMM y HH:mm')]);
+            } elseif ($action === 'testaccounts') {
+                $testLog = app(TestAccounts::class)->run((string) $r->input('testList'));
+                $notice = t('setup.testDone');
+            } elseif ($action === 'testdelete') {
+                if (trim((string) $r->input('testConfirm')) !== t('setup.testPhrase')) {
+                    $error = t('setup.restoreConfirmWrong', ['phrase' => t('setup.testPhrase')]);
+                } else {
+                    $testLog = app(TestAccounts::class)->delete();
+                    $notice = t('setup.testDeleteDone');
+                }
             } elseif ($action === 'testmail') {
                 $to = trim((string) $r->input('to'));
                 if (! filter_var($to, FILTER_VALIDATE_EMAIL)) {
@@ -112,6 +124,9 @@ class SetupController extends Controller
             'bootLog' => $bootLog,
             'super' => self::pending() === [] && Bootstrapper::done() ? SuperadminSetup::status() : null,
             'superLink' => $handover['link'] ?? null,
+            'testLog' => $testLog,
+            'testCount' => self::pending() === [] && Bootstrapper::done() ? TestAccounts::count() : null,
+            'loginCode' => (bool) config('qlm.login_code', true),
             'bootDefaults' => config('qlm.first_ustad'),
             'extraRoles' => Bootstrapper::EXTRA_ROLES,
             'backups' => Backup::files(),

@@ -22,9 +22,9 @@ class RolesService
     private const ADULT_AGE = 18;
 
     /** Bu görevi alan hesap yarışma dışı işaretlenir ve iki adımlı doğrulama beklenir (F2). */
-    private const NONCOMPETING = ['superadmin', 'editor', 'judge', 'coordinator', 'ustad', 'board_member', 'data_officer'];
+    public const NONCOMPETING = ['superadmin', 'editor', 'judge', 'coordinator', 'ustad', 'board_member', 'data_officer'];
 
-    private const CONTEST_STATUSES = ['draft', 'active', 'completed', 'incomplete'];
+    public const CONTEST_STATUSES = ['draft', 'active', 'completed', 'incomplete'];
 
     public function __construct(private readonly AdminBase $base) {}
 
