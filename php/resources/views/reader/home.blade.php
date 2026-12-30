@@ -11,6 +11,20 @@
   <x-kicker>{{ implode(' · ', array_filter([$m['programName'], $m['organizer']])) }}</x-kicker>
 </div>
 
+@if ($waiting)
+  @php [$first, $rest] = [array_slice($waiting, 0, 6), array_slice($waiting, 6)]; @endphp
+  <section class="home-waiting" aria-labelledby="home-waiting-title">
+    <h2 id="home-waiting-title" class="home-continue-title"><x-kicker as="span" strong>{{ t('home.waiting.title') }}</x-kicker></h2>
+    <ul class="home-waiting-list">@each('reader.partials.waiting-row', $first, 'w')</ul>
+    @if ($rest)
+      <details class="home-how">
+        <summary>{{ t('home.waiting.more', ['n' => count($rest)]) }}</summary>
+        <ul class="home-waiting-list">@each('reader.partials.waiting-row', $rest, 'w')</ul>
+      </details>
+    @endif
+  </section>
+@endif
+
 @if ($continuing ?? [])
   <section class="home-continue" aria-labelledby="home-continue-title">
     <h2 id="home-continue-title" class="home-continue-title"><x-kicker as="span" strong>{{ t('home.continueTitle') }}</x-kicker></h2>

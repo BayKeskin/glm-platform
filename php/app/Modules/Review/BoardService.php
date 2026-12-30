@@ -216,7 +216,9 @@ class BoardService
                 'subject' => $this->subjectTitle($c), 'openedAt' => Clock::parse($c->opened_at), 'dueAt' => self::dueAt($c),
                 'status' => $c->status, 'outcome' => $c->outcome, 'decidedAt' => Clock::parse($c->decided_at),
                 'votesCast' => $t['cast']->count(), 'votesNeeded' => $t['needed'],
-                'mineVoted' => $t['votes']->contains('member_account_id', $me)];
+                'mineVoted' => $t['votes']->contains('member_account_id', $me),
+                // Oylar bir sonuca ulaştı mı: oyunu veren üye kararı kesinleştirebilir (Y-05 canFinalize).
+                'decidable' => $t['leading'] !== null];
             if ($c->status === 'open') {
                 $open[] = $item;
             } else {

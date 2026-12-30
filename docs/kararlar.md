@@ -457,3 +457,10 @@ Ayrıntılı adımlar `docs/canliya-cikis.md`. Barındırma sağlayıcısı hen�
 
 ### Yazarlar Bölümü başvurularını süperadmin de görür (2026-12-30)
 - Y-13'te süperadmin bütün açık başvuruları görür, kurul başvurularına görüş yazamaz (kurul oyu kapsam dışı). Kurul üyesi yeter sayının altındaysa ekran bunu söyler ve K-06'ya götürür.
+
+### Ana girişte "Seni bekleyenler" (Hocam, 2026-12-30)
+- Akış ana girişten başlar: O-01'in en üstünde kişinin rollerine göre bekleyen işler satır satır görünür, her satır işin ekranına götürür. Bekleyen iş yoksa blok hiç çizilmez. İlk altı satır açık, kalanı "n iş daha" altındadır; süresi dolan ya da çocuk güvenliğini ilgilendiren iş "Acil" sözcüğüyle öne alınır.
+- Kaynak `App\Modules\Waiting\WaitingService`'tir. Kendi yetki kuralı yoktur; sayıları işin kendi servisinden, o servisin yetki denetimiyle alır. Bir kaynak hata verirse satırı düşer, ana sayfa açılır.
+- Süperadmin kapsadığı rollerin işlerini görür; editörlük, hakemlik ve kurul oyu ona "bekleyen iş" olarak gelmez (göç 0020 kararı).
+- Sayı balonu kullanılmaz, sayı cümle içindedir (sakinlik kuralı).
+- Yeni bir iş kuyruğu eklenirse `WaitingService`'e satırı da eklenir.
