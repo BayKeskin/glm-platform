@@ -21,7 +21,7 @@
     @if ($a['resume'])<p class="s-text">{{ $a['resume'] }}</p>@endif
     @if ($a['publications'])
       <ul class="yn-plain">
-        @foreach ($a['publications'] as $pub)<li class="s-small">{{ $pub['name'] ?? '' }}, {{ $pub['place'] ?? '' }}, {{ $pub['year'] ?? '' }}</li>@endforeach
+        @foreach ($a['publications'] as $pub)<li class="s-small">{{ implode(', ', array_filter([$pub['name'] ?? '', $pub['place'] ?? '', $pub['year'] ?? ''])) }}</li>@endforeach
       </ul>
     @endif
     @if ($a['sample'])<p class="s-quote">{{ $a['sample'] }}</p>@endif
