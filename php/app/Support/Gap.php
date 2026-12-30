@@ -45,6 +45,7 @@ final class Gap
         'low_editors' => ['K-21', ['coordinator', 'ustad']],
         'mentor_role' => ['K-06', ['coordinator', 'ustad']],
         'empty_category' => ['K-04', ['coordinator', 'ustad']],
+        'applications_board_short' => ['K-06', ['coordinator', 'ustad']],
         // Hukuk ve bölge
         'legal_publish' => ['K-17', ['legal_officer']],
         'legal_unfinished' => ['K-17', ['legal_officer']],

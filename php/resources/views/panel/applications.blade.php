@@ -1,5 +1,5 @@
 {{-- Y-13 Başvuru değerlendirme (B10, B11). Başvuru kurulu Yazarlar Bölümü başvurularına, kurul ya da dalın Üstad'ı Usta
-     terfisine bakar. Diğer görüşler kendi görüşünden sonra açılır. Yeter sayıya ulaşınca karar verilir ve yazara bildirilir. --}}
+     terfisine bakar; süperadmin hepsini görür, kurul başvurularına görüş yazmaz. Diğer görüşler kendi görüşünden sonra açılır. Yeter sayıya ulaşınca karar verilir ve yazara bildirilir. --}}
 @php
   $p = 'faz2.board.';
   $ta = 'faz2.apply.';
@@ -11,6 +11,9 @@
 <x-form-error name="page"/>
 <p class="s-small">{{ t($p.'lede', ['quorum' => $d['quorum']]) }}</p>
 @if (! $d['items'])<p class="s-text">{{ t($p.'empty') }}</p>@endif
+@if ($d['boardShort'])
+  <x-gap tag="p" :fix="\App\Support\Gap::fix('applications_board_short')">{{ t($p.'boardShort') }}</x-gap>
+@endif
 @foreach ($d['items'] as $a)
   <section class="s-section">
     <h2 class="s-heading">{{ t($p.'heading', ['who' => $a['penName'], 'craft' => $a['craftName'], 'target' => t($ta.'rank_'.$a['targetRank'])]) }}@if ($a['renewal']) · {{ t($ta.'renewalShort') }}@endif</h2>
@@ -25,6 +28,7 @@
       </ul>
     @endif
     @if ($a['sample'])<p class="s-quote">{{ $a['sample'] }}</p>@endif
+    @unless ($a['votable'])<p class="s-small">{{ t($p.'watchOnly') }}</p>@endunless
     @if ($a['mineDone'])
       <ul class="yn-plain">
         @foreach ($a['opinions'] as $o)
