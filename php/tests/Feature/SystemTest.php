@@ -17,6 +17,16 @@ class SystemTest extends TestCase
         $r->assertSee('Tefrika');
     }
 
+    public function test_css_ve_js_adresi_icerige_gore_surumludur(): void
+    {
+        $html = $this->get('/')->assertOk()->getContent();
+        foreach (['css/base.css', 'css/home.css', 'js/qlm.js'] as $path) {
+            $v = substr(md5_file(public_path($path)), 0, 10);
+            $this->assertStringContainsString(asset($path).'?v='.$v.'"', $html);
+        }
+        $this->assertDoesNotMatchRegularExpression('/(href|src)="[^"]+\.(css|js)"/', $html);
+    }
+
     public function test_bulunamayan_sayfa(): void
     {
         $this->get('/olmayan-bir-sayfa')->assertNotFound()->assertSee(t('notFound.title'));
