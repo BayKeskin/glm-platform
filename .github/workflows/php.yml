@@ -178,20 +178,53 @@ jobs:
           FTP_USERNAME: ${{ secrets.FTP_USERNAME }}
           FTP_PASSWORD: ${{ secrets.FTP_PASSWORD }}
           FTP_PORT: ${{ secrets.FTP_PORT }}
+        # --transfer-all: lftp varsayılanda aynı boyuttaki dosyayı, sunucudaki kopyanın saati yeniyse atlar
+        # (34em -> 40em değişikliği böyle atlandı). Bizim dosyalarımız bu yüzden her seferinde gönderilir;
+        # yalnızca büyük ve seyrek değişen vendor/ karşılaştırmayla gider.
         run: |
           sudo apt-get update && sudo apt-get install -y --no-install-recommends lftp
           lftp -u "$FTP_USERNAME","$FTP_PASSWORD" -p "${FTP_PORT:-21}" "$FTP_SERVER" -e "
             set ftp:ssl-allow no;
             set net:max-retries 3;
             set net:timeout 30;
-            mirror --reverse --delete --no-perms --parallel=10 \
+            mirror --reverse --delete --no-perms --parallel=10 --transfer-all \
               --exclude '^\.git' \
               --exclude '^\.env$' \
               --exclude '^\.env\.(local|backup|production)$' \
               --exclude '^storage/' \
               --exclude '^bootstrap/cache/.*\.php$' \
+              --exclude '^vendor/' \
               deploy_stage/qlm qlm;
-            mirror --reverse --delete --no-perms --parallel=4 \
+            mirror --reverse --delete --no-perms --parallel=10 \
+              deploy_stage/qlm/vendor qlm/vendor;
+            mirror --reverse --delete --no-perms --parallel=4 --transfer-all \
+              deploy_stage/qlm/vendor/composer qlm/vendor/composer;
+            mirror --reverse --delete --no-perms --parallel=4 --transfer-all \
               deploy_stage/public_html public_html;
             quit
           "
+      - name: Sunucudaki CSS ve JS paketle aynı mı
+        env:
+          FTP_SERVER: ${{ secrets.FTP_SERVER }}
+          FTP_USERNAME: ${{ secrets.FTP_USERNAME }}
+          FTP_PASSWORD: ${{ secrets.FTP_PASSWORD }}
+          FTP_PORT: ${{ secrets.FTP_PORT }}
+        run: |
+          python3 - <<'PY'
+          import ftplib, os, pathlib, sys
+          ftp = ftplib.FTP()
+          ftp.connect(os.environ['FTP_SERVER'], int(os.environ.get('FTP_PORT') or 21), timeout=30)
+          ftp.login(os.environ['FTP_USERNAME'], os.environ['FTP_PASSWORD'])
+          root = pathlib.Path('deploy_stage')
+          files = sorted(p for d in ('css', 'js') for p in (root / 'public_html' / d).rglob('*') if p.is_file())
+          bad = []
+          for p in files:
+              data = bytearray()
+              ftp.retrbinary('RETR ' + p.relative_to(root).as_posix(), data.extend)
+              if bytes(data) != p.read_bytes():
+                  bad.append(p.relative_to(root).as_posix())
+          ftp.quit()
+          if bad:
+              sys.exit('Sunucuda eski kalan dosyalar: ' + ', '.join(bad))
+          print(f'{len(files)} dosya sunucuda paketle aynı.')
+          PY
