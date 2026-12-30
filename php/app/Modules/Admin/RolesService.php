@@ -183,6 +183,39 @@ class RolesService
         }
     }
 
+    /**
+     * Verilmiş rolün uzmanlık alanlarını değiştirir (rol kaldırılmaz, bekleyen işler yerinde kalır). Yetki sınırları rol
+     * vermeyle aynıdır; kimse kendi uzmanlığını değiştiremez (ilmî onay gibi yetkiler uzmanlığa bağlıdır).
+     */
+    public function setSpecialties(string $me, string $roleId, mixed $specialties, string $field = 'specialties'): void
+    {
+        $r = $this->base->need($me, 'coordinator', 'ustad');
+        $inputs = RoleCatalog::parseTags($specialties, $field);
+        DB::transaction(function () use ($me, $r, $roleId, $inputs) {
+            $row = DB::table('staff_roles')->where('id', AdminBase::uuid($roleId))->whereNull('revoked_at')
+                ->where(fn ($q) => $q->whereNull('valid_until')->orWhere('valid_until', '>', Clock::db()))
+                ->lockForUpdate()->first(['id', 'account_id', 'role', 'specialties'])
+                ?? throw ApiError::make(404, 'not_found', t('api.roles.roleNotFound'));
+            if ($row->account_id === $me) {
+                throw ApiError::make(403, 'self_grant', t('api.roles.selfGrant'));
+            }
+            if (in_array($row->role, self::COORDINATOR_ONLY, true) && ! ($r['has'])('coordinator')) {
+                throw ApiError::make(403, 'forbidden', t($row->role === 'ustad' ? 'api.roles.ustadOnlyCoordinator' : 'api.roles.coordinatorOnlyCoordinator'));
+            }
+            if ($row->role === self::SUPERADMIN && $r['role'] !== self::SUPERADMIN) {
+                throw ApiError::make(403, 'forbidden', t('api.roles.superadminOnly'));
+            }
+            $old = AdminBase::json($row->specialties);
+            $new = RoleCatalog::resolveTags($inputs, $me);
+            if (! array_diff($old, $new) && ! array_diff($new, $old)) {
+                throw ApiError::make(409, 'no_change', t('api.roles.specialtiesSame'));
+            }
+            DB::table('staff_roles')->where('id', $row->id)->update(['specialties' => json_encode($new, JSON_UNESCAPED_UNICODE)]);
+            AdminBase::audit($me, $r['role'], 'role.specialties', 'account', $row->account_id, ['old' => ['specialties' => $old],
+                'new' => ['role' => $row->role, 'roleId' => $row->id, 'specialties' => $new]]);
+        });
+    }
+
     public function revoke(string $me, string $roleId, mixed $reason): void
     {
         $r = $this->base->need($me, 'coordinator', 'ustad');

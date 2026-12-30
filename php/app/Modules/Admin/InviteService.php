@@ -50,7 +50,7 @@ class InviteService
     public static function grantPendingRole(string $accountId): void
     {
         $rows = DB::table('registration_invites')->where('used_by', $accountId)->whereNotNull('role')
-            ->whereNull('role_granted_at')->whereNull('role_error')->get(['id', 'invited_by', 'role', 'role_language_code', 'role_season_scoped']);
+            ->whereNull('role_granted_at')->whereNull('role_error')->get(['id', 'invited_by', 'role', 'role_language_code', 'role_season_scoped', 'role_specialties']);
         if ($rows->isEmpty() || DB::table('accounts')->where('id', $accountId)->value('status') !== 'active') {
             return;
         }
@@ -58,7 +58,7 @@ class InviteService
         foreach ($rows as $i) {
             try {
                 app(RolesService::class)->grant($i->invited_by, ['penName' => $pen, 'role' => $i->role, 'languageCode' => $i->role_language_code,
-                    'seasonScoped' => (bool) $i->role_season_scoped, 'specialties' => [], 'validUntil' => null, 'moveWorksOutOfContest' => false]);
+                    'seasonScoped' => (bool) $i->role_season_scoped, 'specialties' => AdminBase::json($i->role_specialties), 'validUntil' => null, 'moveWorksOutOfContest' => false]);
                 DB::table('registration_invites')->where('id', $i->id)->update(['role_granted_at' => Clock::db()]);
             } catch (ApiError $e) {
                 DB::table('registration_invites')->where('id', $i->id)->update(['role_error' => mb_substr($e->getMessage(), 0, 500)]);
@@ -87,7 +87,7 @@ class InviteService
             ->leftJoin('accounts as a', 'a.id', '=', 'i.used_by')->leftJoin('profiles as up', 'up.account_id', '=', 'i.used_by')
             ->orderByDesc('i.created_at')->limit(100)
             ->get(['i.id', 'i.email', 'i.note', 'i.created_at', 'i.expires_at', 'i.used_at', 'i.revoked_at', 'p.pen_name',
-                'i.role', 'i.role_language_code', 'i.role_granted_at', 'i.role_error', 'a.status as account_status',
+                'i.role', 'i.role_language_code', 'i.role_specialties', 'i.role_granted_at', 'i.role_error', 'a.status as account_status',
                 'a.password_hash', 'up.pen_name as used_pen_name']);
         $now = Clock::now();
 
@@ -97,7 +97,8 @@ class InviteService
             'items' => $rows->map(fn ($r) => [
                 'id' => $r->id, 'email' => $r->email, 'note' => $r->note, 'by' => $r->pen_name,
                 'createdAt' => Clock::parse($r->created_at), 'expiresAt' => Clock::parse($r->expires_at),
-                'role' => $r->role, 'roleLanguage' => $r->role_language_code, 'roleGranted' => $r->role_granted_at !== null, 'roleError' => $r->role_error,
+                'role' => $r->role, 'roleLanguage' => $r->role_language_code, 'roleSpecialties' => AdminBase::json($r->role_specialties),
+                'roleGranted' => $r->role_granted_at !== null, 'roleError' => $r->role_error,
                 // Hesap açıldı ama sahibi henüz şifre belirlemedi (e-postasız açılan hesap): yeni bağlantı üretilebilir.
                 'usedPenName' => $r->used_pen_name,
                 'needsPassword' => $r->used_at !== null && $r->account_status === 'active' && $r->password_hash === null,
@@ -106,8 +107,9 @@ class InviteService
         ];
     }
 
-    /** $staffRole: davetle birlikte verilecek görev (boşsa düz davet); $lang: editörlükte dil; $scoped: yalnız bu sezon. */
-    public function create(string $me, mixed $email, mixed $note, mixed $staffRole = null, mixed $lang = null, mixed $scoped = true): void
+    /** $staffRole: davetle birlikte verilecek görev (boşsa düz davet); $lang: editörlükte dil; $scoped: yalnız bu sezon; $specialties: uzmanlık alanları. */
+    public function create(string $me, mixed $email, mixed $note, mixed $staffRole = null, mixed $lang = null, mixed $scoped = true,
+        mixed $specialties = null): void
     {
         $need = $this->base->need($me, 'ustad', 'coordinator');
         $role = $need['role'];
@@ -124,6 +126,11 @@ class InviteService
             throw ApiError::make(400, 'validation', t('api.admin.validation'), ['languageCode' => t('api.admin.fieldChoice')]);
         }
         $scoped = Check::bool($scoped);
+        $specInputs = RoleCatalog::parseTags($specialties);
+        // Uzmanlık göreve yazılır; rolsüz davette sessizce kaybolmasın.
+        if ($specInputs && ! $staffRole) {
+            throw ApiError::make(422, 'validation', t('api.invite.specialtiesNeedRole'), ['role' => t('api.invite.specialtiesNeedRoleField')]);
+        }
         $addr = IdentityUtil::normalizeEmail((string) $email);
         if (! IdentityUtil::isEmail($addr) || mb_strlen($addr) > 191) {
             throw ApiError::make(400, 'validation', t('api.invite.emailInvalid'), ['email' => t('api.invite.emailInvalidField')]);
@@ -136,13 +143,16 @@ class InviteService
             throw ApiError::make(409, 'invite_has_account', t('api.invite.hasAccount'));
         }
         $id = Secrets::uuid();
-        DB::transaction(function () use ($id, $addr, $note, $me, $role, $staffRole, $lang, $scoped) {
+        DB::transaction(function () use ($id, $addr, $note, $me, $role, $staffRole, $lang, $scoped, $specInputs) {
+            $specs = RoleCatalog::resolveTags($specInputs, $me);
             // Aynı adrese açık davet varsa yenisi onun yerine geçer (süre baştan başlar).
             self::active()->where('email', $addr)->update(['revoked_at' => Clock::db()]);
             DB::table('registration_invites')->insert(['id' => $id, 'email' => $addr, 'note' => $note === '' ? null : $note,
                 'invited_by' => $me, 'created_at' => Clock::db(), 'expires_at' => Clock::db(Clock::now()->modify('+'.self::days().' days')),
-                'role' => $staffRole, 'role_language_code' => $lang, 'role_season_scoped' => $scoped]);
-            AdminBase::audit($me, $role, 'invite.create', 'registration_invite', $id, ['new' => ['email' => $addr, 'role' => $staffRole, 'language' => $lang]]);
+                'role' => $staffRole, 'role_language_code' => $lang, 'role_season_scoped' => $scoped,
+                'role_specialties' => $specs ? json_encode($specs, JSON_UNESCAPED_UNICODE) : null]);
+            AdminBase::audit($me, $role, 'invite.create', 'registration_invite', $id, ['new' => ['email' => $addr, 'role' => $staffRole, 'language' => $lang,
+                'specialties' => $specs]]);
         });
         $this->mailer->send('email', $addr, t('api.mail.inviteSubject'), $staffRole
             ? t('api.mail.inviteRoleBody', ['role' => RoleCatalog::name($staffRole), 'link' => url(href('H-02')), 'days' => self::days()])
@@ -203,7 +213,7 @@ class InviteService
             if ($inv->role) {
                 // Görev, işlemi yapan görevlinin adına ve bütün kurallarıyla; engel olursa hata yukarı çıkar, hiçbir şey yazılmaz.
                 app(RolesService::class)->grant($me, ['penName' => $pen, 'role' => $inv->role, 'languageCode' => $inv->role_language_code,
-                    'seasonScoped' => (bool) $inv->role_season_scoped, 'specialties' => [], 'validUntil' => null, 'moveWorksOutOfContest' => false]);
+                    'seasonScoped' => (bool) $inv->role_season_scoped, 'specialties' => AdminBase::json($inv->role_specialties), 'validUntil' => null, 'moveWorksOutOfContest' => false]);
                 DB::table('registration_invites')->where('id', $inv->id)->update(['role_granted_at' => Clock::db()]);
             }
             $link = app(AuthService::class)->issueHandoverLink($accountId);

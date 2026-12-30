@@ -118,8 +118,8 @@ class RoleCatalog
         return array_values(array_unique($out));
     }
 
-    /** Formdan gelen virgüllü metni ya da diziyi ayıklar; 8'den fazla ya da 2-40 karakter dışı değer hata. @return list<string> */
-    public static function parseTags(mixed $v): array
+    /** Formdan gelen virgüllü metni ya da diziyi ayıklar; 8'den fazla ya da 2-40 karakter dışı değer hata ($field alanında). @return list<string> */
+    public static function parseTags(mixed $v, string $field = 'specialties'): array
     {
         $list = is_array($v) ? $v : explode(',', (string) $v);
         $specs = [];
@@ -130,7 +130,7 @@ class RoleCatalog
             }
         }
         if (count($specs) > 8 || collect($specs)->contains(fn ($s) => mb_strlen($s) < 2 || mb_strlen($s) > self::TAG_MAX)) {
-            throw ApiError::make(422, 'validation', t('api.roles.specialtiesInvalid'), ['specialties' => t('api.roles.specialtiesInvalidField')]);
+            throw ApiError::make(422, 'validation', t('api.roles.specialtiesInvalid'), [$field => t('api.roles.specialtiesInvalidField')]);
         }
 
         return $specs;

@@ -7,7 +7,7 @@
   $name = $u['penName'] ?? t($p.'noPen');
   $can = ! $u['self'] && ! $u['closed'];
 @endphp
-@extends('layouts.app', ['title' => $name, 'mainClass' => 's-wide', 'styles' => ['studio', 'admin'], 'noindex' => true])
+@extends('layouts.app', ['title' => $name, 'mainClass' => 's-wide', 'styles' => ['studio', 'admin'], 'scripts' => ['tags'], 'noindex' => true])
 @section('content')
 @include('panel.crumbs', ['items' => [[t('admin.toHome'), href('K-01')], [t($p.'title'), $base]]])
 <h1 class="s-title">{{ $name }}</h1>
@@ -40,9 +40,13 @@
     <ul class="user-list">
       @foreach ($u['roles'] as $x)
         <li>
-          <span class="s-text">{{ $x['name'] }}@if ($x['language']) · {{ $x['language'] }}@endif @if ($x['seasonYear']) · {{ $x['seasonYear'] }}@endif</span>
+          <span class="s-text">{{ $x['name'] }}@if ($x['language']) · {{ $x['language'] }}@endif @if ($x['seasonYear']) · {{ $x['seasonYear'] }}@endif @if ($x['specialties']) · {{ implode(', ', $x['specialties']) }}@endif</span>
           <span class="s-small">{{ t('admin.roles.since', ['at' => $day($x['since'])]) }}</span>
           @if ($can)
+            <x-form :action="$base.'/rol-uzmanlik'" :name="'spec-'.$x['id']" :submit="t($p.'specialtiesSave')" submit-as-link>
+              <input type="hidden" name="accountId" value="{{ $u['id'] }}"><input type="hidden" name="roleId" value="{{ $x['id'] }}">
+              @include('admin.specialties-field', ['tags' => $u['tags'], 'name' => 'spec['.$x['id'].']', 'id' => 'f-spec-'.$x['id'], 'value' => implode(', ', $x['specialties'])])
+            </x-form>
             <x-confirm-action :action="$base.'/rol-kaldir'" :label="t('admin.roles.revoke')" :consequence="t('admin.roles.revokeConsequence', ['who' => $name])" :confirm="t('admin.roles.revokeConfirm')" :cancel="t('admin.cancel')">
               <input type="hidden" name="_form" value="page"><input type="hidden" name="accountId" value="{{ $u['id'] }}"><input type="hidden" name="roleId" value="{{ $x['id'] }}">
               <x-field name="reason" :id="'f-reason-'.$x['id']" :label="t($p.'reason').' *'" maxlength="500"/>
@@ -59,6 +63,7 @@
       <input type="hidden" name="accountId" value="{{ $u['id'] }}">
       <x-field name="role" type="select" :label="t('admin.roles.role').' *'" :help="t($p.'superHelp')" :options="['' => t('admin.roles.rolePick')] + $u['roleNames']"/>
       <x-field name="languageCode" :label="t('admin.roles.language')" :help="t('admin.roles.languageHelp')" maxlength="8"/>
+      @include('admin.specialties-field', ['tags' => $u['tags']])
       <x-check name="seasonScoped" :label="t('admin.roles.seasonScoped')"/>
       <x-check name="moveWorksOutOfContest" :label="t('admin.roles.moveWorks')"/>
     </x-form>

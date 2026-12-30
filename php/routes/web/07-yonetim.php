@@ -53,7 +53,7 @@ foreach (['/gonder' => 'invite', '/geri-al' => 'inviteRevoke', '/hesap-ac' => 'i
 
 Route::get(Screens::pattern('K-22'), [U::class, 'index'])->name('K-22');
 foreach (['/ekle' => 'create', '/kaydet' => 'update', '/sifre-baglantisi' => 'passwordLink', '/askiya-al' => 'suspend', '/aski-kaldir' => 'unsuspend',
-    '/sil' => 'delete', '/rol-ver' => 'grant', '/rol-kaldir' => 'revoke'] as $s => $m) {
+    '/sil' => 'delete', '/rol-ver' => 'grant', '/rol-kaldir' => 'revoke', '/rol-uzmanlik' => 'specialties'] as $s => $m) {
     $post('K-22', $s, [U::class, $m]);
 }
 

@@ -85,7 +85,18 @@ class UsersController extends AdminController
     public function grant(Request $r)
     {
         $me = $this->staff($r, 'superadmin');
-        $this->users()->grant($me, $id = self::id($r->input('accountId')), $r->only('role', 'languageCode', 'seasonScoped', 'moveWorksOutOfContest'));
+        $this->users()->grant($me, $id = self::id($r->input('accountId')), $r->only('role', 'languageCode', 'specialties', 'seasonScoped', 'moveWorksOutOfContest'));
+
+        return $this->to($id);
+    }
+
+    /** Alan adı role özgüdür (spec[rol kimliği]): hatada yazılan değer yalnızca kendi formuna döner. */
+    public function specialties(Request $r)
+    {
+        $me = $this->staff($r, 'superadmin');
+        $role = self::id($r->input('roleId'));
+        $v = $r->input('spec');
+        $this->users()->setSpecialties($me, $id = self::id($r->input('accountId')), $role, is_array($v) ? ($v[$role] ?? '') : '');
 
         return $this->to($id);
     }
