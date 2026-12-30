@@ -442,3 +442,15 @@ Ayrıntılı adımlar `docs/canliya-cikis.md`. Barındırma sağlayıcısı hen�
 ### Uzmanlık alanı davette ve kişi kartında (Hocam, 2026-12-30; göç 0021)
 - K-21 davetine uzmanlık alanı eklendi (`registration_invites.role_specialties`); görev verilirken `staff_roles.specialties`'e geçer. Rolsüz davette uzmanlık kabul edilmez.
 - K-22 kişi kartı rolün uzmanlıklarını gösterir, rol verirken seçtirir ve verilmiş rolde rolü kaldırmadan değiştirir (`RolesService::setSpecialties`, kayıtta `role.specialties`). Kimse kendi uzmanlığını değiştiremez.
+
+### Yönetim ekranlarının düzeni (Hocam, 2026-12-30)
+- Görüntüleme ile düzenleme ayrıldı: K-xx sayfaları yalnızca okunur, form ve onaylar pencerede açılır. "Kutu yok" ve "ikincil eylem altı çizili yazı" kuralları yönetim ekranlarında uygulanmaz; okur ve yazar ekranlarında geçerlidir.
+- Her iletinin tek yeri var: kayıt sonucu sayfa başında (yeşil), hata kendi penceresinde (kırmızı), süren durum ilgili bölümde (sarı), işlemin sonucu yalnızca onay penceresinde ("Ne olur?").
+- Hatalı gönderimde aynı pencere yazılanlarla yeniden açılır (`_window` gizli alanı). JavaScript kapalıyken pencere bağlantının hedefi olarak açılır.
+- Tasarım tuvali: yönetim önerisi (13 tahta), Hocam onayladı.
+
+### Tema ilmî onayı: üç kurul üyesi (Hocam, 2026-12-30; göç 0022)
+- Tema, en az üç kurul üyesi (`board_member`) onaylayınca onaylı sayılır; ilahiyat uzmanlığı artık aranmaz. Gereken sayı `seasons.rules` `theme_approvals` (yoksa 3).
+- Süperadminin onayı tek başına yeter. Arayüz metinleri bundan söz etmez (Hocam'ın isteği); denetim kaydında rolüyle görünür.
+- Onaylar `theme_approvals` tablosundadır; metin ya da kaynak değişince silinir, geçmişi `audit_log`'da kalır.
+- Akış F1'deki "ilmî ekip onaylar" ifadesinin yerini alır. Dinî kaynak ve doğruluk hatası denetiminde ilahiyat uzmanlığı kuralı değişmedi.

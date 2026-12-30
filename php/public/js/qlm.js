@@ -42,4 +42,36 @@
       out.textContent = b.getAttribute('data-copied') ?? '';
     } catch { /* paylaşım penceresi kapatıldı */ }
   });
+  // Yönetim penceresi (x-window): düğme açar, "Vazgeç" ve çarpı kapatır. Hatalı dönen form kendi penceresini yeniden açar.
+  // Yazılan kaybolmasın diye dışarı tıklama pencereyi kapatmaz; Escape kapatır, odak açan düğmeye döner.
+  const openWindow = (id) => {
+    const w = id ? document.getElementById(id) : null;
+    if (!(w instanceof HTMLDialogElement) || w.open) return false;
+    for (const o of document.querySelectorAll('dialog.yn-window[open]')) o.close();
+    w.showModal();
+    const first = w.querySelector('[aria-invalid="true"]')
+      ?? w.querySelector('.f-form :is(input:not([type="hidden"]), select, textarea):not(:disabled)');
+    first?.focus();
+    return true;
+  };
+  document.addEventListener('click', (e) => {
+    const t = e.target instanceof Element ? e.target : null;
+    const open = t?.closest('[data-window]');
+    if (open) { if (openWindow(open.getAttribute('data-window'))) e.preventDefault(); return; }
+    const close = t?.closest('[data-close-window]');
+    if (close) { e.preventDefault(); close.closest('dialog')?.close(); }
+  });
+  document.addEventListener('keydown', (e) => {
+    const b = e.key === ' ' && e.target instanceof Element ? e.target.closest('a[role="button"]') : null;
+    if (b) { e.preventDefault(); b.click(); }
+  });
+  openWindow(document.querySelector('dialog[data-open]')?.id) || openWindow(decodeURIComponent(location.hash.slice(1)));
+  // Alan değişince görünen bilgi (ör. e-posta değişince eski adrese giden ileti): data-when-changed="alan adı".
+  for (const note of document.querySelectorAll('[data-when-changed]')) {
+    const input = note.closest('form')?.elements.namedItem(note.getAttribute('data-when-changed'));
+    if (!(input instanceof HTMLInputElement)) continue;
+    const sync = () => { note.hidden = input.value.trim() === (input.dataset.original ?? input.defaultValue).trim(); };
+    input.addEventListener('input', sync);
+    sync();
+  }
 })();

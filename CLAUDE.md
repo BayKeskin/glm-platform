@@ -51,7 +51,8 @@ Geliştirme oturumu: `http://localhost:8000/dev/oturum?rumuz=serpil` (Üstad). K
 
 - **Ham değer yazılmaz:** renk, yazı boyutu, boşluk yalnızca belirteç değişkeniyle (`var(--c-ink)`, `var(--t-cover-size)`, `var(--s-3)`). Satır içi `style` ve `<script>` kullanılmaz (CSP de engeller); ekran grubu başına düz CSS dosyası, sınıf önekli.
 - **Bir ekran, bir iş:** ekranda tek `<x-primary-button>` (vurgu rengi). İkincil eylem `<x-text-link>`, tehlikeli eylem `<x-confirm-action>` + sonucu yazan ikinci onay.
-- **Süs yok:** kutu, gölge, renkli dolgu, kapak görseli, profil fotoğrafı, simge yok. Tek istisna: menü ve kitaplık yüzen bloğu (çerçeve + hafif gölge). Simge yalnızca üst çubukta.
+- **Süs yok:** kutu, gölge, renkli dolgu, kapak görseli, profil fotoğrafı, simge yok. Tek istisna: menü ve kitaplık yüzen bloğu (çerçeve + hafif gölge). Simge yalnızca üst çubukta. Yönetim ekranları bu kuralın dışındadır (sonraki madde).
+- **Yönetim ekranları (K-xx):** sayfa yalnızca okunur, bölümler `<x-card>` çerçevesindedir. Ekleme, düzenleme ve onay `<x-window>` / `<x-act-confirm>` penceresinde yapılır; sayfaya form konmaz (süzgeç hariç). İşlem çerçeveli düğmedir, altı çizili yazı yalnızca başka sayfaya götürür. Düğme yapacağı işi söyler ("Rolü ver"). Sonuç sayfa başında, hata kendi penceresinde görünür.
 - **Durum rengi tek başına anlam taşımaz:** her zaman sözcükle (`<x-status-label kind="yellow">Düzeltme istendi</x-status-label>`).
 - **Dokunma hedefi en az 44 px** (menü satırları dahil). Odak halkası görünür.
 - **Sakinlik:** kırmızı sayı balonu, kutlama animasyonu, seri sayacı, sonsuz kaydırma yok. Sayı cümle içinde verilir.

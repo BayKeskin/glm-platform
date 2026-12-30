@@ -64,9 +64,9 @@
       <p class="s-text">{{ t($p.'noOpen') }}</p>
     @else
       <h3 class="s-heading">{{ t($p.'open') }}</h3>
-      <ul class="ad-plain">
+      <ul class="yn-plain">
         @foreach ($tr['open'] as $x)
-          <li class="ad-item">
+          <li class="yn-item">
             <span class="s-text">{{ t($p.'openRow', ['title' => $x['title'], 'pen' => $x['penName'], 'target' => $x['targetName']]) }}</span>
             <x-form :action="href('S-16', ['workId' => $x['workId']]).'/ustlen'" :name="'claim-'.$x['workId'].'-'.$x['targetLanguage']" :submit="t($p.'claim')" submit-as-link>
               <input type="hidden" name="workId" value="{{ $x['workId'] }}"><input type="hidden" name="language" value="{{ $x['targetLanguage'] }}">
@@ -79,9 +79,9 @@
       </ul>
     @endif
     @if ($tr['mine'])
-      <ul class="ad-plain">
+      <ul class="yn-plain">
         @foreach ($tr['mine'] as $m)
-          <li class="ad-item">
+          <li class="yn-item">
             <span class="s-text">{{ $m['workTitle'] }} · {{ $m['languageName'] }}@if ($m['machine']) {{ t($p.'machine') }}@endif
               <x-status-label :kind="$kind($m['status'])">{{ t($p.'status_'.$m['status']) }}</x-status-label></span>
             @if ($m['status'] === 'active')

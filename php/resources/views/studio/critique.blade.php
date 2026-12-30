@@ -25,9 +25,9 @@
 <section class="s-section">
   <h2 class="s-heading">{{ t($p.'mine') }}</h2>
   @if (! $d['mine'])<p class="s-text">{{ t($p.'none') }}</p>@endif
-  <ul class="ad-plain">
+  <ul class="yn-plain">
     @foreach ($d['mine'] as $c)
-      <li class="ad-item">
+      <li class="yn-item">
         <span class="s-text"><strong>{{ $c['title'] }}</strong> · {{ $c['workTitle'] }}
           <x-status-label :kind="$kind($c['status'])">{{ t($p.'status_'.$c['status']) }}</x-status-label></span>
         @if ($c['reviewNote'])<span class="s-small">{{ t($p.'note', ['note' => $c['reviewNote']]) }}</span>@endif

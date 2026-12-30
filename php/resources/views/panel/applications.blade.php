@@ -20,13 +20,13 @@
     @endif
     @if ($a['resume'])<p class="s-text">{{ $a['resume'] }}</p>@endif
     @if ($a['publications'])
-      <ul class="ad-plain">
+      <ul class="yn-plain">
         @foreach ($a['publications'] as $pub)<li class="s-small">{{ $pub['name'] ?? '' }}, {{ $pub['place'] ?? '' }}, {{ $pub['year'] ?? '' }}</li>@endforeach
       </ul>
     @endif
     @if ($a['sample'])<p class="s-quote">{{ $a['sample'] }}</p>@endif
     @if ($a['mineDone'])
-      <ul class="ad-plain">
+      <ul class="yn-plain">
         @foreach ($a['opinions'] as $o)
           <li class="s-small">{{ $o['penName'] }}:
             @if ($o['recused']){{ t($p.'recused') }}@elseif ($o['verdict'])<x-status-label :kind="$o['verdict'] === 'approve' ? 'green' : 'red'">{{ t($p.'verdict_'.$o['verdict']) }}</x-status-label>@else{{ t($p.'waiting') }}@endif

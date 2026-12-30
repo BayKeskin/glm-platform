@@ -485,3 +485,42 @@ button {
   color: var(--c-ink);
   font-weight: 500;
 }
+
+/* Çerçeveli düğme (Hocam, 2026-12-30): yönetim ekranlarında işlem yapan ikincil düğme. Altı çizili yazı yalnızca gezinir. */
+.q-outline {
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  min-height: var(--l-touch);
+  padding: 0 var(--s-2);
+  box-sizing: border-box;
+  background: transparent;
+  color: var(--c-ink);
+  border: var(--l-rule) solid var(--c-line-strong);
+  border-radius: var(--l-pill);
+  font-family: var(--font-sans);
+  font-size: var(--t-ui-size);
+  font-weight: 600;
+  text-decoration: none;
+  white-space: nowrap;
+  cursor: pointer;
+}
+.q-outline:hover {
+  color: var(--c-ink);
+  border-color: var(--c-ink);
+}
+.q-outline.is-danger {
+  color: var(--c-red);
+  border-color: var(--c-warn-line);
+}
+.q-outline.is-danger:hover {
+  border-color: var(--c-red);
+}
+@media (pointer: fine) {
+  .q-outline.is-small {
+    min-height: var(--l-touch-fine);
+  }
+}
+.q-note[hidden] {
+  display: none;
+}

@@ -7,62 +7,56 @@
 @endphp
 @extends('layouts.app', ['title' => t('admin.legal.metaTitle'), 'mainClass' => 's-wide', 'styles' => ['studio', 'admin'], 'noindex' => true])
 @section('content')
-@include('admin.crumbs', ['title' => t('admin.legal.title')])
-<p class="s-small">{{ t('admin.legal.immutable') }}</p>
-@if ($d['seasonInProgress'])<p class="s-warn">{{ t('admin.legal.seasonWarning') }}</p>@endif
-<section class="s-section">
-  <h2 class="s-heading">{{ t('admin.legal.docsTitle') }}</h2>
-  <table class="s-table">
-    <thead><tr><th scope="col">{{ t('admin.legal.kind') }}</th><th scope="col">{{ t('admin.legal.version') }}</th><th scope="col">{{ t('admin.legal.language') }}</th>
-      <th scope="col">{{ t('admin.legal.region') }}</th><th scope="col">{{ t('admin.legal.effective') }}</th><th scope="col">{{ t('admin.legal.accepted') }}</th></tr></thead>
-    <tbody>
-      @foreach ($d['documents'] as $x)
-        <tr><td>{{ t('admin.legal.kind_'.$x['kind']) }}</td><td>{{ $x['version'] }}</td><td>{{ $x['languageCode'] }}</td>
-          <td>{{ $x['regionCode'] ?? t('admin.legal.allRegions') }}</td><td>{{ $date($x['effectiveFrom']) }}</td>
-          <td>{{ $x['acceptedPct'] === null ? t('admin.legal.notYet') : '%'.$x['acceptedPct'] }}</td></tr>
-      @endforeach
-    </tbody>
-  </table>
-</section>
+<x-admin-head :title="t('admin.legal.title')" :saved="$saved">
+  @if ($d['canEdit'])
+    <x-slot:action>
+      <x-window window="w-new" :title="t('admin.legal.newTitle')" :label="t('admin.legal.newTitle')" kind="pri" wide>@include('admin.legal-form', ['edit' => null])</x-window>
+    </x-slot:action>
+  @endif
+  {{ t('admin.legal.immutable') }}
+</x-admin-head>
+@if ($d['seasonInProgress'])<x-notice>{{ t('admin.legal.seasonWarning') }}</x-notice>@endif
 @if ($d['drafts'])
-  <section class="s-section">
-    <h2 class="s-heading">{{ t('admin.legal.draftsTitle') }}</h2>
-    <ul class="ad-plain">
+  <x-card :title="t('admin.legal.draftsTitle')">
+    <ul class="yn-rows">
       @foreach ($d['drafts'] as $x)
-        <li class="ad-item">
-          <span class="s-text">{{ t('admin.legal.kind_'.$x['kind']) }} · {{ $x['version'] }} · {{ t('admin.legal.effectiveOn', ['at' => $date($x['effectiveFrom'])]) }}
-            <x-status-label kind="yellow">{{ t('admin.legal.draft') }}</x-status-label></span>
-          <span class="s-small">{{ $x['changeSummary'] }}</span>
+        @php($sub = t('admin.legal.kind_'.$x['kind']).' · '.$x['version'])
+        <li>
+          <div class="yn-row-main">
+            <span class="yn-row-title">{{ $sub }} <x-status-label kind="yellow">{{ t('admin.legal.draft') }}</x-status-label></span>
+            <span class="yn-soft">{{ t('admin.legal.effectiveOn', ['at' => $date($x['effectiveFrom'])]) }}. {{ $x['changeSummary'] }}</span>
+          </div>
           @if ($d['canEdit'])
-            <div class="ad-row">
-              <x-text-link :href="href('K-17', [], ['taslak' => $x['id']])">{{ t('admin.legal.editDraft') }}</x-text-link>
-              <form method="POST" action="{{ $base }}/yayimla" class="ad-row">
-                @csrf<input type="hidden" name="draftId" value="{{ $x['id'] }}">
-                @if ($x['kind'] === 'contest_rules' && $d['seasonInProgress'])<x-check :name="'confirm'" :label="t('admin.legal.confirmNotAgainst')"/>@endif
-                <x-text-link submit>{{ t('admin.legal.publish') }}</x-text-link>
-              </form>
-              <x-post-link :action="$base.'/taslak-sil'" :fields="['draftId' => $x['id']]">{{ t('admin.legal.deleteDraft') }}</x-post-link>
+            <div class="yn-acts">
+              <x-window :window="'w-draft-'.$x['id']" :title="t('admin.legal.editTitle')" :sub="$sub" :label="t('admin.legal.editDraft')" :open="($edit['id'] ?? null) === $x['id']" small wide>@include('admin.legal-form', ['edit' => $x])</x-window>
+              <x-act-confirm :window="'w-publish-'.$x['id']" :action="$base.'/yayimla'" kind="sec" :label="t('admin.legal.publish')" :title="t('admin.legal.publishConfirm')" :sub="$sub" :consequence="t('admin.legal.publishConsequence')" :confirm="t('admin.legal.publishConfirm')" small>
+                <input type="hidden" name="draftId" value="{{ $x['id'] }}">
+                @if ($x['kind'] === 'contest_rules' && $d['seasonInProgress'])<x-check name="confirm" :label="t('admin.legal.confirmNotAgainst')"/>@endif
+              </x-act-confirm>
+              <x-act-confirm :window="'w-draft-del-'.$x['id']" :action="$base.'/taslak-sil'" :label="t('admin.legal.deleteDraft')" :title="t('admin.legal.deleteTitle')" :sub="$sub" :consequence="t('admin.legal.deleteConsequence')" :confirm="t('admin.legal.deleteTitle')" small>
+                <input type="hidden" name="draftId" value="{{ $x['id'] }}">
+              </x-act-confirm>
             </div>
           @endif
         </li>
       @endforeach
     </ul>
-  </section>
+  </x-card>
 @endif
-@if ($d['canEdit'])
-  <section class="s-section">
-    <h2 class="s-heading">{{ $edit ? t('admin.legal.editTitle') : t('admin.legal.newTitle') }}</h2>
-    <x-form :action="$base.'/taslak'" name="draft" :submit="t('admin.legal.saveDraft')">
-      @if ($edit)<input type="hidden" name="draftId" value="{{ $edit['id'] }}">@endif
-      <x-field name="kind" type="select" :label="t('admin.legal.kind').' *'" :value="$edit['kind'] ?? null" :options="collect($kinds)->mapWithKeys(fn ($k) => [$k => t('admin.legal.kind_'.$k)])->all()"/>
-      <x-field name="version" :label="t('admin.legal.version').' *'" :value="$edit['version'] ?? ''" maxlength="20"/>
-      <x-field name="languageCode" :label="t('admin.legal.language').' *'" :value="$edit['languageCode'] ?? 'tr'" maxlength="8"/>
-      <x-field name="regionCode" :label="t('admin.legal.region')" :value="$edit['regionCode'] ?? ''" maxlength="2" :help="t('admin.legal.regionHelp')"/>
-      <x-field name="title" :label="t('admin.legal.docTitle').' *'" :value="$edit['title'] ?? ''" maxlength="120"/>
-      <x-field name="body" type="textarea" :label="t('admin.legal.body').' *'" :value="$edit['body'] ?? ''" rows="10"/>
-      <x-field name="effectiveFrom" type="datetime-local" :label="t('admin.legal.effective').' *'" :value="$edit ? $edit['effectiveFrom']->setTimezone(new DateTimeZone($tz))->format('Y-m-d\TH:i') : ''"/>
-      <x-field name="changeSummary" type="textarea" :label="t('admin.legal.summary').' *'" :value="$edit['changeSummary'] ?? ''" rows="2" maxlength="1000"/>
-    </x-form>
-  </section>
-@endif
+<x-card :title="t('admin.legal.docsTitle')">
+  @if (! $d['documents'])<p class="yn-soft">{{ t('admin.legal.noDocs') }}</p>@else
+    <div class="yn-frame">
+      <table class="yn-table is-stack">
+        <thead><tr>@foreach (['kind', 'version', 'language', 'region', 'effective', 'accepted'] as $h)<th scope="col">{{ t('admin.legal.'.$h) }}</th>@endforeach</tr></thead>
+        <tbody>
+          @foreach ($d['documents'] as $x)
+            <tr><td><strong>{{ t('admin.legal.kind_'.$x['kind']) }}</strong></td><td data-label="{{ t('admin.legal.version') }}">{{ $x['version'] }}</td><td data-label="{{ t('admin.legal.language') }}">{{ $x['languageCode'] }}</td>
+              <td data-label="{{ t('admin.legal.region') }}">{{ $x['regionCode'] ?? t('admin.legal.allRegions') }}</td><td data-label="{{ t('admin.legal.effective') }}">{{ $date($x['effectiveFrom']) }}</td>
+              <td data-label="{{ t('admin.legal.accepted') }}">{{ $x['acceptedPct'] === null ? t('admin.legal.notYet') : '%'.$x['acceptedPct'] }}</td></tr>
+          @endforeach
+        </tbody>
+      </table>
+    </div>
+  @endif
+</x-card>
 @endsection

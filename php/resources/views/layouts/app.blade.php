@@ -27,7 +27,12 @@
   @endunless
   @yield('subbar')
   <main id="icerik" class="{{ $mainClass ?? 'q-page' }}">
+    @if (session('qlm_error') && old('_window') && ! str_contains($__env->yieldPushContent('windows'), 'id="'.e(old('_window')).'"'))
+      {{-- Hatası dönen pencere bu sayfada artık yoksa (kayıt bu arada değiştiyse) hata yutulmaz, sayfada gösterilir. --}}
+      <x-notice kind="warn">{{ session('qlm_error') }}@if (session('qlm_fix')) <x-gap-fix :fix="session('qlm_fix')"/>@endif</x-notice>
+    @endif
     @yield('content')
   </main>
+  @stack('windows')
 </body>
 </html>

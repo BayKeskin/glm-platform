@@ -269,7 +269,7 @@ class SuperadminTest extends AdminCase
         $row = fn () => DB::table('staff_roles')->where('account_id', $id)->whereNull('revoked_at')->sole();
         $role = $row()->id;
         $this->assertSame(['pedagogy'], json_decode($row()->specialties, true));
-        $this->as($pen)->get($card)->assertOk()->assertSee('· Pedagoji')->assertSee('spec['.$role.']', false);
+        $this->as($pen)->get($card)->assertOk()->assertSee('Uzmanlık: Pedagoji')->assertSee('name="specialties"', false)->assertSee('spec['.$role.']', false);
         $post = fn (string $v) => $this->as($pen)->from($card)->post(href('K-22').'/rol-uzmanlik',
             ['accountId' => $id, 'roleId' => $role, 'spec' => [$role => $v], '_form' => 'spec-'.$role]);
         $post('ilahiyat, Tefsir, ')->assertRedirect()->assertSessionMissing('qlm_error');
@@ -277,7 +277,7 @@ class SuperadminTest extends AdminCase
         $specs = json_decode($row()->specialties, true);
         $this->assertSame('theology', $specs[0]);
         $this->assertCount(2, $specs);
-        $this->as($pen)->get($card)->assertSee('· İlahiyat, Tefsir');
+        $this->as($pen)->get($card)->assertSee('Uzmanlık: İlahiyat, Tefsir');
         $this->assertStringContainsString('theology', $this->audited('role.specialties', $id)->new_data);
         $post('Tefsir, İlahiyat')->assertSessionHas('qlm_error', t('api.roles.specialtiesSame'));
         $post('x')->assertSessionHas('qlm_fields', ['spec.'.$role => t('api.roles.specialtiesInvalidField')]);

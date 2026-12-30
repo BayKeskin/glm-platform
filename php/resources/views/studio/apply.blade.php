@@ -15,9 +15,9 @@
 @unless ($d['adult'])<p class="s-warn">{{ t($p.'minor') }}</p>@endunless
 <section class="s-section">
   <h2 class="s-heading">{{ t($p.'craftsTitle') }}</h2>
-  <ul class="ad-plain">
+  <ul class="yn-plain">
     @foreach ($d['crafts'] as $c)
-      <li class="ad-item">
+      <li class="yn-item">
         <span class="s-text">{{ $c['name'] }}: {{ $c['rankTitle'] ?? t($p.'noRank') }}@if ($c['validUntil']) {{ t($p.'validUntil', ['at' => $date($c['validUntil'])]) }}@endif</span>
         @if ($c['target'])<span class="s-small">{{ t($p.'nextStep', ['target' => t($p.'rank_'.$c['target'])]) }}</span>@endif
         @foreach ($c['criteria'] as $k)
@@ -49,9 +49,9 @@
 @if ($d['history'])
   <section class="s-section">
     <h2 class="s-heading">{{ t($p.'historyTitle') }}</h2>
-    <ul class="ad-plain">
+    <ul class="yn-plain">
       @foreach ($d['history'] as $h)
-        <li class="ad-item">
+        <li class="yn-item">
           <span class="s-text">{{ $h['craftName'] }}: {{ t($p.'rank_'.$h['targetRank']) }}@if ($h['renewal']) · {{ t($p.'renewalShort') }}@endif
             <x-status-label :kind="match ($h['status']) { 'approved' => 'green', 'rejected' => 'red', 'withdrawn' => 'secondary', default => 'yellow' }">{{ t($p.'status_'.$h['status']) }}</x-status-label></span>
           <span class="s-small">{{ t($p.'sentOn', ['at' => $date($h['createdAt'])]) }}@if ($h['decidedAt']) {{ t($p.'decidedOn', ['at' => $date($h['decidedAt'])]) }}@endif</span>

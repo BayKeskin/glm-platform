@@ -113,7 +113,7 @@ class SeasonService
 
     /**
      * Her eksiğin giderme yolu (Gap): eksik => nasıl + bağlantı ya da kim. Tema eksiği hangi adımda kaldığına göre
-     * yazma, onaya gönderme ya da ilmî onay olarak ayrılır; ilmî onayı yalnızca ilahiyat uzmanı kurul üyesi verir.
+     * yazma, onaya gönderme ya da ilmî onay olarak ayrılır; ilmî onayı kurul üyeleri verir.
      *
      * @return list<array{key:string, text:string, fix:array}>
      */
@@ -132,9 +132,9 @@ class SeasonService
                 if ($th->contains(fn ($t) => ! $t->review_requested_at)) {
                     return ['key' => $b, 'text' => $text, 'fix' => Gap::fix('theme_request', [], $season, null, $me)];
                 }
-                $theology = $this->base->roles($me)->contains(fn ($r) => $r->role === 'board_member' && in_array('theology', $r->specialties, true));
+                $can = $this->base->roles($me)->contains(fn ($r) => in_array($r->role, ['board_member', 'superadmin'], true));
 
-                return ['key' => $b, 'text' => $text, 'fix' => Gap::fix('theme_approve', [], $season, $theology, $me)];
+                return ['key' => $b, 'text' => $text, 'fix' => Gap::fix('theme_approve', [], $season, $can, $me, ['n' => ThemeService::approvalsNeeded($s)])];
             }
             if ($b === 'dates_missing') {
                 // Hangi tarihin boş olduğu adıyla söylenir (ilan tarihi isteğe bağlıdır).

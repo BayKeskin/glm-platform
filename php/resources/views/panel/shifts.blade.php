@@ -12,7 +12,7 @@
 @include('panel.crumbs', ['items' => [[t('review.queue.title'), href('Y-01')]]])
 <h1 class="s-title">{{ t($p.'title', ['from' => $day($week), 'to' => $day($add(6))]) }}</h1>
 <x-form-error name="page"/>
-<p class="ad-row">
+<p class="yn-row">
   <x-text-link :href="href('Y-11', [], ['hafta' => $add(-7)])">{{ t($p.'prev') }}</x-text-link>
   <x-text-link :href="href('Y-11', [], ['hafta' => $add(7)])">{{ t($p.'next') }}</x-text-link>
 </p>
@@ -28,7 +28,7 @@
           <td>
             @if (! $x['shifts'])<span class="s-small">{{ t($p.'empty') }}</span>@endif
             @foreach ($x['shifts'] as $sh)
-              <div class="ad-stack">
+              <div class="yn-stack">
                 <span>{{ $sh['penName'] }} · {{ $sh['language'] }}@if ($sh['specialties']) · {{ implode(', ', $sh['specialties']) }}@endif</span>
                 @if ($sh['handoverReason'])<x-status-label kind="yellow">{{ t($p.'handover', ['reason' => $sh['handoverReason']]) }}</x-status-label>@endif
                 @if ($sh['backupCalledAt'])<span class="s-small">{{ t($p.'backupCalled') }}</span>@endif
@@ -40,7 +40,7 @@
                   </x-confirm-action>
                 @endif
                 @if ($d['canAssign'])
-                  <span class="ad-row">
+                  <span class="yn-row">
                     @if ($sh['handoverReason'] && ! $sh['backupCalledAt'])
                       <x-post-link :action="href('Y-11').'/yedek'" :fields="['id' => $sh['id'], 'hafta' => $week]">{{ t($p.'backup') }}</x-post-link>
                     @endif

@@ -196,7 +196,7 @@ class AdminController extends Controller
 
     public function themeApprove(Request $r)
     {
-        $me = $this->staff($r, 'board_member');
+        $me = $this->staff($r, 'board_member', 'superadmin');
         $id = self::id($r->input('seasonId'));
         $this->themes->approve($me, $id, $r->input('language'), $r->input('seen') ?: null);
 

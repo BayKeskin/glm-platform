@@ -11,9 +11,9 @@
 <h1 class="s-title">{{ t($p.'title') }}</h1>
 <x-form-error name="page"/>
 @if (! $d['invitations'])<p class="s-text">{{ t($p.'none') }}</p>@endif
-<ul class="ad-plain">
+<ul class="yn-plain">
   @foreach ($d['invitations'] as $i)
-    <li class="ad-item">
+    <li class="yn-item">
       <span class="s-text">{{ t($p.'invitation', ['lead' => $i['leadPenName'], 'title' => $i['workTitle']]) }}</span>
       <span class="s-small">{{ t($p.'detail', ['role' => t($p.'role_'.$i['role']), 'share' => $pct($i['shareBp']), 'at' => $date($i['invitedAt'])]) }}</span>
       <x-form :action="href('S-20').'/kabul'" :name="'accept-'.$i['workId']" :submit="t($p.'accept')" submit-as-link>
@@ -29,9 +29,9 @@
 <section class="s-section">
   <h2 class="s-heading">{{ t($p.'mine') }}</h2>
   @if (! $d['works'])<p class="s-text">{{ t($p.'noWorks') }}</p>@endif
-  <ul class="ad-plain">
+  <ul class="yn-plain">
     @foreach ($d['works'] as $w)
-      <li class="ad-item">
+      <li class="yn-item">
         <span class="s-text"><x-text-link :href="href('S-19', ['workId' => $w['workId']])">{{ $w['workTitle'] }}</x-text-link></span>
         <span class="s-small">{{ t($p.'row', ['role' => t($p.'role_'.$w['role']), 'share' => $pct($w['shareBp'])]) }} · {{ $w['locked'] ? t($p.'lockedRow') : t($p.'openRow') }}</span>
         @unless ($w['locked'])

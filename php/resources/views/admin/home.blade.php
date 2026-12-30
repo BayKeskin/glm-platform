@@ -14,58 +14,55 @@
 @endphp
 @extends('layouts.app', ['title' => t('admin.home.metaTitle'), 'mainClass' => 's-wide', 'styles' => ['studio', 'admin'], 'noindex' => true])
 @section('content')
-<h1 class="s-title">{{ t('admin.home.title') }}</h1>
-@if ($d['season'])
-  <section class="s-section">
-    <p class="s-text">{{ t('admin.home.season', ['name' => $d['season']['name']]) }} <x-status-label kind="secondary">{{ t('admin.status.'.$d['season']['status']) }}</x-status-label></p>
-    @if ($d['season']['nextStatus'])
-      <p class="s-text">{{ $d['season']['nextAt'] ? t('admin.home.next', ['to' => t('admin.status.'.$d['season']['nextStatus']), 'at' => $when($d['season']['nextAt'])])
-        : t('admin.home.nextNoDate', ['to' => t('admin.status.'.$d['season']['nextStatus'])]) }}</p>
-    @endif
-  </section>
-@else
-  <x-gap tag="p" class="s-text" :fix="\App\Support\Gap::fix('no_season')">{{ t('admin.home.noSeason') }}</x-gap>
-@endif
-@if ($d['today'])
-  <section class="s-section">
-    <h2 class="s-heading">{{ t('admin.home.todayTitle') }}</h2>
-    <p class="s-text">{{ t('admin.home.today', ['accounts' => $d['today']['newAccounts'], 'incoming' => $d['today']['incomingParts'],
-      'published' => $d['today']['publishedParts'], 'readers' => $d['today']['activeReaders']]) }}</p>
-    @if ($d['queue'])<p class="s-text">{{ t('admin.home.queue', ['waiting' => $d['queue']['waiting'], 'overdue' => $d['queue']['overdue']]) }}</p>@endif
-  </section>
-@endif
-<section class="s-section">
-  <h2 class="s-heading">{{ t('admin.home.alertsTitle') }}</h2>
+<div class="yn-head"><h1 class="yn-title">{{ t('admin.home.title') }}</h1></div>
+<x-card :title="t('admin.home.alertsTitle')">
   @if (! $d['alerts'])
-    <p class="s-text">{{ t('admin.home.noAlerts') }}</p>
+    <p class="yn-soft">{{ t('admin.home.noAlerts') }}</p>
   @else
-    <ul class="ad-plain">
+    <ul class="yn-rows">
       @foreach ($d['alerts'] as $a)
         @php($to = in_array($a['kind'], ['safeguarding', 'safeguarding_overdue'], true) ? ($officer ? href('K-12') : null) : ($target[$a['kind']] ?? null))
-        <li class="ad-item">
-          <span class="s-text">{{ t('admin.home.alert_'.$a['kind'], ['n' => $a['count']]) }}</span>
-          @if ($to)<x-text-link :href="$to">{{ t('admin.home.open') }}</x-text-link>@endif
+        <li>
+          <div class="yn-row-main"><span class="yn-text">{{ t('admin.home.alert_'.$a['kind'], ['n' => $a['count']]) }}</span></div>
+          @if ($to)<a class="q-outline is-small" href="{{ $to }}">{{ t('admin.home.open') }}</a>@endif
         </li>
       @endforeach
     </ul>
   @endif
-  @if ($d['limited'])<p class="s-small">{{ t('admin.home.limited') }}</p>
-  @elseif ($d['safeguardingOpen'] > 0)<p class="s-small">{{ t('admin.home.safeguardingNote') }}</p>@endif
-</section>
-<section class="s-section">
-  <h2 class="s-heading">{{ t('admin.home.screensTitle') }}</h2>
-  <ul class="ad-plain">
+  @if ($d['limited'])<p class="yn-soft">{{ t('admin.home.limited') }}</p>
+  @elseif ($d['safeguardingOpen'] > 0)<p class="yn-soft">{{ t('admin.home.safeguardingNote') }}</p>@endif
+</x-card>
+@if ($d['season'])
+  <x-card :title="t('admin.home.season', ['name' => $d['season']['name']])">
+    <x-slot:status><x-status-label kind="secondary">{{ t('admin.status.'.$d['season']['status']) }}</x-status-label></x-slot:status>
+    @if ($d['season']['nextStatus'])
+      <p class="yn-soft">{{ $d['season']['nextAt'] ? t('admin.home.next', ['to' => t('admin.status.'.$d['season']['nextStatus']), 'at' => $when($d['season']['nextAt'])])
+        : t('admin.home.nextNoDate', ['to' => t('admin.status.'.$d['season']['nextStatus'])]) }}</p>
+    @endif
+  </x-card>
+@else
+  <x-gap tag="p" class="yn-text" :fix="\App\Support\Gap::fix('no_season')">{{ t('admin.home.noSeason') }}</x-gap>
+@endif
+@if ($d['today'])
+  <x-card :title="t('admin.home.todayTitle')">
+    <p class="yn-text">{{ t('admin.home.today', ['accounts' => $d['today']['newAccounts'], 'incoming' => $d['today']['incomingParts'],
+      'published' => $d['today']['publishedParts'], 'readers' => $d['today']['activeReaders']]) }}</p>
+    @if ($d['queue'])<p class="yn-text">{{ t('admin.home.queue', ['waiting' => $d['queue']['waiting'], 'overdue' => $d['queue']['overdue']]) }}</p>@endif
+  </x-card>
+@endif
+<x-card :title="t('admin.home.screensTitle')">
+  <ul class="yn-links">
     @foreach ($mine as $code)<li><x-text-link :href="href($code)">{{ t('admin.screen_'.$code) }}</x-text-link></li>@endforeach
   </ul>
-</section>
+</x-card>
 @if ($d['recent'])
-  <section class="s-section">
-    <h2 class="s-heading">{{ t('admin.home.recentTitle') }}</h2>
-    <ul class="ad-plain">
+  <x-card :title="t('admin.home.recentTitle')">
+    <ul class="yn-rows">
       @foreach ($d['recent'] as $x)
-        <li class="s-small">{{ t('admin.home.recentLine', ['at' => $when($x['at']), 'actor' => $x['actor'], 'action' => $x['action']]) }}@if ($x['reason']) — {{ $x['reason'] }}@endif</li>
+        <li><div class="yn-row-main"><span>{{ t('admin.home.recentLine', ['at' => $when($x['at']), 'actor' => $x['actor'], 'action' => $x['action']]) }}</span>
+          @if ($x['reason'])<span class="yn-soft">{{ $x['reason'] }}</span>@endif</div></li>
       @endforeach
     </ul>
-  </section>
+  </x-card>
 @endif
 @endsection

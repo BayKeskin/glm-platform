@@ -16,7 +16,7 @@
     <h2 class="s-heading">{{ t($p.'partTitle', ['title' => $c['workTitle'], 'no' => $c['partNo']]) }}</h2>
     <x-prose :doc="$c['text']" dir="ltr"/>
     @if ($c['result'])
-      <div class="ad-stack">
+      <div class="yn-stack">
         <p class="s-text">{{ t($p.'mine', ['outcome' => t($p.'outcome_'.$c['result']['mine'])]) }}
           {{ t($p.'first', ['outcome' => \App\Support\Msg::has('faz2.second.outcome_'.$c['result']['first']) ? t($p.'outcome_'.$c['result']['first']) : $c['result']['first']]) }}
           <x-status-label :kind="$c['result']['agrees'] ? 'green' : 'yellow'">{{ $c['result']['agrees'] ? t($p.'agrees') : t($p.'disagrees') }}</x-status-label></p>
@@ -41,9 +41,9 @@
     @if (! $d['items'])
       <p class="s-text">{{ t($p.'empty') }}</p>
     @else
-      <ul class="ad-plain">
+      <ul class="yn-plain">
         @foreach ($d['items'] as $i)
-          <li class="ad-item">
+          <li class="yn-item">
             <x-text-link :href="href('Y-09', [], ['id' => $i['id']])">{{ t($p.'partTitle', ['title' => $i['workTitle'], 'no' => $i['partNo']]) }}</x-text-link>
             <span class="s-small">{{ t($p.'origin_'.$i['origin']) }} · {{ \App\Support\Fmt::dateTime($i['sampledAt'], 'd MMMM') }}@if ($i['mine']) · {{ t($p.'assignedToMe') }}@endif</span>
           </li>
@@ -55,7 +55,7 @@
 @if ($d['editors'] !== null)
   <section class="s-section">
     <h2 class="s-heading">{{ t($p.'editorsTitle') }}</h2>
-    <ul class="ad-plain">
+    <ul class="yn-plain">
       @foreach ($d['editors'] as $e)
         <li class="s-small">{{ t($p.'editorLine', ['who' => $e['penName'], 'reviewed' => $e['reviewed'], 'off' => $e['disagreements']]) }}</li>
       @endforeach

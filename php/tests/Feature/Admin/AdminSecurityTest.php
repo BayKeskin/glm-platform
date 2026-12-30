@@ -158,7 +158,9 @@ class AdminSecurityTest extends AdminCase
         $this->setStatus('announced');
         $this->themes->save($this->coord, $this->seasonId, 'tr', ['title' => 'Güvenlik', 'body' => 'Bu bir güvenlik sınaması temasının metnidir.']);
         $this->themes->requestReview($this->coord, $this->seasonId, 'tr');
+        DB::table('seasons')->where('id', $this->seasonId)->update(['rules' => DB::raw("JSON_SET(rules, '$.theme_approvals', 1)")]);
         $this->themes->approve($this->theo, $this->seasonId, 'tr');
+        $this->assertNotNull(DB::table('themes')->where('season_id', $this->seasonId)->value('approved_at'), 'gereken onay sayısı sezon kuralından okunur');
         $res = ['language' => 'tr', 'kind' => 'verse', 'title' => 'Sınama ayeti', 'body' => 'Onaysız eklenen kaynak.', 'genreCode' => null,
             'levelCode' => null, 'sortOrder' => 1];
         $this->themes->createResource($this->coord, $this->seasonId, $res);

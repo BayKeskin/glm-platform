@@ -8,41 +8,71 @@
 @endphp
 @extends('layouts.app', ['title' => t('admin.rules.metaTitle'), 'mainClass' => 's-wide', 'styles' => ['studio', 'admin'], 'noindex' => true])
 @section('content')
-@include('admin.crumbs', ['title' => t('admin.rules.title')])
+<x-admin-head :title="t('admin.rules.title')" :saved="$saved">
+  @if ($data)
+    <x-slot:status><x-status-label :kind="$data['locked'] ? 'secondary' : 'yellow'">{{ $data['locked'] ? t('admin.rules.lockedLabel') : t('admin.rules.openLabel') }}</x-status-label></x-slot:status>
+    {{ $data['locked'] && $data['lockedAt'] ? t('admin.rules.lockedNote', ['at' => \App\Support\Fmt::dateTime($data['lockedAt'], 'd MMMM y')]) : t('admin.rules.openNote') }}
+  @endif
+</x-admin-head>
 @include('admin.picker', ['code' => 'K-05', 'seasons' => $page['seasons'], 'selected' => $id])
 @if (! $data)
-  <x-gap tag="p" class="s-text" :fix="\App\Support\Gap::fix('no_season')">{{ t('admin.noSeason') }}</x-gap>
+  <x-gap tag="p" class="yn-text" :fix="\App\Support\Gap::fix('no_season')">{{ t('admin.noSeason') }}</x-gap>
 @else
-  <p class="s-text"><x-status-label :kind="$data['locked'] ? 'secondary' : 'yellow'">{{ $data['locked'] ? t('admin.rules.lockedLabel') : t('admin.rules.openLabel') }}</x-status-label>
-    {{ $data['locked'] && $data['lockedAt'] ? t('admin.rules.lockedNote', ['at' => \App\Support\Fmt::dateTime($data['lockedAt'], 'd MMMM y')]) : t('admin.rules.openNote') }}</p>
-  <x-form :action="$base.'/kaydet'" name="rules" :submit="$data['canEdit'] ? t('admin.rules.save') : null">
-    <input type="hidden" name="seasonId" value="{{ $id }}">
-    <h2 class="s-heading">{{ t('admin.rules.rulesTitle') }}</h2>
-    <div class="ad-grid">
-      @foreach ($ruleKeys as $k)
-        <x-field :name="'rules['.$k.']'" type="number" :label="t('admin.rules.rule_'.$k).' *'" :value="$data['rules'][$k] ?? ''" :help="$prev('rules', $k)" :disabled="! $data['canEdit']"/>
-      @endforeach
-    </div>
-    <h2 class="s-heading">{{ t('admin.rules.formulaTitle') }}</h2>
-    <p class="s-small">{{ t('admin.rules.formulaHelp') }}</p>
-    <div class="ad-grid">
-      @foreach ($formulaKeys as $k)
-        <x-field :name="'formula['.$k.']'" type="number" step="any" :label="t('admin.rules.formula_'.$k).' *'" :value="$data['formula'][$k] ?? ''" :help="$prev('formula', $k)" :disabled="! $data['canEdit']"/>
-      @endforeach
-    </div>
-  </x-form>
-  @if (! $data['locked'] && $data['canEdit'])
-    <section class="s-section">
-      <x-confirm-action :action="$base.'/kilit'" :label="t('admin.rules.lock')" :consequence="t('admin.rules.lockConsequence')" :confirm="t('admin.rules.lockConfirm')" :cancel="t('admin.cancel')">
-        <input type="hidden" name="seasonId" value="{{ $id }}">
-      </x-confirm-action>
-    </section>
-  @endif
-  <section class="s-section">
-    <x-text-link :href="href('K-05', [], ['sezon' => $id, 'onizle' => 1])">{{ t('admin.rules.preview') }}</x-text-link>
-    @if ($preview)
-      <ul class="ad-plain">@foreach ($preview as $l)<li class="s-text">{{ $l }}</li>@endforeach</ul>
+  <x-card :title="t('admin.rules.rulesTitle')">
+    @if ($data['canEdit'])
+      <x-slot:actions>
+        <x-window window="w-rules" :title="t('admin.rules.rulesEdit')" :label="t('admin.edit')" small wide>
+          <x-form :action="$base.'/kaydet'" name="rules" :submit="t('admin.rules.saveRules')">
+            <input type="hidden" name="seasonId" value="{{ $id }}">
+            @foreach ($formulaKeys as $k)<input type="hidden" name="formula[{{ $k }}]" value="{{ $data['formula'][$k] ?? '' }}">@endforeach
+            <div class="yn-two">
+              @foreach ($ruleKeys as $k)
+                <x-field :name="'rules['.$k.']'" type="number" :label="t('admin.rules.rule_'.$k).' *'" :value="$data['rules'][$k] ?? ''" :help="$prev('rules', $k)"/>
+              @endforeach
+            </div>
+          </x-form>
+        </x-window>
+      </x-slot:actions>
     @endif
-  </section>
+    <dl class="yn-kv is-split">
+      @foreach ($ruleKeys as $k)<div><dt>{{ t('admin.rules.rule_'.$k) }}</dt><dd>{{ is_numeric($data['rules'][$k] ?? null) ? \App\Support\Fmt::number($data['rules'][$k] + 0, 2) : '—' }}</dd></div>@endforeach
+    </dl>
+  </x-card>
+  <x-card :title="t('admin.rules.formulaTitle')">
+    @if ($data['canEdit'])
+      <x-slot:actions>
+        <x-window window="w-formula" :title="t('admin.rules.formulaEdit')" :label="t('admin.edit')" small wide>
+          <x-form :action="$base.'/kaydet'" name="formula" :submit="t('admin.rules.saveFormula')">
+            <input type="hidden" name="seasonId" value="{{ $id }}">
+            @foreach ($ruleKeys as $k)<input type="hidden" name="rules[{{ $k }}]" value="{{ $data['rules'][$k] ?? '' }}">@endforeach
+            <div class="yn-two">
+              @foreach ($formulaKeys as $k)
+                <x-field :name="'formula['.$k.']'" type="number" step="any" :label="t('admin.rules.formula_'.$k).' *'" :value="$data['formula'][$k] ?? ''" :help="$prev('formula', $k)"/>
+              @endforeach
+            </div>
+          </x-form>
+        </x-window>
+      </x-slot:actions>
+    @endif
+    <p class="yn-soft">{{ t('admin.rules.formulaHelp') }}</p>
+    <dl class="yn-kv is-split">
+      @foreach ($formulaKeys as $k)<div><dt>{{ t('admin.rules.formula_'.$k) }}</dt><dd>{{ is_numeric($data['formula'][$k] ?? null) ? \App\Support\Fmt::number($data['formula'][$k] + 0, 2) : '—' }}</dd></div>@endforeach
+    </dl>
+  </x-card>
+  <x-card :title="t('admin.rules.previewTitle')" id="etki">
+    @unless ($preview)<x-slot:actions><a class="q-outline is-small" href="{{ href('K-05', [], ['sezon' => $id, 'onizle' => 1]) }}#etki">{{ t('admin.rules.preview') }}</a></x-slot:actions> @endunless
+    @if ($preview)<ul class="yn-rows">@foreach ($preview as $l)<li>{{ $l }}</li>@endforeach</ul>
+    @else<p class="yn-soft">{{ t('admin.rules.previewIntro') }}</p>@endif
+  </x-card>
+  @if (! $data['locked'] && $data['canEdit'])
+    <x-card :title="t('admin.rules.lockTitle')">
+      <x-slot:actions>
+        <x-act-confirm window="w-lock" :action="$base.'/kilit'" :label="t('admin.rules.lock')" :consequence="t('admin.rules.lockConsequence')" :confirm="t('admin.rules.lockConfirm')" small>
+          <input type="hidden" name="seasonId" value="{{ $id }}">
+        </x-act-confirm>
+      </x-slot:actions>
+      <p class="yn-soft">{{ t('admin.rules.lockConsequence') }}</p>
+    </x-card>
+  @endif
 @endif
 @endsection
