@@ -18,3 +18,13 @@ if (! function_exists('t')) {
         return Msg::get($key, $params);
     }
 }
+
+if (! function_exists('asset_v')) {
+    /** İçeriğine göre sürümlü CSS/JS adresi: dosya değişince adres de değişir, tarayıcı eski kopyayı kullanmaz. */
+    function asset_v(string $path): string
+    {
+        $file = public_path($path);
+
+        return asset($path).(is_file($file) ? '?v='.substr(md5_file($file), 0, 10) : '');
+    }
+}

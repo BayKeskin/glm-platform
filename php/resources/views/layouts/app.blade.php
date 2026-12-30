@@ -7,18 +7,18 @@
   <title>{{ $title ?? 'Tefrika' }}</title>
   @isset($description)<meta name="description" content="{{ $description }}">@endisset
   @if ($noindex ?? false)<meta name="robots" content="noindex">@endif
-  <link rel="stylesheet" href="{{ asset('css/fonts.css') }}">
-  <link rel="stylesheet" href="{{ asset('css/tokens.css') }}">
-  <link rel="stylesheet" href="{{ asset('css/base.css') }}">
-  <link rel="stylesheet" href="{{ asset('css/header.css') }}">
-  <link rel="stylesheet" href="{{ asset('css/forms.css') }}">
-  <link rel="stylesheet" href="{{ asset('css/reader.css') }}">
+  <link rel="stylesheet" href="{{ asset_v('css/fonts.css') }}">
+  <link rel="stylesheet" href="{{ asset_v('css/tokens.css') }}">
+  <link rel="stylesheet" href="{{ asset_v('css/base.css') }}">
+  <link rel="stylesheet" href="{{ asset_v('css/header.css') }}">
+  <link rel="stylesheet" href="{{ asset_v('css/forms.css') }}">
+  <link rel="stylesheet" href="{{ asset_v('css/reader.css') }}">
   @foreach ($styles ?? [] as $css)
-  <link rel="stylesheet" href="{{ asset('css/'.$css.'.css') }}">
+  <link rel="stylesheet" href="{{ asset_v('css/'.$css.'.css') }}">
   @endforeach
-  <script src="{{ asset('js/qlm.js') }}" defer></script>
+  <script src="{{ asset_v('js/qlm.js') }}" defer></script>
   @foreach ($scripts ?? [] as $js)
-  <script src="{{ asset('js/'.$js.'.js') }}" defer></script>
+  <script src="{{ asset_v('js/'.$js.'.js') }}" defer></script>
   @endforeach
 </head>
 <body>
