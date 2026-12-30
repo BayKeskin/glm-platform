@@ -199,6 +199,35 @@ class Phase2Test extends AdminCase
             'sample' => implode(' ', array_map(fn ($i) => "söz$i", range(1, 110))), 'truth' => true, ...$o];
     }
 
+    public function test_basvuruda_yayin_satiri_yer_yayinevi_ya_da_yildan_biriyle_kabul_edilir(): void
+    {
+        $apps = $this->svc(ApplicationsService::class);
+        $me = $this->account('basvuru-yayin');
+        $error = function (string $raw) use ($apps, $me): ?string {
+            try {
+                // Doğruluk beyanı eksik: satır geçerli olsa da başvuru kaydedilmez
+                $apps->apply($me, $this->applyBody(['publications' => ApplicationsService::publications($raw), 'truth' => false]));
+            } catch (ApiError $e) {
+                return $e->fields['publications'] ?? null;
+            }
+        };
+        $line = 'Ramazan İlmihali; Ufka yolculuk yetişkin kitabının bir bölümü; İstanbul; Server Yayınları; 2021; İstanbul';
+        foreach ([$line, "$line\n\n$line", 'Öykü; Dergi; 2024', 'Öykü, Dergi, 2024', 'Öykü, 2024', 'Öykü; Server Yayınları', 'Öykü, İstanbul',
+            'Sevgi, Barış; 2020', '1984; Can Yayınları', 'Öykü, 1950', 'Öykü, 2100', 'Öykü, Dergi, 2018-2022'] as $ok) {
+            $this->assertNull($error($ok), $ok);
+        }
+        foreach (['' => 'Min', 'Yalnızca ad' => 'Format', 'Ad 2024' => 'Format', 'Öykü;' => 'Format', '; Dergi; 2024' => 'Format', 'Öykü; 45' => 'Format',
+            'Öykü; Dergi; 1949' => 'Year', 'Öykü; 2101' => 'Year', 'Öykü; '.str_repeat('a', 501) => 'Long',
+            implode("\n", array_fill(0, 11, $line)) => 'Max'] as $raw => $key) {
+            $this->assertSame(t('api.apply.publications'.$key), $error((string) $raw), (string) $raw);
+        }
+        $this->assertSame([['name' => 'Ramazan İlmihali', 'place' => 'Ufka yolculuk yetişkin kitabının bir bölümü, İstanbul, Server Yayınları, İstanbul', 'year' => 2021]],
+            ApplicationsService::publications($line));
+        // Yılsız satır kaydedilir, kurul ekranında boş virgül kalmaz
+        $apps->apply($me, $this->applyBody(['publications' => ApplicationsService::publications('Yılsız Eser; Server Yayınları')]));
+        $this->as('kurul2')->get(href('Y-13'))->assertOk()->assertSee('<li class="s-small">Yılsız Eser, Server Yayınları</li>', false);
+    }
+
     public function test_basvuruda_18_alti_basvuramaz_acikken_ikincisi_olmaz_kurul_kabul_edince_basamak_verilir(): void
     {
         $apps = $this->svc(ApplicationsService::class);

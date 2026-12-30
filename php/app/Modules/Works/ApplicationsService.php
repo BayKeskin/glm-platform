@@ -93,19 +93,58 @@ class ApplicationsService
                 'decidedAt' => Clock::parse($r->decided_at), 'note' => $r->status === 'rejected' ? $r->decision_note : null])->all()];
     }
 
-    /** Satır başına "ad; yer; yıl". */
+    /**
+     * Satır başına bir yayın: önce ad, sonra herhangi bir sırada yer, yayınevi, yıl. Parçalar noktalı virgülle,
+     * satırda hiç yoksa virgülle ayrılır. Tek başına yazılan dört haneli ilk parça yıldır, kalanlar "place"te birleşir.
+     */
     public static function publications(string $raw): array
     {
         $out = [];
         foreach (preg_split('/\R/', $raw) as $l) {
             $l = trim($l);
             if ($l !== '') {
-                $p = array_map('trim', explode(';', $l)) + ['', '', ''];
-                $out[] = ['name' => $p[0], 'place' => $p[1], 'year' => ctype_digit($p[2]) ? (int) $p[2] : 0];
+                $p = array_map('trim', explode(str_contains($l, ';') ? ';' : ',', $l));
+                $name = array_shift($p);
+                $year = null;
+                $rest = [];
+                foreach ($p as $x) {
+                    if ($year === null && preg_match('/^\d{4}$/', $x)) {
+                        $year = (int) $x;
+                    } elseif ($x !== '') {
+                        $rest[] = $x;
+                    }
+                }
+                $out[] = ['name' => $name, 'place' => implode(', ', $rest), 'year' => $year];
             }
         }
 
         return $out;
+    }
+
+    /** Addan sonra yer, yayınevi ya da yıldan en az biri yeter; hata yoksa null. */
+    private static function publicationsError(array $pubs): ?string
+    {
+        if (! $pubs) {
+            return t('api.apply.publicationsMin');
+        }
+        if (count($pubs) > 10) {
+            return t('api.apply.publicationsMax');
+        }
+        foreach ($pubs as $p) {
+            $place = (string) ($p['place'] ?? '');
+            $year = $p['year'] ?? null;
+            if (mb_strlen($p['name']) < 2 || ($year === null && ! preg_match('/\p{L}{2}/u', $place))) {
+                return t('api.apply.publicationsFormat');
+            }
+            if (mb_strlen($p['name']) > 200 || mb_strlen($place) > 500) {
+                return t('api.apply.publicationsLong');
+            }
+            if ($year !== null && ($year < 1950 || $year > 2100)) {
+                return t('api.apply.publicationsYear');
+            }
+        }
+
+        return null;
     }
 
     /** Gövde: craft, target, renewal, resume, publications (dizi), sample, truth. */
@@ -126,12 +165,8 @@ class ApplicationsService
             } elseif ($rw > self::RESUME_MAX_WORDS || mb_strlen($resume) > 4000) {
                 $f['resume'] = t('api.apply.resumeMax', ['max' => self::RESUME_MAX_WORDS]);
             }
-            $badPub = count($pubs) > 10 || array_filter($pubs, fn ($p) => mb_strlen($p['name']) < 2 || mb_strlen($p['name']) > 200
-                || mb_strlen($p['place']) < 2 || mb_strlen($p['place']) > 200 || $p['year'] < 1950 || $p['year'] > 2100);
-            if (! $pubs) {
-                $f['publications'] = t('api.apply.publicationsMin');
-            } elseif ($badPub) {
-                $f['publications'] = t('api.apply.publicationsFormat');
+            if ($pubError = self::publicationsError($pubs)) {
+                $f['publications'] = $pubError;
             }
             if (DocText::countWords($sample) < 100 || mb_strlen($sample) > 60000) {
                 $f['sample'] = t('api.apply.sampleMin');
