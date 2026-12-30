@@ -207,7 +207,7 @@
   padding: var(--s-4) 0 48px;
 }
 .home-empty-corners {
-  max-width: 34em;
+  max-width: 40em;
   margin: 0 auto var(--s-5);
 }
 .home-footer {
